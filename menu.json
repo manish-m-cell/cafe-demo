@@ -1,0 +1,2169 @@
+[
+  {
+    "id": "ctl_600225160",
+    "category": "Soups",
+    "name": "Tomato Basil Soup",
+    "price": 169,
+    "desc": "A comforting and aromatic blend of ripe tomatoes and fragrant basil, this soup is a delightful choice for soup lovers.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg"
+  },
+  {
+    "id": "ctl_600225215",
+    "category": "Soups",
+    "name": "Cream of Broccoli Soup",
+    "price": 199,
+    "desc": "A velvety and comforting delight, this creamy soup showcases the delicate flavors of broccoli in every spoonful.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/6dd/a1f366668fb0c96077259351e623b6dd.jpg"
+  },
+  {
+    "id": "ctl_600225104",
+    "category": "Soups",
+    "name": "Cream of Mushroom Soup",
+    "price": 199,
+    "desc": "Rich and velvety, this delectable soup combines savory mushrooms with a creamy base, creating the perfect comforting bowl of goodness.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225088",
+    "category": "Soups",
+    "name": "Cream of Tomato Soup",
+    "price": 159,
+    "desc": "A healthy and tasty creamy soup recipe prepared mainly with ripe and juicy tomatoes and other spices.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/811/f9467c32f807eae7eb15d55090afb811.jpeg"
+  },
+  {
+    "id": "ctl_600225146",
+    "category": "Soups",
+    "name": "Roasted Almond Soup",
+    "price": 199,
+    "desc": "A comforting and creamy soup with a rich nutty flavor that delights the taste buds.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225140",
+    "category": "Soups",
+    "name": "Minestrone Soup",
+    "price": 209,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225163",
+    "category": "Soups",
+    "name": "Cream of Chicken Soup",
+    "price": 209,
+    "desc": "Indulge in a comforting and velvety blend of savory flavors with this creamy chicken soup.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/631/c2a0d0d33c963dbcb046087472e8f631.jpg"
+  },
+  {
+    "id": "ctl_600225110",
+    "category": "Soups",
+    "name": "Roasted Almond Chicken Soup",
+    "price": 239,
+    "desc": "A delectable soup featuring tender chicken and roasted almonds, perfect for a comforting and flavorful meal.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225135",
+    "category": "Soups",
+    "name": "Chicken Minestrone Soup",
+    "price": 239,
+    "desc": "A hearty, flavorful soup filled with tender chicken and a medley of fresh vegetables.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421915",
+    "category": "Chinese Soups",
+    "name": "Lemon Coriander Soup",
+    "price": 199,
+    "desc": "(Veg Preparation) This refreshing soup features a zesty blend of citrus and aromatic herbs, creating a delightful balance of flavors that warms the soul.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421912",
+    "category": "Chinese Soups",
+    "name": "Manchow Soup",
+    "price": 199,
+    "desc": "(Veg Preparation)\nA fragrant, hearty broth brimming with vibrant vegetables and aromatic spices, offering a delightful taste of comfort in every spoonful.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421913",
+    "category": "Chinese Soups",
+    "name": "Sweet Corn Soup",
+    "price": 199,
+    "desc": "This velvety soup offers a delightful blend of sweetness and warmth, perfect for a cozy meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421914",
+    "category": "Chinese Soups",
+    "name": "Hot N Sour Soup",
+    "price": 199,
+    "desc": "(Veg Preparation) A tantalizing blend of flavors, this soup offers a perfect balance of heat and tang with tender meat pieces, creating a delightful and comforting experience.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421916",
+    "category": "Chinese Soups",
+    "name": "Healthy Veg Clear Soup",
+    "price": 229,
+    "desc": "This aromatic broth brims with vibrant vegetables, creating a light and refreshing experience in every sip.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421917",
+    "category": "Chinese Soups",
+    "name": "Chicken Manchow Soup",
+    "price": 229,
+    "desc": "A hearty and flavorful broth filled with tender chicken and a medley of vibrant vegetables, creating a satisfying and aromatic experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421918",
+    "category": "Chinese Soups",
+    "name": "Chicken Sweet Corn Soup",
+    "price": 229,
+    "desc": "Indulge in a warm, savory broth filled with tender chicken and sweet corn, creating a comforting delight in every spoonful.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421919",
+    "category": "Chinese Soups",
+    "name": "Chicken Lemon Coriander Soup",
+    "price": 229,
+    "desc": "A fragrant and zesty broth infused with tender chicken, vibrant lemon, and fresh coriander, creating a refreshing and hearty experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421920",
+    "category": "Chinese Soups",
+    "name": "Chicken Hot Sour Soup",
+    "price": 229,
+    "desc": "A tantalizing blend of savory and tangy flavors, this aromatic soup warms the soul with every spoonful.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806421921",
+    "category": "Chinese Soups",
+    "name": "Chicken Clear Soup",
+    "price": 249,
+    "desc": "Savor the rich flavors of tender chicken simmered in a fragrant broth, creating a comforting and nourishing experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225117",
+    "category": "Salads",
+    "name": "Chicken Caesar Salad",
+    "price": 339,
+    "desc": "A classic and flavorful salad with tender grilled chicken, crisp lettuce and a creamy caesar dressing.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/28a/73651eb1945248c73a0005e2e058528a.jpg"
+  },
+  {
+    "id": "ctl_600225096",
+    "category": "Salads",
+    "name": "Caesar Salad",
+    "price": 299,
+    "desc": "A classic and refreshing combination of crisp greens, creamy dressing and savory toppings.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/c7a/98748720779b40d89ce326bd2e596c7a.jpeg"
+  },
+  {
+    "id": "ctl_600225220",
+    "category": "Salads",
+    "name": "Russian Salad",
+    "price": 299,
+    "desc": "A refreshing medley of vegetables, bursting with flavors and textures, perfect for any salad lover.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/4b4/21cf65f8c16cfe2ab0ad15448c4e84b4.jpeg"
+  },
+  {
+    "id": "ctl_600225124",
+    "category": "Salads",
+    "name": "Pasta Salad",
+    "price": 299,
+    "desc": "A refreshing medley of pasta, vegetables and vibrant flavors, perfect for a light and delightful meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/35b/2a96d6422ba89f83c4b6b609cf65a35b.png"
+  },
+  {
+    "id": "ctl_600225196",
+    "category": "Salads",
+    "name": "Mexican Salad",
+    "price": 299,
+    "desc": "A refreshing and vibrant salad bursting with mexican flavors.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/628/7e9f66b10fc65fa55d752df98b231628.png"
+  },
+  {
+    "id": "ctl_600225106",
+    "category": "Salads",
+    "name": "Italian Salad",
+    "price": 299,
+    "desc": "A delightful medley of fresh vegetables, bursting with vibrant flavors and tossed in a tangy dressing, perfect for a light and refreshing meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/c4d/a6ec7f69d73c2af1d4fb20b332953c4d.png"
+  },
+  {
+    "id": "ctl_600225095",
+    "category": "Salads",
+    "name": "Chicken Pasta Salad",
+    "price": 339,
+    "desc": "A delectable blend of tender chicken and savory pasta tossed in a refreshing medley of flavors, creating a delightful non veg salad.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/b9b/3f2d493faccdd868c18814768c9e4b9b.png"
+  },
+  {
+    "id": "ctl_600225097",
+    "category": "Salads",
+    "name": "Mexican Chicken Salad",
+    "price": 339,
+    "desc": "A flavorful combination of tender chicken, vibrant vegetables and zesty mexican inspired dressing, this salad is a refreshing and satisfying choice.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225133",
+    "category": "Salads",
+    "name": "Italian Chicken Salad",
+    "price": 339,
+    "desc": "A flavorful and refreshing salad showcasing tender chicken and Mediterranean inspired ingredients for a delightful dining experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225189",
+    "category": "Starters",
+    "name": "Peri Peri Fries",
+    "price": 149,
+    "desc": "Crispy fries with a bold and flavorful twist, perfect for kicking off your meal with a burst of tantalizing taste.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/78d/5c54d54596321307afb204cdf1f6578d.jpeg"
+  },
+  {
+    "id": "ctl_600225217",
+    "category": "Starters",
+    "name": "Veg Nuggets (8 Pieces)",
+    "price": 249,
+    "desc": "Delicious and crispy vegetarian nuggets perfect for starting off your meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/802/7857177793e5de43ffb62aaf8ffd9802.jpeg"
+  },
+  {
+    "id": "ctl_616238387",
+    "category": "Starters",
+    "name": "Cheese Balls",
+    "price": 259,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/c79/a4f25209140197228107f3e9cb0a6c79.jpg"
+  },
+  {
+    "id": "ctl_600225216",
+    "category": "Starters",
+    "name": "Salted French Fries",
+    "price": 129,
+    "desc": "Crispy and savory, these golden fries are the perfect way to start your meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602365146",
+    "category": "Starters",
+    "name": "Peri Peri Smiles Fries",
+    "price": 149,
+    "desc": "Crispy fries seasoned with aromatic spices, perfect for a flavorful and satisfying start to your meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225200",
+    "category": "Starters",
+    "name": "Smiles French Fries (8 Pieces)",
+    "price": 129,
+    "desc": "Crispy golden fries that will make you smile with every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/569/54fa4edb50722e1ebf450f302d20d569.jpeg"
+  },
+  {
+    "id": "ctl_785485040",
+    "category": "Starters",
+    "name": "Pepper Fries",
+    "price": 159,
+    "desc": "Crispy and seasoned fries with a burst of zesty chatpat masala & pepper flavor.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225155",
+    "category": "Starters",
+    "name": "Potato Wedges (8 Pieces)",
+    "price": 179,
+    "desc": "Delight in crispy, golden potato wedges, perfect for a flavorful and satisfying start to your meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/ee9/034eef0630f271d2141be9d6670b0ee9.jpeg"
+  },
+  {
+    "id": "ctl_600225101",
+    "category": "Starters",
+    "name": "Jalapeno Cheese Balls (8 Pieces)",
+    "price": 279,
+    "desc": "Mouthwatering cheese-filled bites with a hint of fiery flavor, perfect for starting your meal on a delightful note.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/781/baf169cd2b6069b8b5015ec94faf5781.jpeg"
+  },
+  {
+    "id": "ctl_600225207",
+    "category": "Starters",
+    "name": "Corn Cheese Croquettes (8 Pieces)",
+    "price": 289,
+    "desc": "Crispy golden croquettes filled with a delightful blend of corn and cheese, perfect for a mouthwatering start to your meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225180",
+    "category": "Starters",
+    "name": "Pepper Paneer",
+    "price": 289,
+    "desc": "A flavorful and aromatic delight that combines the rich creaminess of paneer with the perfect balance of pepper-infused goodness.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225100",
+    "category": "Starters",
+    "name": "Cottage Cheese Finger (8 Pieces)",
+    "price": 299,
+    "desc": "Melt in your, crispy bites of cottage cheese perfection.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662794",
+    "category": "Chinese Starters",
+    "name": "Chicken 65",
+    "price": 299,
+    "desc": "Tender pieces of marinated chicken are expertly fried to a golden crisp, delivering a burst of rich flavors in every bite.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429440",
+    "category": "Chinese Starters",
+    "name": "Gobi 65",
+    "price": 259,
+    "desc": "(Veg Preparation) Crispy, golden florets are tossed in a tantalizing blend of flavors, delivering a delightful crunch with every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662802",
+    "category": "Chinese Starters",
+    "name": "Sesame Chicken",
+    "price": 349,
+    "desc": "Savor the delightful blend of textures and flavors in this exquisite vegetarian dish, offering a harmonious taste experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662805",
+    "category": "Chinese Starters",
+    "name": "Korean Chicken",
+    "price": 349,
+    "desc": "Tender, juicy pieces of chicken are expertly marinated and stir-fried, boasting a savory-sweet glaze that tantalizes the taste buds.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806425802",
+    "category": "Chinese Starters",
+    "name": "Chilli Gobi",
+    "price": 249,
+    "desc": "(Veg Preparation) Crispy, golden florets are tossed in a tangy, flavorful sauce, creating a delightful burst of taste.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429446",
+    "category": "Chinese Starters",
+    "name": "Spicy Pan Sorted Paneer",
+    "price": 349,
+    "desc": "(Veg Preparation) Savor the bold flavors of tender paneer, expertly tossed in a zesty blend of aromatic spices and vibrant sauces.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806425799",
+    "category": "Chinese Starters",
+    "name": "Gobi Manchurian",
+    "price": 229,
+    "desc": "(Veg Preparation) Crispy, golden-fried cauliflower bites are tossed in a tangy, flavorful sauce that delivers a delightful burst of taste.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806425800",
+    "category": "Chinese Starters",
+    "name": "Honey Chilli Potato",
+    "price": 229,
+    "desc": "(Veg Preparation) Crispy, golden morsels coated in a sweet and tangy glaze, creating a delightful burst of flavor in every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806425801",
+    "category": "Chinese Starters",
+    "name": "Corn Salt & Pepper",
+    "price": 229,
+    "desc": "(Veg Preparation) Delight in the crispy, savory goodness of this irresistible starter, perfectly seasoned for an unforgettable taste experience.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429438",
+    "category": "Chinese Starters",
+    "name": "Baby Corn Manchurian",
+    "price": 259,
+    "desc": "(Veg Preparation) Delight in this crispy, mouthwatering treat, featuring tender baby corn tossed in a rich, flavorful sauce that tantalizes the taste buds.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429441",
+    "category": "Chinese Starters",
+    "name": "Chilli Mushroom",
+    "price": 259,
+    "desc": "(Veg Preparation) Savor the deliciously crispy mushrooms, tossed in a tangy sauce that delivers an irresistible burst of flavor.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429439",
+    "category": "Chinese Starters",
+    "name": "Chilli Baby Corn Manchurian",
+    "price": 269,
+    "desc": "(Veg Preparation) Crispy baby corn is tossed in a tangy, flavorful sauce, offering an irresistible blend of textures and tastes.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429442",
+    "category": "Chinese Starters",
+    "name": "Kung Pao Mushroom",
+    "price": 299,
+    "desc": "Savor the delightful medley of sautéed mushrooms tossed in a rich, tangy sauce with a perfect crunch.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429443",
+    "category": "Chinese Starters",
+    "name": "Paneer Manchurian",
+    "price": 299,
+    "desc": "Delight in the crispy, golden cubes enveloped in a tangy, savory sauce that perfectly balances flavors.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429444",
+    "category": "Chinese Starters",
+    "name": "Mushroom Salt And Pepper",
+    "price": 299,
+    "desc": "Savory mushrooms are expertly seasoned and stir-fried to perfection, delivering a delightful burst of flavor in every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429445",
+    "category": "Chinese Starters",
+    "name": "Paneer 65",
+    "price": 319,
+    "desc": "Indulge in crispy, golden bites of marinated cheese, bursting with bold flavors and a delightful crunch.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429447",
+    "category": "Chinese Starters",
+    "name": "Chilli Egg",
+    "price": 229,
+    "desc": "Savor the delightful combination of tender eggs tossed in a zesty sauce, offering a burst of flavor in every bite.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429448",
+    "category": "Chinese Starters",
+    "name": "Egg 65",
+    "price": 229,
+    "desc": "Savor the crispy, golden-brown exterior of these flavorful, seasoned egg morsels that deliver a delightful crunch in every bite.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806429449",
+    "category": "Chinese Starters",
+    "name": "Egg Manchurian",
+    "price": 229,
+    "desc": "Delight in the rich, savory flavors of this unique dish, where perfectly cooked eggs are enveloped in a tangy, aromatic sauce that tantalizes the palate.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662795",
+    "category": "Chinese Starters",
+    "name": "Chilli Chicken",
+    "price": 299,
+    "desc": "Tender, succulent chicken pieces are tossed in a flavorful sauce, delivering a bold and irresistible taste that will delight your palate.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662796",
+    "category": "Chinese Starters",
+    "name": "Chicken Manchurian",
+    "price": 299,
+    "desc": "Tender chicken pieces are expertly coated and tossed in a rich, tangy sauce, delivering an irresistible burst of flavor with every bite.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662797",
+    "category": "Chinese Starters",
+    "name": "Dragon Chicken",
+    "price": 299,
+    "desc": "Tender, marinated chicken is expertly tossed in a vibrant, bold sauce, delivering an explosion of flavor in every bite.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662798",
+    "category": "Chinese Starters",
+    "name": "Kung Pao Chicken",
+    "price": 299,
+    "desc": "Tender morsels of chicken stir-fried with crunchy vibrant vegetables, all enveloped in a rich, flavorful sauce.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662799",
+    "category": "Chinese Starters",
+    "name": "Mangolian Chicken",
+    "price": 299,
+    "desc": "Tender chicken pieces are expertly stir-fried to perfection, enveloped in a savory, flavorful sauce that tantalizes the taste buds.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662800",
+    "category": "Chinese Starters",
+    "name": "Chicken Drumstick",
+    "price": 349,
+    "desc": "Succulent chicken, marinated to perfection and wok-fried until golden, delivers an irresistible savory experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662801",
+    "category": "Chinese Starters",
+    "name": "Lemon Pepper Chicken",
+    "price": 349,
+    "desc": "Tender chicken is perfectly seasoned with zesty lemon and aromatic pepper, creating a delightful flavor explosion that tantalizes the taste buds.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662803",
+    "category": "Chinese Starters",
+    "name": "Spicy Hunan Chicken",
+    "price": 349,
+    "desc": "Tender chicken is stir-fried to perfection, enveloped in a bold, flavorful sauce that ignites the senses.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662804",
+    "category": "Chinese Starters",
+    "name": "Taipei Chicken",
+    "price": 349,
+    "desc": "Tender, succulent chicken is expertly cooked to perfection, offering a delightful blend of savory flavors and a mouthwatering aroma that captures the essence of traditional Chinese cuisine.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662806",
+    "category": "Chinese Starters",
+    "name": "Chicken 555",
+    "price": 369,
+    "desc": "Juicy, marinated chicken pieces are expertly wok-fried to perfection, delivering a burst of savory flavor in every bite.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662807",
+    "category": "Chinese Starters",
+    "name": "Chicken Lollipop",
+    "price": 369,
+    "desc": "Succulent chicken pieces are expertly marinated and fried to crispy perfection, delivering an irresistible flavor that will leave you craving more.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806662808",
+    "category": "Chinese Starters",
+    "name": "Spicy Thai Chicken Wings",
+    "price": 369,
+    "desc": "Succulent chicken wings coated in a tantalizing blend of bold flavors, offering a mouthwatering experience that's hard to resist.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603907061",
+    "category": "Fried Chicken",
+    "name": "Buffalo Wings with Barbeque Sauce",
+    "price": 349,
+    "desc": "Chicken wings tossed with bbq sauce and rosemary leaf",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/29b/f5b5413cef1b6f7e4d27d57664c1229b.png"
+  },
+  {
+    "id": "ctl_602717536",
+    "category": "Fried Chicken",
+    "name": "Chicken Popcorn",
+    "price": 280,
+    "desc": "Crispy, bite sized pieces of succulent chicken.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/4d6/901530c605054ca9a8683788b2cc64d6.jpeg"
+  },
+  {
+    "id": "ctl_603907060",
+    "category": "Fried Chicken",
+    "name": "Crunchy Chicken",
+    "price": 279,
+    "desc": "Crunchy chicken.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/27a/9e2241d69c97f80ca8ad3c190684927a.png"
+  },
+  {
+    "id": "ctl_602717286",
+    "category": "Fried Chicken",
+    "name": "Peri Peri Chicken",
+    "price": 279,
+    "desc": "A tantalizing chicken starter bursting with vibrant flavors that will leave you craving for more.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/5e8/f7c6a167374e6f2b5fef4de7d33555e8.jpg"
+  },
+  {
+    "id": "ctl_602717141",
+    "category": "Fried Chicken",
+    "name": "Chicken Nuggets",
+    "price": 269,
+    "desc": "Crispy bites of tender chicken, perfect for dipping or enjoying on their own.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602716843",
+    "category": "Fried Chicken",
+    "name": "Pepper Chicken",
+    "price": 269,
+    "desc": "Tender chicken infused with fragrant spices, perfect for igniting your taste buds.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_676666339",
+    "category": "Fried Chicken",
+    "name": "Chicken Cheese Balls",
+    "price": 279,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602717154",
+    "category": "Fried Chicken",
+    "name": "Spicy Chicken Fingers",
+    "price": 279,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/880/69cc039346b1ca943c7fbcc8910b1880.jpeg"
+  },
+  {
+    "id": "ctl_603907058",
+    "category": "Fried Chicken",
+    "name": "Crispy Chicken (2 Leg Pieces)",
+    "price": 279,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_667198965",
+    "category": "Fried Chicken",
+    "name": "Crispy Fried Chicken Wings",
+    "price": 339,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/47e/581d0dfba15ec66c89580b0b495af47e.jpeg"
+  },
+  {
+    "id": "ctl_603907062",
+    "category": "Fried Chicken",
+    "name": "Cookies and Creams Special Hot Wings",
+    "price": 369,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/5e2/db93a23f4b8e963b5cc86bb4210645e2.jpeg"
+  },
+  {
+    "id": "ctl_602488809",
+    "category": "Breads",
+    "name": "Tomato Basil Bruschetta",
+    "price": 219,
+    "desc": "A burst of vibrant flavors in every bite, this bruschetta is a delectable blend of ripe tomatoes and fragrant basil atop a crusty bread.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/096/07c1332d7c8634acc2a62e67aa473096.jpeg"
+  },
+  {
+    "id": "ctl_602488558",
+    "category": "Breads",
+    "name": "Cheese Chilli Toast",
+    "price": 199,
+    "desc": "A delectable bread creation topped with melted cheese and a flavorful blend of herbs and spices.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/098/72d3c82161e849ba751410c9ea59a098.jpeg"
+  },
+  {
+    "id": "ctl_685015395",
+    "category": "Breads",
+    "name": "Cheese Garlic Bread",
+    "price": 189,
+    "desc": "A delightful combination of mozzarella cheese and fragrant garlic on a crispy bread base.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/a84/c97d85cb479f4a69d2c4df26f1259a84.jpg"
+  },
+  {
+    "id": "ctl_602487800",
+    "category": "Breads",
+    "name": "Garlic Bread",
+    "price": 159,
+    "desc": "A delectable and aromatic bread infused with the bold and savory flavor of garlic.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225169",
+    "category": "Burgers",
+    "name": "Veg Cheese Burger",
+    "price": 199,
+    "desc": "A mouthwatering cheesy delight loaded with fresh vegetables and served on a bun, perfect for burger lovers seeking a vegetarian option.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225194",
+    "category": "Burgers",
+    "name": "Mr Chicken Burger",
+    "price": 219,
+    "desc": "A succulent chicken burger guaranteed to satisfy your cravings for a flavorsome and hearty meal.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225113",
+    "category": "Burgers",
+    "name": "Mr Veg Burger",
+    "price": 189,
+    "desc": "A tantalizing burger that combines a medley of flavorful vegetables, creating a mouthwatering experience.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225107",
+    "category": "Burgers",
+    "name": "Veg Aloo Corn Patty Burger",
+    "price": 209,
+    "desc": "A flavorful and hearty vegetable patty burger filled with a combination of aloo (potato) and corn, delivering a delicious and satisfying bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225089",
+    "category": "Burgers",
+    "name": "Paneer Grilled Burger",
+    "price": 249,
+    "desc": "Indulge in a delectable grilled burger featuring succulent paneer, perfect for those seeking a flavorful veggie option.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603568736",
+    "category": "Burgers",
+    "name": "Paneer Tikka Burger",
+    "price": 279,
+    "desc": "A flavorful and savory delight bursting with aromatic spices and perfectly grilled paneer. Served on a soft bun.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_615003325",
+    "category": "Burgers",
+    "name": "Egg Burger",
+    "price": 199,
+    "desc": "",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225174",
+    "category": "Burgers",
+    "name": "Chicken Cheese Burger",
+    "price": 229,
+    "desc": "A delectable combination of juicy chicken and melted cheese, this burger is a carnivorous delight.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225090",
+    "category": "Burgers",
+    "name": "Grilled Chicken Burger",
+    "price": 249,
+    "desc": "A succulent and flavorful burger that combines the juicy, smoky taste of grilled chicken with a delectable blend of seasonings.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225139",
+    "category": "Burgers",
+    "name": "Crispy Chicken Burger",
+    "price": 269,
+    "desc": "A succulent and flavorful burger featuring golden crispy chicken.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225188",
+    "category": "Burgers",
+    "name": "Barbeque Chicken Burger",
+    "price": 289,
+    "desc": "A mouthwatering burger featuring tender barbeque chicken, perfect for meat lovers craving a flavorful and satisfying meal.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602486748",
+    "category": "Sandwhiches",
+    "name": "Grilled Chicken Sandwich",
+    "price": 259,
+    "desc": "A delectable sandwich featuring succulent grilled chicken, bursting with flavor and served on fresh bread.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_660209094",
+    "category": "Sandwhiches",
+    "name": "Paneer Grilled Sandwich",
+    "price": 269,
+    "desc": "Grilled sandwich filled with flavorful paneer, a perfect combination of crispy bread and creamy filling.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602486112",
+    "category": "Sandwhiches",
+    "name": "Veg Grilled Sandwich",
+    "price": 229,
+    "desc": "A delectable grilled sandwich filled with flavorful vegetables that will tantalize your taste buds.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602486723",
+    "category": "Sandwhiches",
+    "name": "Chicken Sandwich",
+    "price": 239,
+    "desc": "A delectable sandwich featuring tender, succulent chicken that is sure to satisfy your taste buds.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602485942",
+    "category": "Sandwhiches",
+    "name": "Veg Sandwich",
+    "price": 199,
+    "desc": "A delightful sandwich filled with gooey cheese and juicy tomatoes, perfect for a quick and satisfying meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/409/1dc0688458515a20b64a61effb140409.png"
+  },
+  {
+    "id": "ctl_602486325",
+    "category": "Sandwhiches",
+    "name": "Veg Club Sandwich",
+    "price": 299,
+    "desc": "A delectable sandwich bursting with flavorful veggies and enticing layers that will satisfy your cravings.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602486372",
+    "category": "Sandwhiches",
+    "name": "Egg Sandwich",
+    "price": 219,
+    "desc": "A classic sandwich featuring a delectable combination of eggs, perfect for a satisfying and flavorsome meal.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_602486763",
+    "category": "Sandwhiches",
+    "name": "Chicken Club Sandwich",
+    "price": 339,
+    "desc": "A mouthwatering combination of tender chicken, crispy bacon, fresh lettuce, and creamy mayo, all tucked in between two slices of perfectly toasted bread.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603593831",
+    "category": "Pizza",
+    "name": "Paneer Tikka Pizza (10 inches)",
+    "price": 499,
+    "desc": "A mouthwatering fusion of flavors, this veggie pizza combines the rich creaminess of paneer tikka with the classic goodness of a pizza.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/1b8/9c7fa7dde5502b661a82ffaa312ea1b8.jpg"
+  },
+  {
+    "id": "ctl_600225128",
+    "category": "Pizza",
+    "name": "Chicken Tikka Pizza (10 inches)",
+    "price": 489,
+    "desc": "A mouthwatering combination of grilled chicken atop a delectable pizza crust, this non-Veg delight is sure to satisfy your cravings.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/6e6/e1dc3221a184e3f35196967b5cae86e6.jpg"
+  },
+  {
+    "id": "ctl_600225126",
+    "category": "Pizza",
+    "name": "Grilled Paneer Pizza (10 inches)",
+    "price": 459,
+    "desc": "A delectable veg pizza topped with grilled paneer, perfect for indulging in the rich flavors of melted cheese and smoky char.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225098",
+    "category": "Pizza",
+    "name": "Garden Fresh Pizza (10 inches)",
+    "price": 409,
+    "desc": "A delightful medley of fresh bell peppers,sweet corn,broccoli and mushrooms on a fluffy crust, perfect for any pizza lover.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/353/f4c7845083e6802fbd245c12677d1353.jpg"
+  },
+  {
+    "id": "ctl_600225203",
+    "category": "Pizza",
+    "name": "Mexican Pizza (10 inches)",
+    "price": 419,
+    "desc": "A mouthwatering fusion of Mexican and Italian flavors, this veggie delight is a heavenly blend of fluffy crust, savory toppings and cheese.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225193",
+    "category": "Pizza",
+    "name": "Margherita Pizza (10 inches)",
+    "price": 349,
+    "desc": "A classic pizza with a fluffy crust topped with tangy tomato sauce, fresh Mozzarella cheese and black olives.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/e3a/37b0bf5213eed63ce56de079dd728e3a.jpeg"
+  },
+  {
+    "id": "ctl_600225081",
+    "category": "Pizza",
+    "name": "Corn Mushroom Pizza (10 inches)",
+    "price": 369,
+    "desc": "A delectable and savory pizza topped with corn and mushroom, perfect for vegetarians and pizza lovers alike.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225162",
+    "category": "Pizza",
+    "name": "Mix Veg Sweet Corn Pizza (10 inches)",
+    "price": 379,
+    "desc": "A delightful medley of sweet corn,bell peppers and assorted vegetables top a pizza crust, offering a delectable fusion of flavors.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225127",
+    "category": "Pizza",
+    "name": "Mexican Chicken Pizza (10 inches)",
+    "price": 439,
+    "desc": "A flavor packed Mexican inspired pizza featuring tender chicken and vibrant toppings.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225137",
+    "category": "Pizza",
+    "name": "Grilled Chicken Pizza (10 inches)",
+    "price": 469,
+    "desc": "A mouthwatering combination of grilled chicken atop a delectable pizza crust, this non veg delight is sure to satisfy your cravings.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225223",
+    "category": "Pizza",
+    "name": "Barbeque Chicken Pizza (10 inches)",
+    "price": 499,
+    "desc": "Deliciously savory and smoky, this non veg pizza is an irresistible combination of barbeque chicken and classic flavors.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225202",
+    "category": "Pasta",
+    "name": "Alfredo Sauce Pasta",
+    "price": 0,
+    "desc": "Creamy and rich white sauce draped over perfectly cooked pasta, creating a velvety texture that will melt in your mouth.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/53b/8e1583cf3c399da9beb5780b20c8853b.jpg"
+  },
+  {
+    "id": "ctl_600225129",
+    "category": "Pasta",
+    "name": "Chicken Alfredo White Sauce Pasta",
+    "price": 0,
+    "desc": "Creamy white sauce with tender chicken, perfect for pasta lovers seeking a rich and indulgent meal.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/da3/2cffdc8ed6362f29c074a2fe1236cda3.png"
+  },
+  {
+    "id": "ctl_600225209",
+    "category": "Pasta",
+    "name": "Arrabiata Sauce Pasta",
+    "price": 0,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/16e/487a3f033356a776f484d9bca6d5216e.jpeg"
+  },
+  {
+    "id": "ctl_600225099",
+    "category": "Pasta",
+    "name": "Chicken Pesto Sauce Pasta",
+    "price": 0,
+    "desc": "A delightful pasta dish featuring tender chicken in a delectable pesto sauce.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/d04/b48c987f69bfa7b8c50104a1f7990d04.jpeg"
+  },
+  {
+    "id": "ctl_804393114",
+    "category": "Pasta",
+    "name": "Rosatella Sauce pasta",
+    "price": 279,
+    "desc": "(Veg Preparation)",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225204",
+    "category": "Pasta",
+    "name": "Veg Pesto Sauce Pasta",
+    "price": 0,
+    "desc": "A vibrant and flavorful sauce made with fresh ingredients, perfect for enhancing the richness of pasta dishes.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/e94/d358fa9b530da4b904eed820f5a61e94.jpeg"
+  },
+  {
+    "id": "ctl_600225118",
+    "category": "Pasta",
+    "name": "Chicken Arrabiata Red Sauce Pasta",
+    "price": 0,
+    "desc": "A tantalizing, flavorful and vibrant sauce that perfectly complements the classic pasta dish, adding a delightful chicken to your dining experience.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/9fa/1346c1c0da4ee2a53934d58f28c2d9fa.jpeg"
+  },
+  {
+    "id": "ctl_804393115",
+    "category": "Pasta",
+    "name": "Rosatella Chicken Sauce Pasta",
+    "price": 319,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682052269",
+    "category": "Shakes",
+    "name": "Choco Brownie Shake",
+    "price": 0,
+    "desc": "Indulge in a rich and creamy chocolate brownie shake that will satisfy your sweet cravings.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682061598",
+    "category": "Shakes",
+    "name": "KitKat Shake",
+    "price": 0,
+    "desc": "(veg preparation) Indulge in a delightful and refreshing shake that combines a classic chocolate treat with a smooth and creamy blend.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682044255",
+    "category": "Shakes",
+    "name": "Oreo Shake",
+    "price": 0,
+    "desc": "Creamy, luscious and indulgent thickshake is a dream come true for Oreo lovers.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_683042710",
+    "category": "Shakes",
+    "name": "Lotus Biscoff Shake",
+    "price": 0,
+    "desc": "Indulge in the creamy and irresistible allure of this delectable lotus biscoff shake.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682049745",
+    "category": "Shakes",
+    "name": "Chocolate Shake",
+    "price": 0,
+    "desc": "(Veg preparation) Indulge in a velvety, decadent delight that will satisfy your sweet tooth a luscious chocolate shake.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_683042708",
+    "category": "Shakes",
+    "name": "American Delight Shake",
+    "price": 0,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/9a3/9f201251dd2b63c318bbdf1c33f269a3.png"
+  },
+  {
+    "id": "ctl_682042490",
+    "category": "Shakes",
+    "name": "Mango Shake",
+    "price": 0,
+    "desc": "(Veg preparation) A refreshing and smooth blend of mango ice cream, perfect for a tropical escape.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682037002",
+    "category": "Shakes",
+    "name": "Vanilla Milkshake",
+    "price": 99,
+    "desc": "(veg preparation) A creamy and indulgent shake bursting with the rich flavors of smooth vanilla.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682037003",
+    "category": "Shakes",
+    "name": "Strawberry Twist Shake",
+    "price": 0,
+    "desc": "(veg preparation) A refreshing and fruity shake with a delightful twist of strawberry ice cream that will satisfy your taste buds.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682049676",
+    "category": "Shakes",
+    "name": "Hide and Seek Shake",
+    "price": 0,
+    "desc": "A vanilla creamy and hide & seek cookies that will keep you coming back for more with its flavors and textures.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682045836",
+    "category": "Shakes",
+    "name": "Dark Fantasy Shake",
+    "price": 0,
+    "desc": "(veg preparation) Indulge in a decadent and irresistible shake that will transport you to a world of rich flavors and pure delight.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682049985",
+    "category": "Shakes",
+    "name": "Butterscotch Shake",
+    "price": 0,
+    "desc": "(Veg preparation) Indulge in the creamy sweetness of a luscious butterscotch shake that will tantalize your taste buds.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682056656",
+    "category": "Shakes",
+    "name": "Cadbury Cookies Shake",
+    "price": 0,
+    "desc": "Indulge in a creamy and decadent shake filled with chunks of Cadbury cookies, perfect for any sweet tooth craving.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682055320",
+    "category": "Shakes",
+    "name": "Crunchy Caramel Shake",
+    "price": 0,
+    "desc": "(veg preparation) Indulge in a delectable, satisfying shake with a delightful blend of crunchy goodness and luscious caramel.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_682062193",
+    "category": "Shakes",
+    "name": "Oreo Brownie Shake",
+    "price": 0,
+    "desc": "(veg preparation) Indulge in a decadent blend of rich brownie and creamy Oreo in this irresistible shake.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_757505283",
+    "category": "Shakes",
+    "name": "Bourbon Shake",
+    "price": 0,
+    "desc": "Indulge in the luscious decadence of this smooth and creamy bourbon shake.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_683021622",
+    "category": "Shakes",
+    "name": "Choco Freak Shake",
+    "price": 0,
+    "desc": "Indulge in a rich and creamy chocolate with Oreo cookies, KitKat chocolate and brownie shake that will satisfy your sweet tooth cravings.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_683042707",
+    "category": "Shakes",
+    "name": "Black Currant Shake",
+    "price": 0,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/e06/75b6c0bb96c33fa704e78a9c6b752e06.png"
+  },
+  {
+    "id": "ctl_757505282",
+    "category": "Shakes",
+    "name": "Ferrero Hazelnut Shake",
+    "price": 0,
+    "desc": "Indulge in the rich and creamy ferrero Hazelnut shake, a delectable treat that will satisfy your sweet tooth.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_683042709",
+    "category": "Shakes",
+    "name": "Fusion Nutella Shake",
+    "price": 0,
+    "desc": "Indulge in the rich and creamy Ferrerio Hazel Nut shake, a delectable treat that will satisfy your sweet tooth.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603909350",
+    "category": "Mocktails",
+    "name": "Watermelon Mocktail",
+    "price": 139,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/376/58632ba477a36a6a3406155d228a6376.png"
+  },
+  {
+    "id": "ctl_603909343",
+    "category": "Mocktails",
+    "name": "Fresh Lime",
+    "price": 69,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/572/1c930e73552d82e28114465509b0b572.jpeg"
+  },
+  {
+    "id": "ctl_807313561",
+    "category": "Mocktails",
+    "name": "Italian Soda",
+    "price": 129,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603909344",
+    "category": "Mocktails",
+    "name": "Virgin Mojito",
+    "price": 139,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/0e2/d1c944355fbf73b0845873e2d4a3e0e2.png"
+  },
+  {
+    "id": "ctl_603909345",
+    "category": "Mocktails",
+    "name": "Blue Sea Mocktail",
+    "price": 139,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/3ca/ecb8a17b6805af2436c69f0093a453ca.jpeg"
+  },
+  {
+    "id": "ctl_807311066",
+    "category": "Mocktails",
+    "name": "Green Apple Mocktail",
+    "price": 139,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_807313559",
+    "category": "Mocktails",
+    "name": "Mango Mojito",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603909346",
+    "category": "Mocktails",
+    "name": "Spicy Orange Mocktail",
+    "price": 149,
+    "desc": "Tantalize your taste buds with this vibrant and zesty citrus creation bursting with flavor.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/cd6/1f77297dfe902d09f96bfd69102afcd6.png"
+  },
+  {
+    "id": "ctl_603909347",
+    "category": "Mocktails",
+    "name": "Chilli Guava Wah Mocktail",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/0e4/7ddcca8900d50827f32e7961043930e4.png"
+  },
+  {
+    "id": "ctl_603909348",
+    "category": "Mocktails",
+    "name": "Strawberry Slush Mocktail",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/ba7/5bd09d4ab682014479b2903415a87ba7.jpg"
+  },
+  {
+    "id": "ctl_603909349",
+    "category": "Mocktails",
+    "name": "Litchi Mocktail",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/922/9d3eeed8595a5208145fd66dbc7e3922.png"
+  },
+  {
+    "id": "ctl_807313557",
+    "category": "Mocktails",
+    "name": "Blueberry Mocktail",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603909351",
+    "category": "Mocktails",
+    "name": "Cranberry Mocktail",
+    "price": 149,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/0e1/06a5136b1d32cd1a3fe16394d993e0e1.jpg"
+  },
+  {
+    "id": "ctl_807313560",
+    "category": "Mocktails",
+    "name": "Red Wine",
+    "price": 199,
+    "desc": "(Non Alcoholic)",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603595226",
+    "category": "Cheesecakes",
+    "name": "Nutella Cheese Cake",
+    "price": 269,
+    "desc": "Rich and creamy cheesecake with a delightful fusion of velvety chocolate and hazelnut.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/fdb/b8a58c3aedecf64b7423e2904e753fdb.jpeg"
+  },
+  {
+    "id": "ctl_603595223",
+    "category": "Cheesecakes",
+    "name": "New York Cheesecake",
+    "price": 189,
+    "desc": "Creamy, indulgent cheesecake bites that capture the essence of New York culinary charm.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603595224",
+    "category": "Cheesecakes",
+    "name": "Strawberry Cheesecake",
+    "price": 219,
+    "desc": "A delectable veg cheesecake bursting with the sweet and tangy flavors of luscious strawberries",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_603595225",
+    "category": "Cheesecakes",
+    "name": "Blueberry Cheese",
+    "price": 239,
+    "desc": "A luscious and indulgent cheesecake bursting with the delightful sweetness of juicy blueberries.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/fb8/fe0dd9f575fbb9a0c8b8ac6e32c38fb8.jpeg"
+  },
+  {
+    "id": "ctl_603595227",
+    "category": "Cheesecakes",
+    "name": "Lotus Biscoff Cheesecake",
+    "price": 319,
+    "desc": "Indulge in the velvety richness of this delectable cheesecake infused with the delightful flavor of Lotus Biscoff.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/ccb/5fc831f091c5752408680491b445eccb.png"
+  },
+  {
+    "id": "ctl_604119255",
+    "category": "Donuts",
+    "name": "Strawberry Donut",
+    "price": 99,
+    "desc": "A delectable and sweet treat with a burst of fruity flavor, perfect for donut lovers.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_604121774",
+    "category": "Donuts",
+    "name": "Mango Donut",
+    "price": 99,
+    "desc": "A delectable tropical twist to the classic donut, offering a burst of juicy mango flavor in every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_604121775",
+    "category": "Donuts",
+    "name": "Chocolate Donut",
+    "price": 119,
+    "desc": "Indulge in a rich and decadent treat, a chocolate donut that will satisfy your sweet tooth cravings.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/80a/fd987576e4e0cc3cd828408444a1380a.jpeg"
+  },
+  {
+    "id": "ctl_604121776",
+    "category": "Donuts",
+    "name": "White Chocolate Donut",
+    "price": 139,
+    "desc": "Indulge in a heavenly donut with a luscious white chocolate glaze that will melt in your mouth.",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/5f9/1f7684eee0cd49c299c08e6ff01f75f9.jpeg"
+  },
+  {
+    "id": "ctl_600225158",
+    "category": "Desserts",
+    "name": "Nutella Brownie",
+    "price": 159,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": "https://b.zmtcdn.com/data/dish_photos/20b/83fc824cc8f6cd1a8ec01faa08f5d20b.jpg"
+  },
+  {
+    "id": "ctl_600225083",
+    "category": "Desserts",
+    "name": "Oreo Brownie",
+    "price": 139,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225208",
+    "category": "Desserts",
+    "name": "Choco Chips",
+    "price": 139,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225175",
+    "category": "Desserts",
+    "name": "Walnut Brownie",
+    "price": 159,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_600225182",
+    "category": "Desserts",
+    "name": "Dark Chocolate",
+    "price": 159,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676474",
+    "category": "Fried Rice",
+    "name": "Chilli Garlic Chicken Fried Rice",
+    "price": 309,
+    "desc": "Savor the bold flavors of tender chicken mingled with fragrant garlic and perfectly cooked rice for a satisfying meal.",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676473",
+    "category": "Fried Rice",
+    "name": "Chicken Fried Rice",
+    "price": 299,
+    "desc": "Savor the mouthwatering medley of tender chicken and fragrant rice, stir-fried to perfection for a satisfying meal",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676476",
+    "category": "Fried Rice",
+    "name": "Chicken Schezwan Fried Rice",
+    "price": 349,
+    "desc": "Savor a fragrant bowl of rice stir-fried with tender chicken and bold flavors, creating an irresistible harmony of taste",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676471",
+    "category": "Fried Rice",
+    "name": "Chilli Garlic Egg Fried Rice",
+    "price": 249,
+    "desc": "A delightful medley of fragrant rice stir-fried with succulent eggs and a bold, savory garlic infusion.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666674",
+    "category": "Fried Rice",
+    "name": "Veg Fried Rice",
+    "price": 229,
+    "desc": "(Veg Preparation) Savor a delightful medley of perfectly cooked rice tossed with colorful vegetables and aromatic seasonings for a satisfying meal.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666677",
+    "category": "Fried Rice",
+    "name": "Veg Schezwan Fried Rice",
+    "price": 279,
+    "desc": "(Veg Preparation) A vibrant medley of vegetables stir-fried with aromatic spices and perfectly cooked rice, delivering a delightful culinary experience.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666679",
+    "category": "Fried Rice",
+    "name": "Egg Fried Rice",
+    "price": 219,
+    "desc": "Fragrant rice is stir-fried to perfection, tossed with fluffy scrambled eggs for a comforting and satisfying bowl",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666675",
+    "category": "Fried Rice",
+    "name": "Veg Chilli Garlic Fried Rice",
+    "price": 249,
+    "desc": "(Veg Preparation) Savor the delightful fusion of fragrant rice tossed with vibrant vegetables and a zesty garlic kick",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666676",
+    "category": "Fried Rice",
+    "name": "Veg Butter Garlic Fried Rice",
+    "price": 259,
+    "desc": "(Veg Preparation) Fragrant rice is sautéed to perfection with a rich, buttery garlic essence, creating a delightful savory experience.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806666678",
+    "category": "Fried Rice",
+    "name": "Classic Veg Fried Rice",
+    "price": 299,
+    "desc": "(Veg Preparation) A delightful medley of fragrant rice stir-fried with Baby Corn & Mushrooms vegetables, delivering a satisfying taste in every bite.",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676472",
+    "category": "Fried Rice",
+    "name": "Schezwan Egg Fried Rice",
+    "price": 249,
+    "desc": "A vibrant and flavorful rice bowl, featuring perfectly cooked eggs and a delightful blend of bold seasonings that elevate every bite.",
+    "dietary": [
+      "egg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676475",
+    "category": "Fried Rice",
+    "name": "Chicken Brown Garlic Rice",
+    "price": 309,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_806676477",
+    "category": "Fried Rice",
+    "name": "Nasi Goreng Fried Rice",
+    "price": 379,
+    "desc": "",
+    "dietary": [
+      "non-veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752684",
+    "category": "Iced Matcha",
+    "name": "Classic Iced Matcha",
+    "price": 249,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752685",
+    "category": "Iced Matcha",
+    "name": "Mango Iced Matcha",
+    "price": 259,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752686",
+    "category": "Iced Matcha",
+    "name": "Straberry Iced Matcha",
+    "price": 259,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752687",
+    "category": "Iced Matcha",
+    "name": "Rose Iced Matcha",
+    "price": 259,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752688",
+    "category": "Iced Matcha",
+    "name": "Lavender iced Matcha",
+    "price": 299,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752689",
+    "category": "Iced Matcha",
+    "name": "Creamy Coconut Iced Matcha",
+    "price": 309,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812752690",
+    "category": "Iced Matcha",
+    "name": "Dirty Iced Matcha",
+    "price": 309,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812754579",
+    "category": "Iced Tea",
+    "name": "Lemon Iced Tea",
+    "price": 189,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812754580",
+    "category": "Iced Tea",
+    "name": "Peached Lced Tea",
+    "price": 209,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812754581",
+    "category": "Iced Tea",
+    "name": "Watermelon Iced Tea",
+    "price": 209,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812754582",
+    "category": "Iced Tea",
+    "name": "Greenapple Iced Tea",
+    "price": 209,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  },
+  {
+    "id": "ctl_812754583",
+    "category": "Iced Tea",
+    "name": "Orangeberry Iced Tea",
+    "price": 229,
+    "desc": "",
+    "dietary": [
+      "veg"
+    ],
+    "image": null
+  }
+]

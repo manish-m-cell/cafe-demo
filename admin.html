@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOKIES N CREAMS — Counter Kitchen & Table Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cncBg: '#222428',
+            cncSurface: '#2B2E34',
+            cncCard: '#32363E',
+            cncCream: '#F4EEDB',
+            cncCreamDim: '#C9C2AE',
+            cncAccent: '#E2B86B'
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --cnc-bg: #222428; }
+    body {
+      background-color: var(--cnc-bg);
+      color: #F4EEDB;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen pb-16">
+
+  <!-- Counter Top Bar -->
+  <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img id="adminLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-11 h-11 rounded-full object-contain" />
+        <div class="leading-none">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</span>
+            <span class="px-2 py-0.5 rounded bg-cncAccent/20 border border-cncAccent/40 text-[10px] font-bold uppercase tracking-wider text-cncAccent">Counter KDS</span>
+          </div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5">Crafting Sweet Moments • Live Table Monitor</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openQrGeneratorModal()" class="px-3.5 py-2 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+          6-Table QR Codes
+        </button>
+        <a href="./index.html?table=1" target="_blank" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
+          Open Table View ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- Live Metrics Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Active Tables</div>
+        <div id="statActiveTables" class="font-display text-3xl text-cncAccent mt-1">0 / 6</div>
+      </div>
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">In Kitchen Prep</div>
+        <div id="statPreparing" class="font-display text-3xl text-amber-300 mt-1">0</div>
+      </div>
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Completed Bills</div>
+        <div id="statPaidCount" class="font-display text-3xl text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Today's Revenue</div>
+        <div id="statRevenue" class="font-display text-3xl text-cncCream mt-1">₹0</div>
+      </div>
+    </section>
+
+    <!-- 6-Table Floor Status Strip -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-2xl tracking-wider text-cncCream">Cafe Floor Overview (Tables 01 – 06)</h2>
+        <span class="text-xs text-cncCreamDim">Auto-syncs live when customers place orders</span>
+      </div>
+      <div id="floorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- Active Kitchen Ticket Queue -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-3xl tracking-wider text-cncCream">Active Table Orders</h2>
+        <button onclick="clearPaidHistory()" class="text-xs text-cncCreamDim hover:text-rose-400 underline">Clear Paid History</button>
+      </div>
+      <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Settled / Paid Bills Ledger -->
+    <section class="pt-4 border-t border-cncCream/10">
+      <h2 class="font-display text-2xl tracking-wider text-cncCream mb-3">Settled Invoices</h2>
+      <div id="paidLedger" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- 6-Table Dedicated QR Code Modal -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-4xl rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-3xl tracking-wide text-cncCream">Dedicated 6-Table QR Codes</h3>
+          <p class="text-xs text-cncCreamDim">Print & place each QR on its matching cafe table. Scanning opens that exact table's menu.</p>
+        </div>
+        <button onclick="closeQrGeneratorModal()" class="w-9 h-9 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="qrCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-cncCream text-cncBg font-bold text-xs uppercase tracking-wider">Print All 6 Table QRs</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cnc_orders_v1';
+    let lastKnownOrderCount = 0;
+
+    // Seamless Circular Logo Blending matching background theme
+    function blendCircularLogo(imgSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = Math.min(img.width, img.height);
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+
+        const imageData = ctx.getImageData(0, 0, size, size);
+        const d = imageData.data;
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        document.documentElement.style.setProperty('--cnc-bg', `rgb(${bgR}, ${bgG}, ${bgB})`);
+
+        const cx = size / 2, cy = size / 2, maxR = size * 0.49;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const distFromCenter = Math.hypot(x - cx, y - cy);
+            const colorDiff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+            if (distFromCenter > maxR) {
+              d[idx + 3] = 0;
+            } else if (colorDiff < 32) {
+              d[idx + 3] = Math.max(0, Math.min(255, ((colorDiff - 12) / 20) * 255));
+            }
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        document.getElementById('adminLogoImg').src = canvas.toDataURL('image/png');
+      };
+      img.src = imgSrc;
+    }
+
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      renderAdminDashboard();
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function updateOrderStatus(orderId, nextStatus) {
+      const orders = getOrders();
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      target.status = nextStatus;
+      if (nextStatus === 'Paid' && !target.paymentMethod) {
+        target.paymentMethod = 'Counter Settled';
+        target.paidAt = Date.now();
+      }
+      saveOrders(orders);
+    }
+
+    function adjustPrepTime(orderId, deltaMinutes) {
+      const orders = getOrders();
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      target.prepMinutes = Math.max(2, (target.prepMinutes || 15) + deltaMinutes);
+      saveOrders(orders);
+    }
+
+    function clearPaidHistory() {
+      const activeOnly = getOrders().filter(o => o.status !== 'Paid');
+      saveOrders(activeOnly);
+    }
+
+    function renderAdminDashboard() {
+      const orders = getOrders();
+      const activeOrders = orders.filter(o => o.status !== 'Paid');
+      const paidOrders = orders.filter(o => o.status === 'Paid');
+
+      if (activeOrders.length > lastKnownOrderCount) playChime();
+      lastKnownOrderCount = activeOrders.length;
+
+      // Stats
+      document.getElementById('statActiveTables').textContent = `${activeOrders.length} / 6`;
+      document.getElementById('statPreparing').textContent = activeOrders.filter(o => o.status === 'Preparing' || o.status === 'Received').length;
+      document.getElementById('statPaidCount').textContent = paidOrders.length;
+      const totalRev = paidOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+      document.getElementById('statRevenue').textContent = `₹${totalRev}`;
+
+      // 6-Table Floor Grid
+      const floorGrid = document.getElementById('floorGrid');
+      floorGrid.innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
+        const order = activeOrders.find(o => o.table === t);
+        return `
+          <div class="rounded-2xl p-3.5 border ${order ? 'bg-cncSurface border-cncAccent/50' : 'bg-cncSurface/45 border-cncCream/10'}">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-2xl tracking-wide text-cncCream">TABLE 0${t}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${order ? 'bg-amber-400 animate-pulse' : 'bg-emerald-500/50'}"></span>
+            </div>
+            <div class="mt-1 text-xs ${order ? 'text-cncAccent font-semibold' : 'text-cncCreamDim/60'}">
+              ${order ? `${order.status} • ₹${order.total}` : 'Available'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Active Tickets
+      const ticketsGrid = document.getElementById('activeTicketsGrid');
+      if (!activeOrders.length) {
+        ticketsGrid.innerHTML = `
+          <div class="col-span-full bg-cncSurface/50 border border-dashed border-cncCream/15 rounded-3xl p-10 text-center text-cncCreamDim">
+            No active table orders right now. Orders placed from <code class="text-cncAccent">index.html?table=1..6</code> will appear here automatically.
+          </div>
+        `;
+      } else {
+        ticketsGrid.innerHTML = activeOrders.map(order => {
+          const targetMs = (order.updatedAt || order.createdAt) + (order.prepMinutes || 15) * 60 * 1000;
+          const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+          const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+
+          return `
+            <div class="bg-cncSurface border border-cncCream/15 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+              <div>
+                <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+                  <div>
+                    <span class="font-display text-3xl text-cncCream tracking-wide">TABLE 0${order.table}</span>
+                    <span class="ml-2 text-xs font-mono text-cncCreamDim">#${order.id}</span>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Prep Timer</div>
+                    <div class="font-display text-2xl text-cncAccent">${order.status === 'Served' ? 'SERVED' : timerStr}</div>
+                  </div>
+                </div>
+
+                ${order.note ? `
+                  <div class="mt-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200">
+                    <strong>Note:</strong> ${order.note}
+                  </div>
+                ` : ''}
+
+                <ul class="mt-4 space-y-2 text-sm">
+                  ${order.items.map(i => `
+                    <li class="flex justify-between text-cncCream">
+                      <span><strong class="text-cncAccent">${i.qty}×</strong> ${i.name}</span>
+                      <span class="text-cncCreamDim">₹${i.price * i.qty}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-cncCream/10 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-cncCreamDim">Timer Adjust:</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
+                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="updateOrderStatus('${order.id}', 'Preparing')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Preparing' ? 'bg-amber-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Preparing</button>
+                  <button onclick="updateOrderStatus('${order.id}', 'Ready')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Ready' ? 'bg-sky-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Ready</button>
+                  <button onclick="updateOrderStatus('${order.id}', 'Served')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Served' ? 'bg-emerald-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Served</button>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                  <span class="font-display text-2xl text-cncCream">Total: ₹${order.total}</span>
+                  <button onclick="updateOrderStatus('${order.id}', 'Paid')" class="px-3.5 py-2 rounded-xl bg-cncCream hover:bg-emerald-400 text-cncBg text-xs font-bold uppercase tracking-wider transition">
+                    Mark Paid
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Paid Ledger
+      const ledger = document.getElementById('paidLedger');
+      ledger.innerHTML = paidOrders.length ? paidOrders.map(o => `
+        <div class="bg-cncSurface/60 border border-cncCream/10 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <strong class="text-cncCream">Table 0${o.table}</strong> • <span class="font-mono text-cncCreamDim">#${o.id}</span> • ${o.items.length} item(s)
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">${o.paymentMethod || 'Paid'}</span>
+            <span class="font-display text-xl text-cncCream">₹${o.total}</span>
+          </div>
+        </div>
+      `).join('') : `<div class="text-xs text-cncCreamDim/70">No settled bills yet today.</div>`;
+    }
+
+    // 6-Table QR Generator
+    function openQrGeneratorModal() {
+      const grid = document.getElementById('qrCardsGrid');
+      const baseUrl = window.location.href.replace(/admin\.html.*$/, 'index.html');
+      grid.innerHTML = [1, 2, 3, 4, 5, 6].map(t => `
+        <div class="bg-cncBg border border-cncCream/15 rounded-2xl p-4 text-center flex flex-col items-center">
+          <div class="font-display text-2xl text-cncAccent tracking-wider">TABLE 0${t}</div>
+          <div id="qr-table-${t}" class="bg-white p-2.5 rounded-xl my-3"></div>
+          <div class="text-[10px] font-mono text-cncCreamDim break-all">${baseUrl}?table=${t}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('qrModal').classList.remove('hidden');
+      [1, 2, 3, 4, 5, 6].forEach(t => {
+        new QRCode(document.getElementById(`qr-table-${t}`), {
+          text: `${baseUrl}?table=${t}`,
+          width: 128,
+          height: 128,
+          colorDark: '#222428',
+          colorLight: '#ffffff'
+        });
+      });
+    }
+    function closeQrGeneratorModal() { document.getElementById('qrModal').classList.add('hidden'); }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) renderAdminDashboard();
+    });
+
+    setInterval(renderAdminDashboard, 1000);
+    blendCircularLogo('./logo-circle.png');
+    renderAdminDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>COOKIES N CREAMS — In-Cafe Table Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cncBg: '#222428',
+            cncSurface: '#2B2E34',
+            cncCard: '#32363E',
+            cncCream: '#F4EEDB',
+            cncCreamDim: '#C9C2AE',
+            cncAccent: '#E2B86B'
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --cnc-bg: #222428; }
+    body {
+      background-color: var(--cnc-bg);
+      color: #F4EEDB;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-nav {
+      background: rgba(34, 36, 40, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(244, 238, 219, 0.08);
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 50% 42%, rgba(244, 238, 219, 0.08) 0%, rgba(34, 36, 40, 0) 68%);
+    }
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 1.5px solid #E2B86B;
+      animation: pulseRing 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cncCream selection:text-cncBg pb-28">
+
+  <!-- Sticky Top Bar -->
+  <header class="fixed top-0 inset-x-0 z-40 glass-nav">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3 min-w-0">
+        <img id="navLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-11 h-11 rounded-full object-contain shrink-0" />
+        <div class="leading-none truncate">
+          <div class="font-display text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/80 mt-0.5">Crafting Sweet Moments</div>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openTableSwitcher()" class="relative px-3.5 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream flex items-center gap-2 hover:border-cncAccent transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="tableBadgeText">TABLE 01</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scrollytelling Hero Section -->
+  <section id="top" class="relative pt-24 pb-12 px-4 hero-glow overflow-hidden">
+    <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cncSurface/90 border border-cncCream/10 text-[11px] uppercase tracking-[0.2em] text-cncCreamDim mb-6">
+        <span>In-Cafe Table Service</span>
+        <span>•</span>
+        <span id="heroTableLabel" class="text-cncAccent font-semibold">Table 01</span>
+      </div>
+
+      <!-- Blended Circular Logo -->
+      <div id="heroLogoWrapper" class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5 transition-transform duration-500">
+        <img id="heroLogoImg" src="./logo-circle.png" alt="Cookies N Creams Stamp" class="w-full h-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)]" />
+      </div>
+
+      <h1 class="font-display text-5xl sm:text-7xl tracking-[0.06em] text-cncCream leading-none">
+        COOKIES N CREAMS
+      </h1>
+      <p class="mt-2 text-sm sm:text-base tracking-[0.22em] uppercase text-cncCreamDim font-medium">
+        Crafting Sweet Moments
+      </p>
+
+      <p class="mt-5 max-w-xl text-sm sm:text-base text-cncCreamDim/90 leading-relaxed">
+        Freshly baked indulgence, artisanal thickshakes, wood-fired style pizzas, and sizzling wok favorites — ordered straight from your table and prepared fresh to order.
+      </p>
+
+      <!-- Scrollytelling Feature Strip -->
+      <div class="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-2xl">
+        <div class="reveal-up visible bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">01. SCAN</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Dedicated QR locked to your cafe table</div>
+        </div>
+        <div class="reveal-up visible bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">02. TRACK</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Live kitchen prep status & timer</div>
+        </div>
+        <div class="reveal-up visible bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">03. SETTLE</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Pay via UPI or COD & get PDF bill</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Active Order Tracker Banner (Visible when table has an active order) -->
+  <section id="liveOrderSection" class="hidden max-w-5xl mx-auto px-4 mb-8">
+    <div class="bg-cncSurface border border-cncAccent/35 rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cncCream/10 pb-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span id="liveStatusPill" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              Preparing Order
+            </span>
+            <span id="liveOrderId" class="text-xs font-mono text-cncCreamDim">#CNC-101</span>
+          </div>
+          <h2 id="liveStatusHeadline" class="font-display text-2xl sm:text-3xl tracking-wide text-cncCream mt-2">
+            Kitchen is crafting your order
+          </h2>
+        </div>
+
+        <!-- Live Countdown / Elapsed Timer -->
+        <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl px-4 py-3 text-center min-w-[130px]">
+          <div class="text-[10px] uppercase tracking-[0.18em] text-cncCreamDim" id="timerCaption">Est. Ready In</div>
+          <div id="liveTimerDisplay" class="font-display text-3xl text-cncAccent tracking-wider mt-0.5">14:59</div>
+        </div>
+      </div>
+
+      <!-- 4-Step Progress Bar -->
+      <div class="grid grid-cols-4 gap-2 my-5">
+        <div id="step-received" class="h-1.5 rounded-full bg-cncAccent transition-all"></div>
+        <div id="step-preparing" class="h-1.5 rounded-full bg-cncAccent transition-all"></div>
+        <div id="step-ready" class="h-1.5 rounded-full bg-cncCard transition-all"></div>
+        <div id="step-served" class="h-1.5 rounded-full bg-cncCard transition-all"></div>
+      </div>
+
+      <div id="liveOrderItemsSummary" class="text-xs sm:text-sm text-cncCreamDim space-y-1.5 mb-5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cncCream/10">
+        <div>
+          <span class="text-xs text-cncCreamDim">Total Payable (incl. 5% GST):</span>
+          <span id="liveOrderTotal" class="ml-2 font-display text-2xl text-cncCream tracking-wide">₹0</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="scrollToMenu()" class="px-4 py-2.5 rounded-xl bg-cncCard hover:bg-cncCard/80 text-xs font-semibold text-cncCream border border-cncCream/15 transition">
+            + Add More Items
+          </button>
+          <button id="payBillBtn" onclick="openCheckoutModal()" class="px-5 py-2.5 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition shadow-lg">
+            Finish Meal & Pay Bill
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-Payment Receipt & Instagram Tag Banner -->
+  <section id="completedOrderBanner" class="hidden max-w-5xl mx-auto px-4 mb-8">
+    <div class="bg-gradient-to-br from-cncSurface to-cncCard border border-emerald-400/35 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto mb-3 text-xl">
+        ✓
+      </div>
+      <h2 class="font-display text-3xl tracking-wide text-cncCream">Thank You For Dining With Us!</h2>
+      <p id="paidReceiptSub" class="text-xs sm:text-sm text-cncCreamDim mt-1">Your PDF invoice has been downloaded to your phone.</p>
+
+      <div class="mt-5 p-4 rounded-2xl bg-cncBg/75 border border-cncCream/15 max-w-md mx-auto">
+        <p class="text-xs uppercase tracking-[0.16em] text-cncAccent font-semibold">Loved your experience?</p>
+        <p class="text-sm text-cncCream mt-1">Do tag us on Instagram <a href="https://www.instagram.com/cookiesncreams_cnc/" target="_blank" rel="noopener" class="underline font-bold text-cncAccent">@cookiesncreams_cnc</a></p>
+      </div>
+
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button onclick="redownloadLastPdf()" class="px-4 py-2.5 rounded-xl bg-cncCream text-cncBg text-xs font-bold uppercase tracking-wider hover:bg-cncAccent transition">
+          Download PDF Bill Again
+        </button>
+        <button onclick="startNewSession()" class="px-4 py-2.5 rounded-xl bg-cncSurface border border-cncCream/20 text-cncCream text-xs font-semibold hover:border-cncCream transition">
+          Start New Order
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search & Dietary Filter Controls -->
+  <main id="menuSection" class="max-w-5xl mx-auto px-4">
+    <div class="sticky top-16 z-30 bg-cncBg/95 backdrop-blur-md pt-3 pb-3 border-b border-cncCream/10">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <input id="searchInput" type="text" placeholder="Search shakes, burgers, pizzas, soups, matcha..." oninput="renderMenu()"
+            class="w-full bg-cncSurface border border-cncCream/15 rounded-xl pl-10 pr-4 py-2.5 text-sm text-cncCream placeholder-cncCreamDim/50 focus:outline-none focus:border-cncAccent" />
+          <svg class="w-4 h-4 text-cncCreamDim/60 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 10.825a5.825 5.825 0 11-11.65 0 5.825 5.825 0 0111.65 0z"/>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setDietaryFilter('all')" id="diet-all" class="diet-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cncCream text-cncBg transition shrink-0">All</button>
+          <button onclick="setDietaryFilter('veg')" id="diet-veg" class="diet-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cncSurface text-cncCreamDim border border-cncCream/10 transition shrink-0 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Veg
+          </button>
+          <button onclick="setDietaryFilter('egg')" id="diet-egg" class="diet-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cncSurface text-cncCreamDim border border-cncCream/10 transition shrink-0 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Egg
+          </button>
+          <button onclick="setDietaryFilter('non-veg')" id="diet-non-veg" class="diet-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cncSurface text-cncCreamDim border border-cncCream/10 transition shrink-0 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Non-Veg
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Horizontal Pills -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pb-1"></div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div id="menuContainer" class="mt-6 space-y-10"></div>
+  </main>
+
+  <!-- Order Online / Delivery Partner Footer (Zomato & Swiggy Direct Redirects) -->
+  <footer class="max-w-5xl mx-auto px-4 mt-16 pt-10 border-t border-cncCream/10 text-center">
+    <p class="text-xs uppercase tracking-[0.2em] text-cncCreamDim">Craving Cookies N Creams at Home?</p>
+    <h3 class="font-display text-3xl tracking-wide text-cncCream mt-1">Order Directly On Delivery Apps</h3>
+    <div class="mt-5 flex flex-wrap justify-center gap-3.5">
+      <a href="https://www.zomato.com/hyderabad/cookies-n-creams-1-banjara-hills" target="_blank" rel="noopener"
+        class="px-6 py-3 rounded-2xl bg-[#E23744] hover:brightness-110 text-white font-bold text-sm tracking-wide flex items-center gap-2.5 shadow-lg transition">
+        <span>Order on Zomato</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a href="https://www.swiggy.com/search?query=Cookies+N+Creams" target="_blank" rel="noopener"
+        class="px-6 py-3 rounded-2xl bg-[#FC8019] hover:brightness-110 text-white font-bold text-sm tracking-wide flex items-center gap-2.5 shadow-lg transition">
+        <span>Order on Swiggy</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <p class="mt-8 text-xs text-cncCreamDim/70">
+      In-Cafe Table Ordering System • Tag your moments <span class="text-cncCream font-semibold">@cookiesncreams_cnc</span>
+    </p>
+  </footer>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div id="floatingCartBar" class="hidden fixed bottom-4 inset-x-0 z-40 px-4">
+    <div class="max-w-3xl mx-auto bg-cncCream text-cncBg rounded-2xl p-3.5 sm:px-5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider opacity-75">
+          <span id="cartCountText">0 Items</span> • <span id="cartTableText">Table 01</span>
+        </div>
+        <div id="cartSubtotalText" class="font-display text-2xl leading-none mt-0.5">₹0</div>
+      </div>
+      <button onclick="openCartDrawer()" class="px-5 py-3 rounded-xl bg-cncBg text-cncCream hover:bg-cncSurface text-xs sm:text-sm font-bold uppercase tracking-wider transition flex items-center gap-2">
+        <span>Review & Place Order</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Review Drawer Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-cncCream/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-2xl tracking-wide text-cncCream">Your Table Cart</h3>
+          <p id="modalTableSubtitle" class="text-xs text-cncCreamDim">Table 01 • Sent directly to Counter Kitchen</p>
+        </div>
+        <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="cartItemsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="p-5 border-t border-cncCream/10 bg-cncBg/60 space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Kitchen Note / Customizations (Optional)</label>
+          <input id="kitchenNoteInput" type="text" placeholder="e.g., Less ice in shake, extra spicy..."
+            class="w-full bg-cncSurface border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream placeholder-cncCreamDim/45 focus:outline-none focus:border-cncAccent" />
+        </div>
+
+        <div class="flex justify-between text-xs text-cncCreamDim">
+          <span>Item Subtotal</span>
+          <span id="drawerSubtotal">₹0</span>
+        </div>
+        <div class="flex justify-between text-xs text-cncCreamDim">
+          <span>GST (5%)</span>
+          <span id="drawerGst">₹0</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-cncCream pt-2 border-t border-cncCream/10">
+          <span>Estimated Total</span>
+          <span id="drawerGrandTotal" class="font-display text-2xl text-cncAccent">₹0</span>
+        </div>
+
+        <button onclick="placeTableOrder()" class="w-full py-3.5 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg font-bold text-sm uppercase tracking-wider transition shadow-lg">
+          Send Order To Kitchen Counter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bill Payment Modal (UPI & COD + Auto PDF Receipt) -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-2xl tracking-wide text-cncCream">Settle Table Bill</h3>
+          <p id="checkoutTableLabel" class="text-xs text-cncCreamDim">Table 01 • Instant PDF Receipt</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="bg-cncBg/80 rounded-2xl p-4 border border-cncCream/10 flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider text-cncCreamDim">Final Payable Amount</span>
+        <span id="checkoutAmountDisplay" class="font-display text-3xl text-cncAccent">₹0</span>
+      </div>
+
+      <!-- Payment Method Toggle -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="selectPaymentMethod('UPI')" id="payOptUpi" class="p-3.5 rounded-2xl border-2 border-cncAccent bg-cncCard text-left transition">
+          <div class="text-sm font-bold text-cncCream">1. UPI Payment</div>
+          <div class="text-[11px] text-cncCreamDim mt-0.5">GPay / PhonePe / Paytm</div>
+        </button>
+        <button onclick="selectPaymentMethod('COD')" id="payOptCod" class="p-3.5 rounded-2xl border border-cncCream/15 bg-cncBg/60 text-left transition">
+          <div class="text-sm font-bold text-cncCream">2. Cash (COD)</div>
+          <div class="text-[11px] text-cncCreamDim mt-0.5">Pay Cash at Table/Counter</div>
+        </button>
+      </div>
+
+      <!-- UPI QR Container -->
+      <div id="upiQrBox" class="bg-white rounded-2xl p-4 text-center text-cncBg">
+        <div id="upiQrCanvas" class="flex justify-center"></div>
+        <div class="text-xs font-bold mt-2">Scan with any UPI App</div>
+        <div class="text-[11px] text-neutral-600 font-mono">UPI ID: cookiesncreams@upi</div>
+      </div>
+
+      <div id="codInfoBox" class="hidden bg-cncBg/70 border border-cncCream/15 rounded-2xl p-4 text-xs text-cncCreamDim leading-relaxed">
+        Select <strong class="text-cncCream">Confirm Cash Payment</strong> below. Our counter team will be notified immediately and your PDF receipt will download to your device.
+      </div>
+
+      <button onclick="completeBillPayment()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg font-extrabold text-sm uppercase tracking-wider transition shadow-lg">
+        Confirm Payment & Download PDF Bill
+      </button>
+    </div>
+  </div>
+
+  <!-- Table Selector / QR Switcher Modal -->
+  <div id="tableSwitcherModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
+      <h3 class="font-display text-2xl tracking-wide text-cncCream">Select Cafe Table (1–6)</h3>
+      <p class="text-xs text-cncCreamDim">Each table has its own dedicated QR link (<code class="text-cncAccent">?table=1</code> to <code class="text-cncAccent">?table=6</code>).</p>
+      <div class="grid grid-cols-3 gap-2.5 pt-2">
+        <button onclick="switchTable(1)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 01</button>
+        <button onclick="switchTable(2)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 02</button>
+        <button onclick="switchTable(3)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 03</button>
+        <button onclick="switchTable(4)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 04</button>
+        <button onclick="switchTable(5)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 05</button>
+        <button onclick="switchTable(6)" class="py-3 rounded-xl bg-cncCard hover:bg-cncAccent hover:text-cncBg font-display text-xl tracking-wider transition">Table 06</button>
+      </div>
+      <button onclick="closeTableSwitcher()" class="w-full py-2.5 rounded-xl bg-cncBg text-xs text-cncCreamDim hover:text-cncCream">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. TABLE IDENTIFICATION FROM QR (?table=1..6)
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentTable = Math.min(6, Math.max(1, parseInt(urlParams.get('table') || '1', 10) || 1));
+
+    // 2. SEAMLESS CIRCULAR LOGO BACKGROUND BLENDING (Matches page bg & generates transparent PNG for PDF)
+    let blendedLogoDataUrl = null;
+    function blendCircularLogo(imgSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = Math.min(img.width, img.height);
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+
+        const imageData = ctx.getImageData(0, 0, size, size);
+        const d = imageData.data;
+        // Sample background RGB from top-left corner
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        document.documentElement.style.setProperty('--cnc-bg', `rgb(${bgR}, ${bgG}, ${bgB})`);
+
+        const cx = size / 2, cy = size / 2, maxR = size * 0.49;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const distFromCenter = Math.hypot(x - cx, y - cy);
+            const colorDiff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+            if (distFromCenter > maxR) {
+              d[idx + 3] = 0;
+            } else if (colorDiff < 32) {
+              d[idx + 3] = Math.max(0, Math.min(255, ((colorDiff - 12) / 20) * 255));
+            }
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        blendedLogoDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('navLogoImg').src = blendedLogoDataUrl;
+        document.getElementById('heroLogoImg').src = blendedLogoDataUrl;
+      };
+      img.src = imgSrc;
+    }
+
+    // 3. STATE MANAGEMENT (Shared via localStorage key 'cnc_orders_v1' with admin.html)
+    const STORAGE_KEY = 'cnc_orders_v1';
+    let menuData = [];
+    let cart = {};
+    let activeCategory = 'All';
+    let dietaryFilter = 'all';
+    let selectedPayment = 'UPI';
+    let lastPaidOrder = null;
+
+    // Fallback default prices for items listed as 0 in menu.json
+    const DEFAULT_CATEGORY_PRICES = {
+      'Pasta': 269,
+      'Shakes': 189
+    };
+
+    async function loadMenu() {
+      try {
+        const res = await fetch('./menu.json');
+        if (!res.ok) throw new Error('menu.json fetch failed');
+        const raw = await res.json();
+        menuData = raw.map(item => ({
+          ...item,
+          price: item.price && item.price > 0 ? item.price : (DEFAULT_CATEGORY_PRICES[item.category] || 199)
+        }));
+      } catch (err) {
+        console.warn('Using fallback sample menu (host via GitHub Pages or local HTTP server to load full menu.json):', err);
+        menuData = [
+          { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
+          { id: 'ctl_682044255', category: 'Shakes', name: 'Oreo Shake', price: 189, desc: 'Creamy, luscious thickshake loaded with Oreo cookies.', dietary: ['veg'], image: null },
+          { id: 'ctl_603595227', category: 'Cheesecakes', name: 'Lotus Biscoff Cheesecake', price: 319, desc: 'Velvety cheesecake infused with caramelized Lotus Biscoff.', dietary: ['veg'], image: 'https://b.zmtcdn.com/data/dish_photos/ccb/5fc831f091c5752408680491b445eccb.png' }
+        ];
+      }
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function renderCategoryTabs() {
+      const categories = ['All', ...new Set(menuData.map(i => i.category))];
+      const tabsEl = document.getElementById('categoryTabs');
+      tabsEl.innerHTML = categories.map(cat => {
+        const isActive = cat === activeCategory;
+        return `<button onclick="setCategory('${cat.replace(/'/g, "\\'")}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${isActive ? 'bg-cncAccent text-cncBg' : 'bg-cncSurface text-cncCreamDim hover:text-cncCream border border-cncCream/10'}">
+          ${cat}
+        </button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function setDietaryFilter(diet) {
+      dietaryFilter = diet;
+      document.querySelectorAll('.diet-btn').forEach(btn => {
+        btn.classList.remove('bg-cncCream', 'text-cncBg');
+        btn.classList.add('bg-cncSurface', 'text-cncCreamDim');
+      });
+      const activeBtn = document.getElementById(`diet-${diet}`);
+      activeBtn.classList.remove('bg-cncSurface', 'text-cncCreamDim');
+      activeBtn.classList.add('bg-cncCream', 'text-cncBg');
+      renderMenu();
+    }
+
+    function getDietBadge(dietary) {
+      const d = (dietary && dietary[0]) || 'veg';
+      if (d === 'non-veg') return `<span class="inline-flex items-center justify-center w-4 h-4 border border-rose-500 rounded-sm"><span class="w-2 h-2 rounded-full bg-rose-500"></span></span>`;
+      if (d === 'egg') return `<span class="inline-flex items-center justify-center w-4 h-4 border border-amber-400 rounded-sm"><span class="w-2 h-2 rounded-full bg-amber-400"></span></span>`;
+      return `<span class="inline-flex items-center justify-center w-4 h-4 border border-emerald-400 rounded-sm"><span class="w-2 h-2 rounded-full bg-emerald-400"></span></span>`;
+    }
+
+    function renderMenu() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = menuData.filter(item => {
+        const matchCat = activeCategory === 'All' || item.category === activeCategory;
+        const matchDiet = dietaryFilter === 'all' || (item.dietary && item.dietary.includes(dietaryFilter));
+        const matchSearch = !query || item.name.toLowerCase().includes(query) || (item.desc && item.desc.toLowerCase().includes(query)) || item.category.toLowerCase().includes(query);
+        return matchCat && matchDiet && matchSearch;
+      });
+
+      const container = document.getElementById('menuContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-14 text-cncCreamDim">No dishes match your filter. Try clearing search or dietary filters.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach(item => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
+      });
+
+      container.innerHTML = Object.entries(grouped).map(([category, items]) => `
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-3xl tracking-wider text-cncCream">${category}</h2>
+            <span class="text-xs text-cncCreamDim">${items.length} items</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(item => {
+              const qty = cart[item.id] || 0;
+              return `
+                <div class="bg-cncSurface/90 border border-cncCream/10 hover:border-cncCream/25 rounded-2xl p-4 flex gap-4 justify-between transition">
+                  <div class="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        ${getDietBadge(item.dietary)}
+                        <h3 class="font-semibold text-base text-cncCream truncate">${item.name}</h3>
+                      </div>
+                      <p class="text-xs text-cncCreamDim/80 mt-1.5 line-clamp-2 leading-relaxed">${item.desc || 'Freshly prepared at Cookies N Creams.'}</p>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                      <span class="font-display text-2xl text-cncAccent tracking-wide">₹${item.price}</span>
+                      ${qty === 0 ? `
+                        <button onclick="updateCart('${item.id}', 1)" class="px-4 py-1.5 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold uppercase tracking-wider transition">
+                          + Add
+                        </button>
+                      ` : `
+                        <div class="inline-flex items-center bg-cncCream text-cncBg rounded-xl overflow-hidden font-bold text-sm">
+                          <button onclick="updateCart('${item.id}', -1)" class="px-3 py-1 hover:bg-cncAccent transition">−</button>
+                          <span class="px-2.5">${qty}</span>
+                          <button onclick="updateCart('${item.id}', 1)" class="px-3 py-1 hover:bg-cncAccent transition">+</button>
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                  ${item.image ? `
+                    <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'"
+                      class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 bg-cncCard border border-cncCream/10" />
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function updateCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderMenu();
+      updateCartBar();
+      if (!document.getElementById('cartModal').classList.contains('hidden')) renderCartDrawer();
+    }
+
+    function getCartSummary() {
+      let count = 0, subtotal = 0;
+      const items = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const dish = menuData.find(m => m.id === id);
+        if (dish) {
+          count += qty;
+          subtotal += dish.price * qty;
+          items.push({ id: dish.id, name: dish.name, price: dish.price, qty });
+        }
+      }
+      const gst = Math.round(subtotal * 0.05);
+      return { items, count, subtotal, gst, total: subtotal + gst };
+    }
+
+    function updateCartBar() {
+      const { count, subtotal } = getCartSummary();
+      const bar = document.getElementById('floatingCartBar');
+      if (count === 0) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        document.getElementById('cartCountText').textContent = `${count} Item${count > 1 ? 's' : ''}`;
+        document.getElementById('cartTableText').textContent = `Table 0${currentTable}`;
+        document.getElementById('cartSubtotalText').textContent = `₹${subtotal} + GST`;
+      }
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+    function closeCartDrawer() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function renderCartDrawer() {
+      const { items, subtotal, gst, total } = getCartSummary();
+      document.getElementById('modalTableSubtitle').textContent = `Table 0${currentTable} • Sent directly to Counter Kitchen`;
+      document.getElementById('cartItemsList').innerHTML = items.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-cncBg/60 p-3 rounded-xl border border-cncCream/10">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-cncCream truncate">${item.name}</div>
+            <div class="text-xs text-cncCreamDim">₹${item.price} × ${item.qty}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-sm text-cncAccent">₹${item.price * item.qty}</span>
+            <div class="inline-flex items-center bg-cncCard rounded-lg text-xs font-bold">
+              <button onclick="updateCart('${item.id}', -1)" class="px-2.5 py-1">−</button>
+              <span class="px-2">${item.qty}</span>
+              <button onclick="updateCart('${item.id}', 1)" class="px-2.5 py-1">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('drawerSubtotal').textContent = `₹${subtotal}`;
+      document.getElementById('drawerGst').textContent = `₹${gst}`;
+      document.getElementById('drawerGrandTotal').textContent = `₹${total}`;
+    }
+
+    // 4. ORDER PLACEMENT & COUNTER SYNC
+    function getAllOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAllOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function getActiveTableOrder() {
+      return getAllOrders().find(o => o.table === currentTable && o.status !== 'Paid');
+    }
+
+    function placeTableOrder() {
+      const { items } = getCartSummary();
+      if (!items.length) return;
+      const note = document.getElementById('kitchenNoteInput').value.trim();
+      const orders = getAllOrders();
+      let existing = orders.find(o => o.table === currentTable && o.status !== 'Paid');
+
+      if (existing) {
+        // Merge new items into existing active table tab
+        items.forEach(newItem => {
+          const found = existing.items.find(i => i.id === newItem.id);
+          if (found) found.qty += newItem.qty;
+          else existing.items.push(newItem);
+        });
+        if (note) existing.note = existing.note ? `${existing.note} | ${note}` : note;
+        existing.status = 'Preparing';
+        existing.prepMinutes = Math.max(existing.prepMinutes || 15, 15);
+        existing.updatedAt = Date.now();
+        recalculateOrderTotals(existing);
+      } else {
+        const orderNum = 'CNC-' + Math.floor(100 + Math.random() * 900);
+        const newOrder = {
+          id: orderNum,
+          table: currentTable,
+          items,
+          note,
+          status: 'Preparing', // Received -> Preparing -> Ready -> Served -> Paid
+          prepMinutes: 15,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          paymentMethod: null
+        };
+        recalculateOrderTotals(newOrder);
+        orders.unshift(newOrder);
+      }
+
+      saveAllOrders(orders);
+      cart = {};
+      document.getElementById('kitchenNoteInput').value = '';
+      closeCartDrawer();
+      renderMenu();
+      updateCartBar();
+      syncLiveOrderUI();
+    }
+
+    function recalculateOrderTotals(order) {
+      order.subtotal = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      order.gst = Math.round(order.subtotal * 0.05);
+      order.total = order.subtotal + order.gst;
+    }
+
+    // 5. LIVE TIMER & STATUS UI
+    function syncLiveOrderUI() {
+      const active = getActiveTableOrder();
+      const liveSec = document.getElementById('liveOrderSection');
+      if (!active) {
+        liveSec.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('completedOrderBanner').classList.add('hidden');
+      liveSec.classList.remove('hidden');
+      document.getElementById('liveOrderId').textContent = `#${active.id} • Table 0${active.table}`;
+      document.getElementById('liveOrderTotal').textContent = `₹${active.total}`;
+
+      const statusMap = {
+        'Received': { pill: 'Order Sent to Counter', head: 'Counter received your order', step: 1 },
+        'Preparing': { pill: 'Chef Preparing', head: 'Crafting your order fresh in the kitchen', step: 2 },
+        'Ready': { pill: 'Ready For Table', head: 'Plated & heading to your table!', step: 3 },
+        'Served': { pill: 'Served • Enjoy Meal', head: 'Enjoy your meal! Pay anytime when ready', step: 4 }
+      };
+      const meta = statusMap[active.status] || statusMap['Preparing'];
+      document.getElementById('liveStatusPill').textContent = meta.pill;
+      document.getElementById('liveStatusHeadline').textContent = meta.head;
+
+      ['step-received', 'step-preparing', 'step-ready', 'step-served'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.className = `h-1.5 rounded-full transition-all ${idx < meta.step ? 'bg-cncAccent' : 'bg-cncCard'}`;
+      });
+
+      document.getElementById('liveOrderItemsSummary').innerHTML = active.items.map(i =>
+        `<div class="flex justify-between"><span>${i.qty} × ${i.name}</span><span>₹${i.price * i.qty}</span></div>`
+      ).join('');
+
+      updateTimerClock(active);
+    }
+
+    function updateTimerClock(active) {
+      const captionEl = document.getElementById('timerCaption');
+      const dispEl = document.getElementById('liveTimerDisplay');
+      if (active.status === 'Ready' || active.status === 'Served') {
+        captionEl.textContent = 'Kitchen Status';
+        dispEl.textContent = active.status.toUpperCase();
+        return;
+      }
+      captionEl.textContent = 'Est. Ready In';
+      const targetMs = (active.updatedAt || active.createdAt) + (active.prepMinutes || 15) * 60 * 1000;
+      const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+      const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const secs = String(remSec % 60).padStart(2, '0');
+      dispEl.textContent = remSec > 0 ? `${mins}:${secs}` : 'FINISHING';
+    }
+
+    setInterval(() => {
+      const active = getActiveTableOrder();
+      if (active) updateTimerClock(active);
+    }, 1000);
+
+    // 6. CHECKOUT (UPI / COD) & AUTO-DOWNLOAD PDF RECEIPT WITH CIRCULAR LOGO
+    function openCheckoutModal() {
+      const active = getActiveTableOrder();
+      if (!active) return;
+      document.getElementById('checkoutTableLabel').textContent = `Table 0${active.table} • Order #${active.id}`;
+      document.getElementById('checkoutAmountDisplay').textContent = `₹${active.total}`;
+      selectPaymentMethod('UPI');
+      renderUpiQr(active);
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPayment = method;
+      const upiBtn = document.getElementById('payOptUpi');
+      const codBtn = document.getElementById('payOptCod');
+      if (method === 'UPI') {
+        upiBtn.className = 'p-3.5 rounded-2xl border-2 border-cncAccent bg-cncCard text-left transition';
+        codBtn.className = 'p-3.5 rounded-2xl border border-cncCream/15 bg-cncBg/60 text-left transition';
+        document.getElementById('upiQrBox').classList.remove('hidden');
+        document.getElementById('codInfoBox').classList.add('hidden');
+      } else {
+        codBtn.className = 'p-3.5 rounded-2xl border-2 border-cncAccent bg-cncCard text-left transition';
+        upiBtn.className = 'p-3.5 rounded-2xl border border-cncCream/15 bg-cncBg/60 text-left transition';
+        document.getElementById('upiQrBox').classList.add('hidden');
+        document.getElementById('codInfoBox').classList.remove('hidden');
+      }
+    }
+
+    function renderUpiQr(order) {
+      const qrBox = document.getElementById('upiQrCanvas');
+      qrBox.innerHTML = '';
+      const upiUri = `upi://pay?pa=cookiesncreams@upi&pn=Cookies%20N%20Creams&am=${order.total}&cu=INR&tn=Table${order.table}-${order.id}`;
+      new QRCode(qrBox, { text: upiUri, width: 156, height: 156, colorDark: '#222428', colorLight: '#ffffff' });
+    }
+
+    function completeBillPayment() {
+      const orders = getAllOrders();
+      const idx = orders.findIndex(o => o.table === currentTable && o.status !== 'Paid');
+      if (idx === -1) return;
+
+      orders[idx].status = 'Paid';
+      orders[idx].paymentMethod = selectedPayment;
+      orders[idx].paidAt = Date.now();
+      lastPaidOrder = { ...orders[idx] };
+      saveAllOrders(orders);
+
+      closeCheckoutModal();
+      syncLiveOrderUI();
+      document.getElementById('completedOrderBanner').classList.remove('hidden');
+      document.getElementById('paidReceiptSub').textContent = `Paid ₹${lastPaidOrder.total} via ${selectedPayment} • Receipt PDF downloaded.`;
+      generatePdfReceipt(lastPaidOrder);
+    }
+
+    function redownloadLastPdf() {
+      if (lastPaidOrder) generatePdfReceipt(lastPaidOrder);
+    }
+
+    function startNewSession() {
+      document.getElementById('completedOrderBanner').classList.add('hidden');
+      scrollToMenu();
+    }
+
+    function generatePdfReceipt(order) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: [80, 175] });
+
+      // Dark Charcoal Header Banner matching cafe brand
+      doc.setFillColor(34, 36, 40);
+      doc.rect(0, 0, 80, 40, 'F');
+
+      if (blendedLogoDataUrl) {
+        try {
+          doc.addImage(blendedLogoDataUrl, 'PNG', 30, 3, 20, 20);
+        } catch (e) {}
+      }
+
+      doc.setTextColor(244, 238, 219);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('COOKIES N CREAMS', 40, 29, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text('Crafting Sweet Moments', 40, 34, { align: 'center' });
+
+      // Receipt Metadata
+      doc.setTextColor(34, 36, 40);
+      doc.setFontSize(8);
+      let y = 47;
+      doc.text(`Invoice: #${order.id}`, 6, y);
+      doc.text(`Table: 0${order.table}`, 74, y, { align: 'right' });
+      y += 4.5;
+      doc.text(`Date: ${new Date(order.paidAt || Date.now()).toLocaleString('en-IN')}`, 6, y);
+      y += 4.5;
+      doc.text(`Payment Mode: ${order.paymentMethod}`, 6, y);
+
+      y += 4;
+      doc.setDrawColor(190);
+      doc.line(6, y, 74, y);
+      y += 5;
+
+      // Items Header
+      doc.setFont('helvetica', 'bold');
+      doc.text('ITEM', 6, y);
+      doc.text('QTY', 52, y, { align: 'right' });
+      doc.text('AMT', 74, y, { align: 'right' });
+      y += 4;
+      doc.setFont('helvetica', 'normal');
+
+      order.items.forEach(item => {
+        const lines = doc.splitTextToSize(item.name, 40);
+        doc.text(lines, 6, y);
+        doc.text(String(item.qty), 52, y, { align: 'right' });
+        doc.text(`Rs.${item.price * item.qty}`, 74, y, { align: 'right' });
+        y += lines.length * 4 + 1.5;
+      });
+
+      y += 2;
+      doc.line(6, y, 74, y);
+      y += 5;
+      doc.text('Subtotal:', 48, y, { align: 'right' });
+      doc.text(`Rs.${order.subtotal}`, 74, y, { align: 'right' });
+      y += 4.5;
+      doc.text('GST (5%):', 48, y, { align: 'right' });
+      doc.text(`Rs.${order.gst}`, 74, y, { align: 'right' });
+      y += 5.5;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text('TOTAL PAID:', 48, y, { align: 'right' });
+      doc.text(`Rs.${order.total}`, 74, y, { align: 'right' });
+
+      y += 9;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text('Thank you for visiting Cookies N Creams!', 40, y, { align: 'center' });
+      y += 4.5;
+      doc.setFont('helvetica', 'bold');
+      doc.text('Do tag us on Instagram @cookiesncreams_cnc', 40, y, { align: 'center' });
+
+      doc.save(`CNC-Bill-Table0${order.table}-${order.id}.pdf`);
+    }
+
+    // 7. TABLE SWITCHING & SCROLLYTELLING
+    function applyTableLabels() {
+      document.getElementById('tableBadgeText').textContent = `TABLE 0${currentTable}`;
+      document.getElementById('heroTableLabel').textContent = `Table 0${currentTable}`;
+    }
+
+    function openTableSwitcher() { document.getElementById('tableSwitcherModal').classList.remove('hidden'); }
+    function closeTableSwitcher() { document.getElementById('tableSwitcherModal').classList.add('hidden'); }
+    function switchTable(num) {
+      currentTable = num;
+      const url = new URL(window.location);
+      url.searchParams.set('table', num);
+      window.history.replaceState({}, '', url);
+      applyTableLabels();
+      updateCartBar();
+      syncLiveOrderUI();
+      closeTableSwitcher();
+    }
+
+    function scrollToMenu() {
+      document.getElementById('menuSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Listen for live updates from admin.html across tabs
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) syncLiveOrderUI();
+    });
+
+    // Subtle scrollytelling scale on hero logo
+    window.addEventListener('scroll', () => {
+      const y = Math.min(window.scrollY, 260);
+      const scale = 1 - (y / 260) * 0.14;
+      document.getElementById('heroLogoWrapper').style.transform = `scale(${scale})`;
+    }, { passive: true });
+
+    // Initialize
+    blendCircularLogo('./logo-circle.png');
+    applyTableLabels();
+    loadMenu();
+    syncLiveOrderUI();
+  </script>
+</body>
+</html>
