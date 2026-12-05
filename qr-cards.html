@@ -1,136 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COOKIES N CREAMS — 6-Table QR Standee Generator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <style>
-    body {
-      background: #181A1D;
-      color: #F4EEDB;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    .font-display { font-family: 'Bebas Neue', sans-serif; }
-
-    .cnc-standee {
-      width: 360px;
-      height: 540px;
-      background: radial-gradient(circle at 50% 35%, #164A31 0%, #0E3622 65%, #092617 100%);
-      position: relative;
-      overflow: hidden;
-      border-radius: 22px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-      user-select: none;
-    }
-
-    .watermark-stamp {
-      position: absolute;
-      top: -28px;
-      right: -36px;
-      width: 210px;
-      height: 210px;
-      opacity: 0.06;
-      pointer-events: none;
-      transform: rotate(12deg);
-    }
-
-    .qr-frosted-box {
-      background: rgba(244, 246, 245, 0.96);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
-    }
-
-    @media print {
-      body { background: #ffffff !important; }
-      .no-print { display: none !important; }
-      #cardsContainer {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 18px !important;
-        padding: 0 !important;
-      }
-      .cnc-standee {
-        box-shadow: none !important;
-        border: 1px solid #0E3622;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-    }
-  </style>
-</head>
-<body class="min-h-screen pb-16">
-
-  <header class="no-print sticky top-0 z-40 bg-[#181A1D]/90 backdrop-blur-md border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="font-display text-3xl tracking-wider text-[#F4EEDB]">COOKIES N CREAMS — 6 TABLE QR CARDS</h1>
-        <p class="text-xs text-[#C9C2AE]">Each card encodes its dedicated <code class="text-emerald-400">?table=1..6</code> link on <code class="text-emerald-400">manish-m-cell.github.io/cafe-demo</code></p>
-      </div>
-      <div class="flex items-center gap-3">
-        <button onclick="downloadAllCards()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#092617] font-bold text-xs uppercase tracking-wider transition">
-          Download All 6 PNGs
-        </button>
-        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-[#F4EEDB] hover:bg-amber-300 text-[#181A1D] font-bold text-xs uppercase tracking-wider transition">
-          Print All (PDF / A4)
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="cardsContainer" class="max-w-7xl mx-auto px-4 pt-8 flex flex-wrap justify-center gap-8"></main>
-
-  <script>
-    const BASE_TABLE_URL = 'https://manish-m-cell.github.io/cafe-demo/index.html';
-    let blendedLogoUrl = './logo-circle.png';
-    let blendedLogoImgEl = null;
-
-    function prepareTransparentLogo(src, callback) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const size = Math.min(img.width, img.height);
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, size, size);
-
-        const imgData = ctx.getImageData(0, 0, size, size);
-        const d = imgData.data;
-        const bgR = d[0], bgG = d[1], bgB = d[2];
-        const cx = size / 2, cy = size / 2, maxR = size * 0.49;
-
-        for (let y = 0; y < size; y++) {
-          for (let x = 0; x < size; x++) {
-            const idx = (y * size + x) * 4;
-            const dist = Math.hypot(x - cx, y - cy);
-            const diff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
-            if (dist > maxR) {
-              d[idx + 3] = 0;
-            } else if (diff < 34) {
-              d[idx + 3] = Math.max(0, Math.min(255, ((diff - 12) / 22) * 255));
-            }
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-        blendedLogoUrl = canvas.toDataURL('image/png');
-        blendedLogoImgEl = new Image();
-        blendedLogoImgEl.crossOrigin = 'anonymous';
-        blendedLogoImgEl.onload = callback;
-        blendedLogoImgEl.onerror = callback;
-        blendedLogoImgEl.src = blendedLogoUrl;
-      };
-      img.onerror = callback;
-      img.src = src;
-    }
-
-    function buildAllCards() {
+function buildAllCards() {
       const container = document.getElementById('cardsContainer');
       container.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
         return `
@@ -138,7 +6,6 @@
             <div id="standee-card-${num}" class="cnc-standee flex flex-col items-center justify-between pt-8 pb-5 px-5 text-white">
               <img src="${blendedLogoUrl}" alt="" class="watermark-stamp object-contain" />
 
-              <!-- Locked Brand Lockup with Explicit Line Heights -->
               <div class="relative z-10 flex items-center gap-2.5 w-full justify-center">
                 <img src="${blendedLogoUrl}" alt="CNC" class="w-12 h-12 object-contain shrink-0" />
                 <div class="text-left">
@@ -147,7 +14,6 @@
                 </div>
               </div>
 
-              <!-- Locked Table Badge & Headline -->
               <div class="relative z-10 text-center">
                 <div class="inline-block px-3.5 py-1 rounded-full bg-[#F4EEDB]/15 border border-[#F4EEDB]/30 text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#F4EEDB]" style="line-height: 1.2; margin-bottom: 8px;">
                   TABLE 0${num}
@@ -157,27 +23,26 @@
                 </h2>
               </div>
 
-              <!-- Center QR Box -->
               <div class="relative z-20 qr-frosted-box">
                 <div id="qr-target-${num}"></div>
               </div>
 
-              <!-- Corner Food Cutouts -->
+              <!-- Dedicated food-art classes so QR <img> elements are never misread -->
               <img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=260&q=80"
                 crossorigin="anonymous" alt=""
-                class="w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-8 top-[235px] pointer-events-none" />
+                class="food-decor-sandwich w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-8 top-[235px] pointer-events-none" />
 
               <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=260&q=80"
                 crossorigin="anonymous" alt=""
-                class="w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-8 top-[225px] pointer-events-none" />
+                class="food-decor-burger w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-8 top-[225px] pointer-events-none" />
 
               <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=300&q=80"
                 crossorigin="anonymous" alt=""
-                class="w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-10 -bottom-10 pointer-events-none" />
+                class="food-decor-pizza w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-10 -bottom-10 pointer-events-none" />
 
               <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=300&q=80"
                 crossorigin="anonymous" alt=""
-                class="w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-10 -bottom-10 pointer-events-none" />
+                class="food-decor-coffee w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-10 -bottom-10 pointer-events-none" />
 
               <div class="relative z-20 bg-white/95 text-[#0E3622] px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wider shadow-md" style="line-height: 1.2;">
                 TABLE 0${num} • @cookiesncreams_cnc
@@ -228,14 +93,12 @@
         await document.fonts.ready;
       }
 
-      // Export at exact 2x of 360x540 = 720x1080 portrait standee
       const W = 720, H = 1080;
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // 1. Forest Green Radial Background
       const grad = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.72);
       grad.addColorStop(0, '#164A31');
       grad.addColorStop(0.65, '#0E3622');
@@ -243,25 +106,21 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // 2. Watermark Stamp Top-Right
       if (blendedLogoImgEl && blendedLogoImgEl.complete) {
         ctx.save();
-        ctx.globalAlpha = 0.06;
-        ctx.translate(W + 18, -36);
+        ctx.globalAlpha = 0.04;
+        ctx.translate(W + 30, -45);
         ctx.rotate((12 * Math.PI) / 180);
-        ctx.drawImage(blendedLogoImgEl, -210, 0, 420, 420);
+        ctx.drawImage(blendedLogoImgEl, -190, 0, 380, 380);
         ctx.restore();
       }
 
-      // 3. Corner Food Cutouts
       const cardEl = document.getElementById(`standee-card-${num}`);
-      const cardImgs = cardEl.querySelectorAll('img');
-      drawCircularClippedImage(ctx, cardImgs[2], -24, 582, 112);   // Sandwich mid-left
-      drawCircularClippedImage(ctx, cardImgs[3], W + 24, 562, 112); // Burger mid-right
-      drawCircularClippedImage(ctx, cardImgs[4], -20, H + 20, 144); // Pizza bottom-left
-      drawCircularClippedImage(ctx, cardImgs[5], W + 20, H + 20, 144); // Coffee bottom-right
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), -24, 582, 112);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W + 24, 562, 112);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-pizza'), -20, H + 20, 144);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-coffee'), W + 20, H + 20, 144);
 
-      // 4. Header Logo + Title + Tagline (Exact Separated Positions)
       if (blendedLogoImgEl && blendedLogoImgEl.complete) {
         ctx.drawImage(blendedLogoImgEl, 86, 66, 96, 96);
       }
@@ -276,7 +135,6 @@
       ctx.textAlign = 'right';
       ctx.fillText('Crafting Sweet Moments', 634, 142);
 
-      // 5. Table Pill + Scan Headline (Distinct Vertical Gap)
       ctx.save();
       ctx.fillStyle = 'rgba(244, 238, 219, 0.16)';
       ctx.strokeStyle = 'rgba(244, 238, 219, 0.32)';
@@ -300,7 +158,6 @@
       ctx.fillText('Scan QR code to', W / 2, 294);
       ctx.fillText('view menu', W / 2, 350);
 
-      // 6. Center QR Card
       ctx.save();
       ctx.fillStyle = 'rgba(244, 246, 245, 0.96)';
       ctx.beginPath();
@@ -316,7 +173,6 @@
         ctx.drawImage(qrSource, W / 2 - 164, 466, 328, 328);
       }
 
-      // 7. Bottom Handle Pill
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx.beginPath();
@@ -335,21 +191,3 @@
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
-
-    async function downloadAllCards() {
-      for (let i = 1; i <= 6; i++) {
-        await downloadSingleCard(i);
-        await new Promise(r => setTimeout(r, 350));
-      }
-    }
-
-    prepareTransparentLogo('./logo-circle.png', () => {
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(buildAllCards);
-      } else {
-        buildAllCards();
-      }
-    });
-  </script>
-</body>
-</html>
