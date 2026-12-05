@@ -164,7 +164,6 @@
               </div>
             </div>
 
-            <!-- Individual PDF & PNG Download Buttons -->
             <div class="flex items-center gap-2">
               <button onclick="downloadSinglePdf(${num})" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#092617] text-xs font-extrabold tracking-wider transition">
                 Download Table 0${num} PDF
@@ -189,15 +188,21 @@
       });
     }
 
+    // Center-crop (object-cover equivalent) inside a circle so images never stretch
     function drawCircularClippedImage(ctx, img, cx, cy, radius) {
       if (!img || !img.complete || img.naturalWidth === 0) return;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const side = Math.min(iw, ih);
+      const sx = (iw - side) / 2;
+      const sy = (ih - side) / 2;
+
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      const size = radius * 2;
-      ctx.drawImage(img, cx - radius, cy - radius, size, size);
+      ctx.drawImage(img, sx, sy, side, side, cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.restore();
 
       ctx.save();
@@ -236,11 +241,12 @@
         ctx.restore();
       }
 
+      // Exact 2x positions matching the live 360x540 card edge framing
       const cardEl = document.getElementById(`standee-card-${num}`);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), -12, 582, 104);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W - 12, 562, 104);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-pizza'), -10, H - 18, 128);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-coffee'), W - 10, H - 18, 128);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), 16, 582, 112);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W - 16, 562, 112);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-pizza'), 12, H - 12, 144);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-coffee'), W - 12, H - 12, 144);
 
       if (blendedLogoImgEl && blendedLogoImgEl.complete) {
         ctx.drawImage(blendedLogoImgEl, 86, 66, 96, 96);
@@ -314,7 +320,6 @@
       const canvas = await renderCardCanvas(num);
       const imgData = canvas.toDataURL('image/png');
       const { jsPDF } = window.jspdf;
-      // 4 x 6 inch table standee PDF (101.6mm x 152.4mm)
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
