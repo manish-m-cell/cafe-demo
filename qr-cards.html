@@ -34,7 +34,7 @@
       right: -36px;
       width: 210px;
       height: 210px;
-      opacity: 0.06;
+      opacity: 0.04;
       pointer-events: none;
       transform: rotate(12deg);
     }
@@ -237,20 +237,22 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
+      // Softer top-right watermark so it never crowds header text
       if (blendedLogoImgEl && blendedLogoImgEl.complete) {
         ctx.save();
-        ctx.globalAlpha = 0.04;
-        ctx.translate(W + 30, -45);
+        ctx.globalAlpha = 0.015;
+        ctx.translate(W + 45, -20);
         ctx.rotate((12 * Math.PI) / 180);
-        ctx.drawImage(blendedLogoImgEl, -190, 0, 380, 380);
+        ctx.drawImage(blendedLogoImgEl, -180, 0, 360, 360);
         ctx.restore();
       }
 
+      // Frame left, right, and bottom food cutouts so all four remain clearly visible
       const cardEl = document.getElementById(`standee-card-${num}`);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), -24, 582, 112);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W + 24, 562, 112);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-pizza'), -20, H + 20, 144);
-      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-coffee'), W + 20, H + 20, 144);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), -12, 582, 104);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W - 12, 562, 104);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-pizza'), -10, H - 18, 128);
+      drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-coffee'), W - 10, H - 18, 128);
 
       if (blendedLogoImgEl && blendedLogoImgEl.complete) {
         ctx.drawImage(blendedLogoImgEl, 86, 66, 96, 96);
