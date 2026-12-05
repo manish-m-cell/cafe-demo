@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOKIES N CREAMS — 6-Table QR Standee Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body {
+      background: #181A1D;
+      color: #F4EEDB;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display { font-family: 'Bebas Neue', sans-serif; }
+
+    /* Exact Deep Forest Green Table Standee Card (4:6 Portrait Aspect Ratio) */
+    .cnc-standee {
+      width: 360px;
+      height: 540px;
+      background: radial-gradient(circle at 50% 35%, #164A31 0%, #0E3622 65%, #092617 100%);
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    /* Subtle Giant Watermark Stamp in Top-Right */
+    .watermark-stamp {
+      position: absolute;
+      top: -28px;
+      right: -36px;
+      width: 210px;
+      height: 210px;
+      opacity: 0.06;
+      pointer-events: none;
+      transform: rotate(12deg);
+    }
+
+    /* Frosted QR Container matching reference */
+    .qr-frosted-box {
+      background: rgba(244, 246, 245, 0.94);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      #cardsContainer {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 18px !important;
+        padding: 0 !important;
+      }
+      .cnc-standee {
+        box-shadow: none !important;
+        border: 1px solid #0E3622;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Control Toolbar -->
+  <header class="no-print sticky top-0 z-40 bg-[#181A1D]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-3xl tracking-wider text-[#F4EEDB]">COOKIES N CREAMS — 6 TABLE QR CARDS</h1>
+        <p class="text-xs text-[#C9C2AE]">Each card encodes its dedicated <code class="text-emerald-400">?table=1..6</code> link on <code class="text-emerald-400">manish-m-cell.github.io/cafe-demo</code></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="downloadAllCards()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#092617] font-bold text-xs uppercase tracking-wider transition">
+          Download All 6 PNGs
+        </button>
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-[#F4EEDB] hover:bg-amber-300 text-[#181A1D] font-bold text-xs uppercase tracking-wider transition">
+          Print All (PDF / A4)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 6 Generated Standee Cards -->
+  <main id="cardsContainer" class="max-w-7xl mx-auto px-4 pt-8 flex flex-wrap justify-center gap-8"></main>
+
+  <script>
+    const BASE_TABLE_URL = 'https://manish-m-cell.github.io/cafe-demo/index.html';
+
+    // Blend circular logo so dark charcoal square disappears cleanly onto green card
+    let blendedLogoUrl = './logo-circle.png';
+
+    function prepareTransparentLogo(src, callback) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = Math.min(img.width, img.height);
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, size, size);
+
+        const imgData = ctx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        const cx = size / 2, cy = size / 2, maxR = size * 0.49;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const dist = Math.hypot(x - cx, y - cy);
+            const diff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+            if (dist > maxR) {
+              d[idx + 3] = 0;
+            } else if (diff < 34) {
+              d[idx + 3] = Math.max(0, Math.min(255, ((diff - 12) / 22) * 255));
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        blendedLogoUrl = canvas.toDataURL('image/png');
+        callback();
+      };
+      img.onerror = () => callback();
+      img.src = src;
+    }
+
+    function buildAllCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
+        const tableUrl = `${BASE_TABLE_URL}?table=${num}`;
+        return `
+          <div class="flex flex-col items-center gap-3">
+            <!-- Printable Standee Card -->
+            <div id="standee-card-${num}" class="cnc-standee flex flex-col items-center justify-between pt-9 pb-5 px-5 text-white">
+
+              <!-- Subtle Background Watermark -->
+              <img src="${blendedLogoUrl}" alt="" class="watermark-stamp object-contain" />
+
+              <!-- Top Brand Lockup (Circular CNC + COOKIES N CREAMS + Tagline) -->
+              <div class="relative z-10 flex items-center gap-3 w-full justify-center">
+                <img src="${blendedLogoUrl}" alt="CNC" class="w-14 h-14 object-contain shrink-0" />
+                <div class="text-left leading-none">
+                  <div class="font-display text-[36px] tracking-[0.04em] text-[#F4EEDB] leading-none">COOKIES N CREAMS</div>
+                  <div class="text-[10.5px] tracking-[0.12em] text-[#F4EEDB]/90 font-medium mt-1 text-right">Crafting Sweet Moments</div>
+                </div>
+              </div>
+
+              <!-- Headline + Table Number Pill -->
+              <div class="relative z-10 text-center mt-2">
+                <div class="inline-block px-3.5 py-1 rounded-full bg-[#F4EEDB]/15 border border-[#F4EEDB]/30 text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#F4EEDB] mb-2">
+                  TABLE 0${num}
+                </div>
+                <h2 class="text-[25px] font-bold leading-[1.18] tracking-tight text-white">
+                  Scan QR code to<br/>view menu
+                </h2>
+              </div>
+
+              <!-- Center QR Box -->
+              <div class="relative z-20 qr-frosted-box my-1">
+                <div id="qr-target-${num}"></div>
+              </div>
+
+              <!-- Decorative Corner Food Cutouts matching Reference Card -->
+              <!-- Mid-Left Sandwich -->
+              <img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=260&q=80"
+                crossorigin="anonymous" alt=""
+                class="w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-8 top-[235px] pointer-events-none" />
+
+              <!-- Mid-Right Burger -->
+              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=260&q=80"
+                crossorigin="anonymous" alt=""
+                class="w-28 h-28 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-8 top-[225px] pointer-events-none" />
+
+              <!-- Bottom-Left Pizza -->
+              <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=300&q=80"
+                crossorigin="anonymous" alt=""
+                class="w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -left-10 -bottom-10 pointer-events-none" />
+
+              <!-- Bottom-Right Latte Art Coffee -->
+              <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=300&q=80"
+                crossorigin="anonymous" alt=""
+                class="w-36 h-36 object-cover rounded-full border-4 border-white/15 shadow-2xl absolute -right-10 -bottom-10 pointer-events-none" />
+
+              <!-- Clean Bottom Cafe Tag -->
+              <div class="relative z-20 bg-white/95 text-[#0E3622] px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wider shadow-md">
+                TABLE 0${num} • @cookiesncreams_cnc
+              </div>
+            </div>
+
+            <!-- Individual Download Button -->
+            <button onclick="downloadSingleCard(${num})" class="no-print px-4 py-2 rounded-xl bg-white/10 hover:bg-emerald-500 hover:text-[#092617] text-xs font-bold tracking-wider transition">
+              Download Table 0${num} PNG
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Render crisp high-correction QR codes for each table
+      [1, 2, 3, 4, 5, 6].forEach(num => {
+        new QRCode(document.getElementById(`qr-target-${num}`), {
+          text: `${BASE_TABLE_URL}?table=${num}`,
+          width: 164,
+          height: 164,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      });
+    }
+
+    async function downloadSingleCard(num) {
+      const cardEl = document.getElementById(`standee-card-${num}`);
+      const canvas = await html2canvas(cardEl, { scale: 3, useCORS: true, backgroundColor: null });
+      const link = document.createElement('a');
+      link.download = `Cookies-N-Creams-Table-0${num}-QR.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function downloadAllCards() {
+      for (let i = 1; i <= 6; i++) {
+        await downloadSingleCard(i);
+        await new Promise(r => setTimeout(r, 350));
+      }
+    }
+
+    prepareTransparentLogo('./logo-circle.png', buildAllCards);
+  </script>
+</body>
+</html>
