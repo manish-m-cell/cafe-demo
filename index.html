@@ -382,9 +382,14 @@
             <div id="accountIdentityText" class="text-sm font-bold text-cncCream"></div>
             <div id="accountVisitSummary" class="text-[11px] text-cncCreamDim mt-0.5"></div>
           </div>
-          <button onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
-            + New Order
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="logoutCustomerAccount()" class="px-3 py-2 rounded-xl bg-cncCard hover:bg-rose-500/20 border border-cncCream/15 text-xs font-semibold text-cncCreamDim hover:text-rose-300 transition">
+              Logout
+            </button>
+            <button type="button" onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
+              + New Order
+            </button>
+          </div>
         </div>
 
         <div>
@@ -430,9 +435,11 @@
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
     const CUSTOMER_SESSION_KEY = 'cnc_customer_phone_v1';
+    const MENU_KEY = 'cnc_menu_v1';
 
     let dbRef = null;
     let customersDbRef = null;
+    let menuDbRef = null;
     let cloudOrdersCache = [];
     let customersCache = {};
     let activeCustomerPhone = normalizePhone(sessionStorage.getItem(CUSTOMER_SESSION_KEY) || '');
@@ -450,6 +457,7 @@
         const db = firebase.database();
         dbRef = db.ref("cnc_orders_live");
         customersDbRef = db.ref("cnc_customers_live");
+        menuDbRef = db.ref("cnc_menu_live");
 
         dbRef.on("value", (snapshot) => {
           const val = snapshot.val();
@@ -467,6 +475,17 @@
             updateAccountHeaderBadge();
             renderAccountDashboard();
             onCustomerPhoneInput();
+          }
+        });
+
+        menuDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            const list = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            if (list.length) {
+              localStorage.setItem(MENU_KEY, JSON.stringify(list));
+              loadMenu();
+            }
           }
         });
       }
@@ -579,6 +598,18 @@
     function closeAccountModal() {
       if (accountGateLocked || !activeCustomerPhone || activeCustomerPhone.length < 10) return;
       document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function logoutCustomerAccount() {
+      activeCustomerPhone = '';
+      sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
+      document.getElementById('accountPhoneInput').value = '';
+      document.getElementById('accountNameInput').value = '';
+      document.getElementById('returningGuestHint').classList.add('hidden');
+      updateAccountHeaderBadge();
+      renderAccountDashboard();
+      syncLiveOrderUI();
+      openAccountModal(true);
     }
 
     function handleCustomerAccountSubmit(e) {
@@ -717,13 +748,30 @@
 
     async function loadMenu() {
       try {
+        const savedMenu = JSON.parse(localStorage.getItem(MENU_KEY) || 'null');
+        if (Array.isArray(savedMenu) && savedMenu.length) {
+          menuData = savedMenu
+            .filter(item => item.available !== false)
+            .map(item => ({
+              ...item,
+              price: item.price && item.price > 0 ? item.price : (DEFAULT_CATEGORY_PRICES[item.category] || 199)
+            }));
+          renderCategoryTabs();
+          renderMenu();
+          return;
+        }
+      } catch {}
+
+      try {
         const res = await fetch('./menu.json');
         if (!res.ok) throw new Error('menu.json fetch failed');
         const raw = await res.json();
-        menuData = raw.map(item => ({
-          ...item,
-          price: item.price && item.price > 0 ? item.price : (DEFAULT_CATEGORY_PRICES[item.category] || 199)
-        }));
+        menuData = raw
+          .filter(item => item.available !== false)
+          .map(item => ({
+            ...item,
+            price: item.price && item.price > 0 ? item.price : (DEFAULT_CATEGORY_PRICES[item.category] || 199)
+          }));
       } catch (err) {
         menuData = [
           { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
@@ -1208,6 +1256,7 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === LOCAL_FALLBACK_KEY && !dbRef) syncLiveOrderUI();
+      if (e.key === MENU_KEY && !menuDbRef) loadMenu();
       if (e.key === CUSTOMERS_KEY && !customersDbRef) {
         try { customersCache = JSON.parse(e.newValue || '{}'); } catch {}
         updateAccountHeaderBadge();
