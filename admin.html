@@ -195,7 +195,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-display text-3xl tracking-wider text-cncCream">Menu Manager (Add, Edit & Item Photos)</h2>
-          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, upload photos from your device or link URLs, and edit existing items.</p>
+          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, upload photos from your device, and edit existing items.</p>
         </div>
         <div class="flex items-center gap-2">
           <input id="menuSearchInput" type="text" placeholder="Filter menu items..." oninput="renderMenuManager()"
@@ -276,8 +276,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Photo (From Device or Image URL)</label>
-          <div class="flex flex-wrap items-center gap-2 mb-2">
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Photo (From Device)</label>
+          <div class="flex flex-wrap items-center gap-2">
             <label class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold cursor-pointer transition">
               📁 Choose Photo From Device
               <input id="itemFileInput" type="file" accept="image/*" onchange="handleDeviceImageSelect(event)" class="hidden" />
@@ -286,11 +286,9 @@
               Remove Photo
             </button>
           </div>
-          <input id="itemImageInput" type="url" placeholder="Or paste image URL (https://...)" oninput="previewItemImage()"
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream focus:outline-none focus:border-cncAccent" />
           <div class="mt-2.5 flex items-center gap-3">
-            <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" onerror="this.classList.add('hidden')" />
-            <span id="itemImageStatus" class="text-[11px] text-cncCreamDim">Pick a photo from your device or enter a link.</span>
+            <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" />
+            <span id="itemImageStatus" class="text-[11px] text-cncCreamDim">Select a photo from your device.</span>
           </div>
         </div>
 
@@ -741,8 +739,8 @@
                       onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomPrepTime('${order.id}');}"
                       class="w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
                     <button onclick="setCustomPrepTime('${order.id}')" class="px-2.5 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition">Set</button>
-                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
-                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
+                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
+                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
                   </div>
                 </div>
 
@@ -767,7 +765,7 @@
       renderHistoryAndEarnings();
     }
 
-    // Menu Manager Functions (Add, Edit & Attach Photos From Device or URL)
+    // Menu Manager Functions (Add, Edit & Attach Photos From Device)
     function renderMenuManager() {
       const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
       const list = menuItems.filter(it => !q || it.name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
@@ -824,20 +822,9 @@
       if (statusEl && statusText) statusEl.textContent = statusText;
     }
 
-    function previewItemImage() {
-      const url = document.getElementById('itemImageInput').value.trim();
-      if (url) {
-        pendingDeviceImageDataUrl = '';
-        setImagePreviewSource(url, 'Using image URL');
-      } else if (!pendingDeviceImageDataUrl) {
-        setImagePreviewSource('', 'Pick a photo from your device or enter a link.');
-      }
-    }
-
     function clearItemImage() {
       pendingDeviceImageDataUrl = '';
       document.getElementById('itemFileInput').value = '';
-      document.getElementById('itemImageInput').value = '';
       setImagePreviewSource('', 'No photo attached.');
     }
 
@@ -867,7 +854,6 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(rawImg, 0, 0, w, h);
           pendingDeviceImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          document.getElementById('itemImageInput').value = '';
           setImagePreviewSource(pendingDeviceImageDataUrl, `Selected from device: ${file.name}`);
         };
         rawImg.src = e.target.result;
@@ -886,9 +872,8 @@
       document.getElementById('itemDietInput').value = 'veg';
       document.getElementById('itemAvailableInput').value = 'true';
       document.getElementById('itemFileInput').value = '';
-      document.getElementById('itemImageInput').value = '';
       document.getElementById('itemDescInput').value = '';
-      setImagePreviewSource('', 'Pick a photo from your device or enter a link.');
+      setImagePreviewSource('', 'Select a photo from your device.');
 
       if (itemId) {
         const existing = menuItems.find(m => m.id === itemId);
@@ -903,12 +888,9 @@
           document.getElementById('itemDescInput').value = existing.desc || '';
 
           const existingImg = existing.image || '';
-          if (existingImg.startsWith('data:image/')) {
+          if (existingImg) {
             pendingDeviceImageDataUrl = existingImg;
-            setImagePreviewSource(existingImg, 'Saved device photo attached');
-          } else {
-            document.getElementById('itemImageInput').value = existingImg;
-            setImagePreviewSource(existingImg, existingImg ? 'Using image URL' : 'Pick a photo from your device or enter a link.');
+            setImagePreviewSource(existingImg, 'Photo attached');
           }
         }
       } else {
@@ -929,8 +911,7 @@
       const price = Math.max(1, parseInt(document.getElementById('itemPriceInput').value, 10) || 199);
       const diet = document.getElementById('itemDietInput').value;
       const available = document.getElementById('itemAvailableInput').value === 'true';
-      const urlVal = document.getElementById('itemImageInput').value.trim();
-      const finalImage = pendingDeviceImageDataUrl || urlVal || null;
+      const finalImage = pendingDeviceImageDataUrl || null;
       const desc = document.getElementById('itemDescInput').value.trim();
 
       const next = [...menuItems];
