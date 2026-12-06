@@ -39,30 +39,44 @@
       color: #F4EEDB;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
+    input[type="number"].no-spinner::-webkit-inner-spin-button,
+    input[type="number"].no-spinner::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].no-spinner {
+      -moz-appearance: textfield;
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen pb-20">
 
   <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img id="adminLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-11 h-11 rounded-full object-contain" />
-        <div class="leading-none">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="adminLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-10 h-10 rounded-full object-contain shrink-0" />
+        <div class="leading-none truncate">
           <div class="flex items-center gap-2">
-            <span class="font-display text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</span>
-            <span class="px-2 py-0.5 rounded bg-cncAccent/20 border border-cncAccent/40 text-[10px] font-bold uppercase tracking-wider text-cncAccent">Counter KDS</span>
+            <span class="font-display text-xl sm:text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</span>
+            <span class="px-2 py-0.5 rounded bg-cncAccent/20 border border-cncAccent/40 text-[10px] font-bold uppercase tracking-wider text-cncAccent hidden sm:inline">Counter KDS</span>
           </div>
-          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5">Crafting Sweet Moments • Live Operations</div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5 hidden md:block">Crafting Sweet Moments • Live Operations</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button onclick="openQrGeneratorModal()" class="px-3 py-2 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
-          6-Table QRs
-        </button>
-        <a href="./index.html?table=1" target="_blank" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./index.html?table=1" target="_blank" class="px-3 py-1.5 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
           Table View ↗
         </a>
+        <button onclick="openCustomerDetailsModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+          Customer Details
+        </button>
+        <button onclick="openEditOrderModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+          Edit Order
+        </button>
+        <button onclick="openQrGeneratorModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition hidden sm:inline-block">
+          QRs
+        </button>
       </div>
     </div>
   </header>
@@ -102,17 +116,17 @@
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-display text-3xl tracking-wider text-cncCream">Active Table Orders</h2>
-        <span class="text-xs text-cncCreamDim">Enter exact prep minutes or nudge timer</span>
+        <span class="text-xs text-cncCreamDim">Type prep minutes on keyboard & press Set</span>
       </div>
       <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- Order History & Owner Earnings Analytics -->
+    <!-- Order History & Owner Earnings Analytics (Permanent History) -->
     <section class="pt-6 border-t border-cncCream/10 space-y-5">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 class="font-display text-3xl tracking-wider text-cncCream">Order History & Earnings Analytics</h2>
-          <p class="text-xs text-cncCreamDim mt-0.5">Filter by a specific date or a From–To date range to analyze earnings and top dishes.</p>
+          <p class="text-xs text-cncCreamDim mt-0.5">Permanent order history • Filter by single date or From–To range to analyze earnings.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="setQuickRange('today')" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold">Today</button>
@@ -179,6 +193,7 @@
           <thead>
             <tr class="border-b border-cncCream/10 text-[11px] uppercase tracking-wider text-cncCreamDim bg-cncBg/40">
               <th class="py-3 px-4">Order / Table</th>
+              <th class="py-3 px-4">Customer</th>
               <th class="py-3 px-4">Date & Time</th>
               <th class="py-3 px-4">Items</th>
               <th class="py-3 px-4">Payment</th>
@@ -210,6 +225,51 @@
     </section>
 
   </main>
+
+  <!-- Customer Details Lookup Modal -->
+  <div id="customerDetailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-2xl rounded-3xl p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-3xl tracking-wide text-cncCream">Customer Details & Past Orders</h3>
+          <p class="text-xs text-cncCreamDim">Enter a customer's mobile number to view details and past orders.</p>
+        </div>
+        <button onclick="closeCustomerDetailsModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="adminLookupPhoneInput" type="tel" inputmode="numeric" placeholder="Enter 10-digit mobile no. (or leave blank for all)"
+          oninput="renderCustomerLookupResult()"
+          class="flex-1 bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        <button onclick="renderCustomerLookupResult()" class="px-4 py-2.5 rounded-xl bg-cncCream text-cncBg text-xs font-bold uppercase tracking-wider">
+          Search
+        </button>
+      </div>
+
+      <div id="customerLookupResult" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Edit Active Order Modal -->
+  <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-3xl tracking-wide text-cncCream">Edit Active Order</h3>
+          <p class="text-xs text-cncCreamDim">Update item quantities, add menu items, or adjust kitchen note.</p>
+        </div>
+        <button onclick="closeEditOrderModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Select Active Order</label>
+        <select id="editOrderSelect" onchange="loadOrderIntoEditor()"
+          class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent"></select>
+      </div>
+
+      <div id="editOrderEditorBody" class="space-y-4"></div>
+    </div>
+  </div>
 
   <!-- Add / Edit Food Item Modal -->
   <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -340,13 +400,24 @@
 
     const ORDERS_KEY = 'cnc_orders_v1';
     const MENU_KEY = 'cnc_menu_v1';
+    const CUSTOMERS_KEY = 'cnc_customers_v1';
+
     let ordersDbRef = null;
     let menuDbRef = null;
+    let customersDbRef = null;
     let cloudOrdersCache = [];
+    let customersCache = {};
     let menuItems = [];
     let lastKnownOrderCount = 0;
     let lastFilteredHistoryRows = [];
     let pendingDeviceImageDataUrl = '';
+    let draftEditedOrder = null;
+
+    try {
+      customersCache = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}') || {};
+    } catch {
+      customersCache = {};
+    }
 
     const DEFAULT_MENU = [
       { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
@@ -360,6 +431,7 @@
         const db = firebase.database();
         ordersDbRef = db.ref("cnc_orders_live");
         menuDbRef = db.ref("cnc_menu_live");
+        customersDbRef = db.ref("cnc_customers_live");
         document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud';
 
         ordersDbRef.on("value", (snapshot) => {
@@ -367,6 +439,9 @@
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
           localStorage.setItem(ORDERS_KEY, JSON.stringify(cloudOrdersCache));
           renderAdminDashboard();
+          if (!document.getElementById('customerDetailsModal').classList.contains('hidden')) {
+            renderCustomerLookupResult();
+          }
         });
 
         menuDbRef.on("value", (snapshot) => {
@@ -377,9 +452,24 @@
             renderMenuManager();
           }
         });
+
+        customersDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val && typeof val === 'object') {
+            customersCache = { ...customersCache, ...val };
+            localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customersCache));
+            if (!document.getElementById('customerDetailsModal').classList.contains('hidden')) {
+              renderCustomerLookupResult();
+            }
+          }
+        });
       }
     } catch (e) {
       console.warn("Firebase init fallback:", e);
+    }
+
+    function normalizePhone(raw) {
+      return (raw || '').replace(/\D/g, '').slice(-10);
     }
 
     function getOrders() {
@@ -396,6 +486,12 @@
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
       if (ordersDbRef) ordersDbRef.set(orders);
       renderAdminDashboard();
+    }
+
+    function recalculateTotals(order) {
+      order.subtotal = (order.items || []).reduce((sum, i) => sum + (i.price || 0) * (i.qty || 1), 0);
+      order.gst = Math.round(order.subtotal * 0.05);
+      order.total = order.subtotal + order.gst;
     }
 
     async function initMenuData() {
@@ -493,18 +589,6 @@
         target.paymentMethod = 'COD';
         target.paidAt = Date.now();
       }
-      saveOrders(orders);
-    }
-
-    function adjustPrepTime(orderId, deltaMinutes) {
-      const orders = [...getOrders()];
-      const target = orders.find(o => o.id === orderId);
-      if (!target) return;
-      const nextMins = Math.max(1, (target.prepMinutes || 15) + deltaMinutes);
-      target.prepMinutes = nextMins;
-      target.updatedAt = Date.now();
-      const inputEl = document.getElementById(`prep-input-${orderId}`);
-      if (inputEl) inputEl.value = nextMins;
       saveOrders(orders);
     }
 
@@ -623,16 +707,22 @@
 
       const tbody = document.getElementById('orderHistoryBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-cncCreamDim">No completed orders match the selected date range.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-cncCreamDim">No completed orders match the selected date range.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(o => {
         const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now());
         const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        const phoneClean = normalizePhone(o.customerPhone);
+        const prof = phoneClean ? customersCache[phoneClean] : null;
+        const custLabel = phoneClean
+          ? `${(o.customerName || (prof && prof.name)) ? (o.customerName || prof.name) + ' • ' : ''}${phoneClean}`
+          : 'Walk-in';
         return `
           <tr class="hover:bg-cncBg/40">
             <td class="py-3 px-4 font-semibold text-cncCream whitespace-nowrap">Table 0${o.table} <span class="font-mono text-xs text-cncCreamDim">#${o.id}</span></td>
+            <td class="py-3 px-4 text-cncCreamDim whitespace-nowrap">${custLabel}</td>
             <td class="py-3 px-4 text-cncCreamDim whitespace-nowrap">${dt.toLocaleDateString('en-IN')} ${dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td>
             <td class="py-3 px-4 text-cncCream/90 max-w-md">${itemsText}</td>
             <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300">${o.paymentMethod || 'Paid'}</span></td>
@@ -643,11 +733,11 @@
     }
 
     function exportHistoryCsv() {
-      const rows = [['Order ID', 'Table', 'Date', 'Payment Mode', 'Items', 'Total (INR)']];
+      const rows = [['Order ID', 'Table', 'Customer Phone', 'Date', 'Payment Mode', 'Items', 'Total (INR)']];
       lastFilteredHistoryRows.forEach(o => {
         const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now()).toLocaleString('en-IN');
         const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
-        rows.push([o.id, `Table 0${o.table}`, dt, o.paymentMethod || 'Paid', itemsStr, o.total || 0]);
+        rows.push([o.id, `Table 0${o.table}`, o.customerPhone || '', dt, o.paymentMethod || 'Paid', itemsStr, o.total || 0]);
       });
       const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -700,6 +790,9 @@
           const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
           const existingInput = document.getElementById(`prep-input-${order.id}`);
           const inputVal = (existingInput && document.activeElement === existingInput) ? existingInput.value : prepMins;
+          const phoneClean = normalizePhone(order.customerPhone);
+          const prof = phoneClean ? customersCache[phoneClean] : null;
+          const custName = order.customerName || (prof && prof.name) || '';
 
           return `
             <div class="bg-cncSurface border border-cncCream/15 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
@@ -708,6 +801,7 @@
                   <div>
                     <span class="font-display text-3xl text-cncCream tracking-wide">TABLE 0${order.table}</span>
                     <span class="ml-2 text-xs font-mono text-cncCreamDim">#${order.id}</span>
+                    ${phoneClean ? `<div class="text-[11px] text-cncAccent mt-0.5">${custName ? custName + ' • ' : ''}+91 ${phoneClean}</div>` : ''}
                   </div>
                   <div class="text-right">
                     <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Prep Timer (${prepMins}m)</div>
@@ -732,15 +826,13 @@
               </div>
 
               <div class="mt-5 pt-4 border-t border-cncCream/10 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
                   <span class="text-xs text-cncCreamDim">Prep Time (min):</span>
                   <div class="flex items-center gap-1.5">
-                    <input id="prep-input-${order.id}" type="number" min="1" max="240" value="${inputVal}"
+                    <input id="prep-input-${order.id}" type="number" inputmode="numeric" min="1" max="300" value="${inputVal}"
                       onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomPrepTime('${order.id}');}"
-                      class="w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
-                    <button onclick="setCustomPrepTime('${order.id}')" class="px-2.5 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition">Set</button>
-                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
-                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
+                      class="no-spinner w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
+                    <button onclick="setCustomPrepTime('${order.id}')" class="px-3 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition">Set</button>
                   </div>
                 </div>
 
@@ -763,6 +855,182 @@
       }
 
       renderHistoryAndEarnings();
+    }
+
+    // Customer Details Modal (Admin)
+    function openCustomerDetailsModal() {
+      document.getElementById('customerDetailsModal').classList.remove('hidden');
+      renderCustomerLookupResult();
+    }
+    function closeCustomerDetailsModal() {
+      document.getElementById('customerDetailsModal').classList.add('hidden');
+    }
+
+    function renderCustomerLookupResult() {
+      const queryPhone = normalizePhone(document.getElementById('adminLookupPhoneInput').value);
+      const orders = getOrders();
+      const resultEl = document.getElementById('customerLookupResult');
+
+      const phoneMap = {};
+      Object.values(customersCache || {}).forEach(p => {
+        const c = normalizePhone(p.phone);
+        if (c) phoneMap[c] = { phone: c, name: p.name || '', orders: [] };
+      });
+      orders.forEach(o => {
+        const c = normalizePhone(o.customerPhone);
+        if (!c) return;
+        if (!phoneMap[c]) phoneMap[c] = { phone: c, name: o.customerName || '', orders: [] };
+        if (o.customerName && !phoneMap[c].name) phoneMap[c].name = o.customerName;
+        phoneMap[c].orders.push(o);
+      });
+
+      const list = Object.values(phoneMap).filter(entry => {
+        if (!queryPhone) return true;
+        return entry.phone.includes(queryPhone);
+      });
+
+      if (!list.length) {
+        resultEl.innerHTML = `<div class="text-center py-6 text-cncCreamDim">No customer records found for that mobile number yet.</div>`;
+        return;
+      }
+
+      resultEl.innerHTML = list.map(entry => {
+        const sortedOrders = [...entry.orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const spent = sortedOrders.filter(o => o.status === 'Paid').reduce((s, o) => s + (o.total || 0), 0);
+        return `
+          <div class="bg-cncBg/75 border border-cncCream/15 rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-sm font-bold text-cncCream">${entry.name ? entry.name + ' • ' : ''}+91 ${entry.phone}</span>
+              </div>
+              <span class="text-xs font-bold text-cncAccent">${sortedOrders.length} Order(s) • ₹${spent} Paid</span>
+            </div>
+            <div class="space-y-1.5 border-t border-cncCream/10 pt-2">
+              ${sortedOrders.length ? sortedOrders.map(o => `
+                <div class="flex items-center justify-between text-xs text-cncCreamDim">
+                  <span>#${o.id} • Table 0${o.table} • ${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')}</span>
+                  <span class="font-semibold text-cncCream shrink-0 ml-2">${o.status} • ₹${o.total}</span>
+                </div>
+              `).join('') : `<div class="text-cncCreamDim/60">Profile registered; no orders placed yet.</div>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Edit Active Order Modal (Admin)
+    function openEditOrderModal() {
+      const activeOrders = getOrders().filter(o => o.status !== 'Paid');
+      const sel = document.getElementById('editOrderSelect');
+      const body = document.getElementById('editOrderEditorBody');
+
+      if (!activeOrders.length) {
+        sel.innerHTML = `<option value="">No active orders available</option>`;
+        body.innerHTML = `<div class="text-center py-6 text-xs text-cncCreamDim">There are no active table orders to edit right now.</div>`;
+        draftEditedOrder = null;
+        document.getElementById('editOrderModal').classList.remove('hidden');
+        return;
+      }
+
+      sel.innerHTML = activeOrders.map(o =>
+        `<option value="${o.id}">Table 0${o.table} • #${o.id} (₹${o.total})</option>`
+      ).join('');
+      loadOrderIntoEditor();
+      document.getElementById('editOrderModal').classList.remove('hidden');
+    }
+
+    function closeEditOrderModal() {
+      document.getElementById('editOrderModal').classList.add('hidden');
+      draftEditedOrder = null;
+    }
+
+    function loadOrderIntoEditor() {
+      const orderId = document.getElementById('editOrderSelect').value;
+      const found = getOrders().find(o => o.id === orderId);
+      if (!found) return;
+      draftEditedOrder = JSON.parse(JSON.stringify(found));
+      renderEditOrderForm();
+    }
+
+    function renderEditOrderForm() {
+      const body = document.getElementById('editOrderEditorBody');
+      if (!draftEditedOrder) return;
+      recalculateTotals(draftEditedOrder);
+
+      body.innerHTML = `
+        <div class="space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Order Items</div>
+          ${(draftEditedOrder.items || []).map((item, idx) => `
+            <div class="flex items-center justify-between gap-2 bg-cncBg/70 p-2.5 rounded-xl border border-cncCream/10 text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-cncCream truncate">${item.name}</div>
+                <div class="text-cncCreamDim">₹${item.price} each</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="changeDraftItemQty(${idx}, -1)" class="px-2.5 py-1 rounded-lg bg-cncCard font-bold">−</button>
+                <span class="font-bold text-cncAccent">${item.qty}</span>
+                <button onclick="changeDraftItemQty(${idx}, 1)" class="px-2.5 py-1 rounded-lg bg-cncCard font-bold">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="flex gap-2">
+          <select id="addDishToOrderSelect" class="flex-1 bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream">
+            ${menuItems.map(m => `<option value="${m.id}">${m.name} (₹${m.price})</option>`).join('')}
+          </select>
+          <button onclick="addDishToDraftOrder()" class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg text-xs font-bold transition">
+            + Add Item
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Kitchen Note</label>
+          <input id="draftOrderNoteInput" type="text" value="${(draftEditedOrder.note || '').replace(/"/g, '&quot;')}"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-cncCream/10">
+          <div class="font-display text-2xl text-cncAccent">Updated Total: ₹${draftEditedOrder.total}</div>
+          <button onclick="saveDraftEditedOrder()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
+            Save Order Changes
+          </button>
+        </div>
+      `;
+    }
+
+    function changeDraftItemQty(index, delta) {
+      if (!draftEditedOrder || !draftEditedOrder.items[index]) return;
+      const nextQty = (draftEditedOrder.items[index].qty || 1) + delta;
+      if (nextQty <= 0) draftEditedOrder.items.splice(index, 1);
+      else draftEditedOrder.items[index].qty = nextQty;
+      renderEditOrderForm();
+    }
+
+    function addDishToDraftOrder() {
+      if (!draftEditedOrder) return;
+      const dishId = document.getElementById('addDishToOrderSelect').value;
+      const dish = menuItems.find(m => m.id === dishId);
+      if (!dish) return;
+      const existing = draftEditedOrder.items.find(i => i.id === dish.id);
+      if (existing) existing.qty += 1;
+      else draftEditedOrder.items.push({ id: dish.id, name: dish.name, price: dish.price, qty: 1 });
+      renderEditOrderForm();
+    }
+
+    function saveDraftEditedOrder() {
+      if (!draftEditedOrder || !draftEditedOrder.items.length) return;
+      draftEditedOrder.note = document.getElementById('draftOrderNoteInput').value.trim();
+      draftEditedOrder.updatedAt = Date.now();
+      recalculateTotals(draftEditedOrder);
+
+      const orders = [...getOrders()];
+      const idx = orders.findIndex(o => o.id === draftEditedOrder.id);
+      if (idx !== -1) {
+        orders[idx] = draftEditedOrder;
+        saveOrders(orders);
+      }
+      closeEditOrderModal();
     }
 
     // Menu Manager Functions (Add, Edit & Attach Photos From Device)
@@ -978,6 +1246,9 @@
     window.addEventListener('storage', (e) => {
       if (e.key === ORDERS_KEY && !ordersDbRef) renderAdminDashboard();
       if (e.key === MENU_KEY && !menuDbRef) initMenuData();
+      if (e.key === CUSTOMERS_KEY && !customersDbRef) {
+        try { customersCache = JSON.parse(e.newValue || '{}'); } catch {}
+      }
     });
 
     setInterval(renderAdminDashboard, 1000);
