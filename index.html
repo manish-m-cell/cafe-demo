@@ -58,17 +58,20 @@
 
   <!-- Sticky Top Bar -->
   <header class="fixed top-0 inset-x-0 z-40 glass-nav">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-3 min-w-0">
-        <img id="navLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-11 h-11 rounded-full object-contain shrink-0" />
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <img id="navLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-10 h-10 rounded-full object-contain shrink-0" />
         <div class="leading-none truncate">
-          <div class="font-display text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</div>
-          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/80 mt-0.5">Crafting Sweet Moments</div>
+          <div class="font-display text-xl sm:text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</div>
+          <div class="text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/80 mt-0.5 hidden xs:block">Crafting Sweet Moments</div>
         </div>
       </a>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="tableBadgeBtn" onclick="openTableSwitcher()" class="relative px-3.5 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream flex items-center gap-2 hover:border-cncAccent transition cursor-pointer">
+        <button id="accountBtn" onclick="openAccountModal()" class="px-3 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream hover:border-cncAccent transition cursor-pointer">
+          <span id="accountBtnText">Account</span>
+        </button>
+        <button id="tableBadgeBtn" onclick="openTableSwitcher()" class="relative px-3 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream flex items-center gap-1.5 hover:border-cncAccent transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="tableBadgeText">TABLE 01</span>
         </button>
@@ -342,6 +345,59 @@
     </div>
   </div>
 
+  <!-- Customer Account Modal (Mobile No. + Optional Name, Auto-fills Name on Repeat Visits, Permanent History) -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-5 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-2xl tracking-wide text-cncCream">Cookies N Creams Account</h3>
+          <p class="text-xs text-cncCreamDim">Place new orders, track live orders & view past bills by mobile no.</p>
+        </div>
+        <button onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="handleCustomerAccountSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Mobile Number *</label>
+          <input id="accountPhoneInput" type="tel" inputmode="numeric" required placeholder="e.g., 9876543210"
+            oninput="onCustomerPhoneInput()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+          <div id="returningGuestHint" class="hidden text-[11px] text-emerald-300 mt-1">Welcome back! Saved name auto-filled below.</div>
+        </div>
+
+        <div id="accountNameFieldWrap">
+          <label id="accountNameLabel" class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Your Name (Optional)</label>
+          <input id="accountNameInput" type="text" placeholder="Enter your name"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition">
+          Save & Open Account
+        </button>
+      </form>
+
+      <div id="accountDashboardSection" class="hidden space-y-4 pt-4 border-t border-cncCream/10">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-cncBg/65 border border-cncCream/10 rounded-2xl p-3.5">
+          <div>
+            <div id="accountIdentityText" class="text-sm font-bold text-cncCream"></div>
+            <div id="accountVisitSummary" class="text-[11px] text-cncCreamDim mt-0.5"></div>
+          </div>
+          <button onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
+            + New Order
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] uppercase tracking-wider text-cncCreamDim">Past Orders & Bills</span>
+            <span class="text-[10px] text-cncCreamDim/70">Permanent record</span>
+          </div>
+          <div id="accountPastOrdersList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Table Switcher Modal (Only opens when URL has NO ?table=1..6 parameter) -->
   <div id="tableSwitcherModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
@@ -360,7 +416,7 @@
   </div>
 
   <script>
-    // 1. FIREBASE REALTIME SYNC (Cross-device & cross-network)
+    // 1. FIREBASE REALTIME SYNC
     const firebaseConfig = {
       apiKey: "AIzaSyCd5oaHqt_W1NG0QV1jk2Ah9wq330dHGIk",
       authDomain: "cookies-n-creams.firebaseapp.com",
@@ -372,22 +428,52 @@
     };
 
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
+    const CUSTOMERS_KEY = 'cnc_customers_v1';
+    const CUSTOMER_SESSION_KEY = 'cnc_customer_phone_v1';
+
     let dbRef = null;
+    let customersDbRef = null;
     let cloudOrdersCache = [];
+    let customersCache = {};
+    let activeCustomerPhone = normalizePhone(localStorage.getItem(CUSTOMER_SESSION_KEY) || '');
 
     try {
-      if (!firebaseConfig.apiKey.startsWith("YOUR_") && !firebaseConfig.appId.startsWith("PASTE_")) {
+      customersCache = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}') || {};
+    } catch {
+      customersCache = {};
+    }
+
+    try {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
         firebase.initializeApp(firebaseConfig);
-        dbRef = firebase.database().ref("cnc_orders_live");
+        const db = firebase.database();
+        dbRef = db.ref("cnc_orders_live");
+        customersDbRef = db.ref("cnc_customers_live");
+
         dbRef.on("value", (snapshot) => {
           const val = snapshot.val();
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
           localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(cloudOrdersCache));
           syncLiveOrderUI();
+          renderAccountDashboard();
+        });
+
+        customersDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val && typeof val === 'object') {
+            customersCache = { ...customersCache, ...val };
+            localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customersCache));
+            updateAccountHeaderBadge();
+            renderAccountDashboard();
+          }
         });
       }
     } catch (e) {
       console.warn("Firebase init fallback to localStorage:", e);
+    }
+
+    function normalizePhone(raw) {
+      return (raw || '').replace(/\D/g, '').slice(-10);
     }
 
     function getAllOrders() {
@@ -404,6 +490,149 @@
       localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(orders));
       if (dbRef) dbRef.set(orders);
       syncLiveOrderUI();
+      renderAccountDashboard();
+    }
+
+    function saveCustomerProfile(phone, name) {
+      const clean = normalizePhone(phone);
+      if (clean.length < 10) return;
+      const existing = customersCache[clean] || {};
+      const trimmedName = (name !== undefined && name !== null) ? String(name).trim() : (existing.name || '');
+      customersCache[clean] = {
+        phone: clean,
+        name: trimmedName || existing.name || '',
+        visits: Math.max(existing.visits || 0, 1),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customersCache));
+      if (customersDbRef) customersDbRef.child(clean).set(customersCache[clean]);
+    }
+
+    function updateAccountHeaderBadge() {
+      const btnText = document.getElementById('accountBtnText');
+      if (!btnText) return;
+      if (activeCustomerPhone && activeCustomerPhone.length >= 10) {
+        const prof = customersCache[activeCustomerPhone];
+        btnText.textContent = (prof && prof.name) ? prof.name : `••••${activeCustomerPhone.slice(-4)}`;
+      } else {
+        btnText.textContent = 'Account';
+      }
+    }
+
+    function onCustomerPhoneInput() {
+      const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
+      const nameInput = document.getElementById('accountNameInput');
+      const hintEl = document.getElementById('returningGuestHint');
+      const wrapEl = document.getElementById('accountNameFieldWrap');
+
+      if (wrapEl) wrapEl.classList.remove('hidden');
+
+      if (clean.length >= 10 && customersCache[clean]) {
+        const prof = customersCache[clean];
+        if (prof.name && !nameInput.value.trim()) {
+          nameInput.value = prof.name;
+        }
+        if (hintEl) hintEl.classList.remove('hidden');
+      } else {
+        if (hintEl) hintEl.classList.add('hidden');
+      }
+    }
+
+    function openAccountModal() {
+      const phoneInput = document.getElementById('accountPhoneInput');
+      const nameInput = document.getElementById('accountNameInput');
+      document.getElementById('accountNameFieldWrap').classList.remove('hidden');
+
+      if (activeCustomerPhone) {
+        phoneInput.value = activeCustomerPhone;
+        const prof = customersCache[activeCustomerPhone];
+        nameInput.value = (prof && prof.name) ? prof.name : '';
+      } else {
+        phoneInput.value = '';
+        nameInput.value = '';
+      }
+      onCustomerPhoneInput();
+      renderAccountDashboard();
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function handleCustomerAccountSubmit(e) {
+      e.preventDefault();
+      const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
+      const nameVal = document.getElementById('accountNameInput').value.trim();
+      if (clean.length < 10) return;
+
+      activeCustomerPhone = clean;
+      localStorage.setItem(CUSTOMER_SESSION_KEY, clean);
+
+      const existingProfile = customersCache[clean];
+      const finalName = nameVal || (existingProfile ? existingProfile.name : '');
+      saveCustomerProfile(clean, finalName);
+
+      // Attach phone/name to any active order on this table if not already set
+      const orders = [...getAllOrders()];
+      let changedOrder = false;
+      orders.forEach(o => {
+        if (o.table === currentTable && o.status !== 'Paid' && !o.customerPhone) {
+          o.customerPhone = clean;
+          if (finalName) o.customerName = finalName;
+          changedOrder = true;
+        }
+      });
+      if (changedOrder) saveAllOrders(orders);
+
+      updateAccountHeaderBadge();
+      renderAccountDashboard();
+      syncLiveOrderUI();
+    }
+
+    function placeNewOrderFromAccount() {
+      closeAccountModal();
+      document.getElementById('completedOrderBanner').classList.add('hidden');
+      scrollToMenu();
+    }
+
+    function renderAccountDashboard() {
+      const sec = document.getElementById('accountDashboardSection');
+      if (!sec) return;
+      if (!activeCustomerPhone || activeCustomerPhone.length < 10) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const prof = customersCache[activeCustomerPhone] || {};
+      const myOrders = getAllOrders().filter(o => normalizePhone(o.customerPhone) === activeCustomerPhone);
+      const paidOrders = myOrders.filter(o => o.status === 'Paid').sort((a, b) => (b.paidAt || b.updatedAt || 0) - (a.paidAt || a.updatedAt || 0));
+      const totalSpent = paidOrders.reduce((s, o) => s + (o.total || 0), 0);
+
+      document.getElementById('accountIdentityText').textContent = `${prof.name ? prof.name + ' • ' : ''}+91 ${activeCustomerPhone}`;
+      document.getElementById('accountVisitSummary').textContent = `${myOrders.length} order(s) • ₹${totalSpent} total spent`;
+
+      const listEl = document.getElementById('accountPastOrdersList');
+      if (!paidOrders.length) {
+        listEl.innerHTML = `<div class="text-cncCreamDim/75">No completed past orders under this mobile number yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = paidOrders.map(ord => {
+        const itemSummary = (ord.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        return `
+          <div class="bg-cncBg/70 border border-cncCream/10 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-cncCream">#${ord.id} • Table 0${ord.table} • ₹${ord.total}</div>
+              <div class="text-[11px] text-cncCreamDim truncate">${itemSummary}</div>
+              <div class="text-[10px] text-cncCreamDim/70">${new Date(ord.paidAt || ord.updatedAt || Date.now()).toLocaleString('en-IN')}</div>
+            </div>
+            <button onclick='generatePdfReceipt(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase shrink-0">
+              PDF Bill
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
     // 2. LOCK TABLE WHEN SCANNED VIA DEDICATED TABLE QR (?table=1..6)
@@ -657,7 +886,13 @@
     }
 
     function getActiveTableOrder() {
-      return getAllOrders().find(o => o.table === currentTable && o.status !== 'Paid');
+      const orders = getAllOrders();
+      const byTable = orders.find(o => o.table === currentTable && o.status !== 'Paid');
+      if (byTable) return byTable;
+      if (activeCustomerPhone) {
+        return orders.find(o => o.status !== 'Paid' && normalizePhone(o.customerPhone) === activeCustomerPhone) || null;
+      }
+      return null;
     }
 
     function placeTableOrder() {
@@ -665,6 +900,7 @@
       if (!items.length) return;
       const note = document.getElementById('kitchenNoteInput').value.trim();
       const orders = [...getAllOrders()];
+      const custProfile = activeCustomerPhone ? customersCache[activeCustomerPhone] : null;
       let existing = orders.find(o => o.table === currentTable && o.status !== 'Paid');
 
       if (existing) {
@@ -674,6 +910,8 @@
           else existing.items.push(newItem);
         });
         if (note) existing.note = existing.note ? `${existing.note} | ${note}` : note;
+        if (activeCustomerPhone && !existing.customerPhone) existing.customerPhone = activeCustomerPhone;
+        if (custProfile && custProfile.name && !existing.customerName) existing.customerName = custProfile.name;
         existing.status = 'Preparing';
         existing.prepMinutes = Math.max(existing.prepMinutes || 15, 15);
         existing.updatedAt = Date.now();
@@ -683,6 +921,8 @@
         const newOrder = {
           id: orderNum,
           table: currentTable,
+          customerPhone: activeCustomerPhone || null,
+          customerName: (custProfile && custProfile.name) ? custProfile.name : null,
           items,
           note,
           status: 'Preparing',
@@ -811,6 +1051,9 @@
       orders[idx].status = 'Paid';
       orders[idx].paymentMethod = selectedPayment;
       orders[idx].paidAt = Date.now();
+      if (activeCustomerPhone && !orders[idx].customerPhone) {
+        orders[idx].customerPhone = activeCustomerPhone;
+      }
       lastPaidOrder = { ...orders[idx] };
       saveAllOrders(orders);
 
@@ -942,6 +1185,11 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === LOCAL_FALLBACK_KEY && !dbRef) syncLiveOrderUI();
+      if (e.key === CUSTOMERS_KEY && !customersDbRef) {
+        try { customersCache = JSON.parse(e.newValue || '{}'); } catch {}
+        updateAccountHeaderBadge();
+        renderAccountDashboard();
+      }
     });
 
     window.addEventListener('scroll', () => {
@@ -952,6 +1200,7 @@
 
     blendCircularLogo('./logo-circle.png');
     applyTableLabels();
+    updateAccountHeaderBadge();
     loadMenu();
     syncLiveOrderUI();
   </script>
