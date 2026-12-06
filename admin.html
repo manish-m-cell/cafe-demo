@@ -39,14 +39,6 @@
       color: #F4EEDB;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    input[type="number"].no-spinner::-webkit-inner-spin-button,
-    input[type="number"].no-spinner::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"].no-spinner {
-      -moz-appearance: textfield;
-    }
   </style>
 </head>
 <body class="antialiased min-h-screen pb-20">
@@ -412,6 +404,7 @@
     let lastFilteredHistoryRows = [];
     let pendingDeviceImageDataUrl = '';
     let draftEditedOrder = null;
+    let draftPrepValues = {};
 
     try {
       customersCache = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}') || {};
@@ -594,9 +587,10 @@
 
     function setCustomPrepTime(orderId) {
       const inputEl = document.getElementById(`prep-input-${orderId}`);
-      if (!inputEl) return;
-      const parsed = parseInt(inputEl.value, 10);
+      const rawVal = draftPrepValues[orderId] !== undefined ? draftPrepValues[orderId] : (inputEl ? inputEl.value : '');
+      const parsed = parseInt(String(rawVal || '').replace(/[^0-9]/g, ''), 10);
       if (Number.isNaN(parsed) || parsed < 1) return;
+      delete draftPrepValues[orderId];
       const orders = [...getOrders()];
       const target = orders.find(o => o.id === orderId);
       if (!target) return;
@@ -788,8 +782,7 @@
           const targetMs = (order.updatedAt || order.createdAt) + prepMins * 60 * 1000;
           const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
           const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
-          const existingInput = document.getElementById(`prep-input-${order.id}`);
-          const inputVal = (existingInput && document.activeElement === existingInput) ? existingInput.value : prepMins;
+          const inputVal = draftPrepValues[order.id] !== undefined ? draftPrepValues[order.id] : prepMins;
           const phoneClean = normalizePhone(order.customerPhone);
           const prof = phoneClean ? customersCache[phoneClean] : null;
           const custName = order.customerName || (prof && prof.name) || '';
@@ -829,22 +822,24 @@
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs text-cncCreamDim">Prep Time (min):</span>
                   <div class="flex items-center gap-1.5">
-                    <input id="prep-input-${order.id}" type="number" inputmode="numeric" min="1" max="300" value="${inputVal}"
+                    <input id="prep-input-${order.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${inputVal}"
+                      onfocus="this.select()"
+                      oninput="draftPrepValues['${order.id}']=this.value.replace(/[^0-9]/g,'');this.value=draftPrepValues['${order.id}'];"
                       onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomPrepTime('${order.id}');}"
-                      class="no-spinner w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
-                    <button onclick="setCustomPrepTime('${order.id}')" class="px-3 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition">Set</button>
+                      class="w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
+                    <button type="button" onclick="setCustomPrepTime('${order.id}')" class="px-3 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition cursor-pointer">Set</button>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-1.5">
-                  <button onclick="updateOrderStatus('${order.id}', 'Preparing')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Preparing' ? 'bg-amber-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Preparing</button>
-                  <button onclick="updateOrderStatus('${order.id}', 'Ready')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Ready' ? 'bg-sky-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Ready</button>
-                  <button onclick="updateOrderStatus('${order.id}', 'Served')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Served' ? 'bg-emerald-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Served</button>
+                  <button type="button" onclick="updateOrderStatus('${order.id}', 'Preparing')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Preparing' ? 'bg-amber-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Preparing</button>
+                  <button type="button" onclick="updateOrderStatus('${order.id}', 'Ready')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Ready' ? 'bg-sky-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Ready</button>
+                  <button type="button" onclick="updateOrderStatus('${order.id}', 'Served')" class="py-2 rounded-xl text-xs font-bold ${order.status === 'Served' ? 'bg-emerald-400 text-cncBg' : 'bg-cncCard text-cncCreamDim'}">Served</button>
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
                   <span class="font-display text-2xl text-cncCream">Total: ₹${order.total}</span>
-                  <button onclick="updateOrderStatus('${order.id}', 'Paid')" class="px-3.5 py-2 rounded-xl bg-cncCream hover:bg-emerald-400 text-cncBg text-xs font-bold uppercase tracking-wider transition">
+                  <button type="button" onclick="updateOrderStatus('${order.id}', 'Paid')" class="px-3.5 py-2 rounded-xl bg-cncCream hover:bg-emerald-400 text-cncBg text-xs font-bold uppercase tracking-wider transition">
                     Mark Paid
                   </button>
                 </div>
