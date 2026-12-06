@@ -102,7 +102,7 @@
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-display text-3xl tracking-wider text-cncCream">Active Table Orders</h2>
-        <span class="text-xs text-cncCreamDim">Live tickets & prep timers</span>
+        <span class="text-xs text-cncCreamDim">Enter exact prep minutes or nudge timer</span>
       </div>
       <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -195,7 +195,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-display text-3xl tracking-wider text-cncCream">Menu Manager (Add, Edit & Item Photos)</h2>
-          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, add images to existing items, or update prices and descriptions.</p>
+          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, upload photos from your device or link URLs, and edit existing items.</p>
         </div>
         <div class="flex items-center gap-2">
           <input id="menuSearchInput" type="text" placeholder="Filter menu items..." oninput="renderMenuManager()"
@@ -276,12 +276,21 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Image URL (Optional — add or update photo)</label>
-          <input id="itemImageInput" type="url" placeholder="https://..." oninput="previewItemImage()"
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
-          <div class="mt-2 flex items-center gap-3">
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Photo (From Device or Image URL)</label>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <label class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold cursor-pointer transition">
+              📁 Choose Photo From Device
+              <input id="itemFileInput" type="file" accept="image/*" onchange="handleDeviceImageSelect(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="clearItemImage()" class="px-3 py-2 rounded-xl bg-cncBg hover:bg-rose-500/20 text-xs text-cncCreamDim hover:text-rose-300 transition">
+              Remove Photo
+            </button>
+          </div>
+          <input id="itemImageInput" type="url" placeholder="Or paste image URL (https://...)" oninput="previewItemImage()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream focus:outline-none focus:border-cncAccent" />
+          <div class="mt-2.5 flex items-center gap-3">
             <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" onerror="this.classList.add('hidden')" />
-            <span class="text-[11px] text-cncCreamDim">Paste a direct image link to attach a photo to new or existing items.</span>
+            <span id="itemImageStatus" class="text-[11px] text-cncCreamDim">Pick a photo from your device or enter a link.</span>
           </div>
         </div>
 
@@ -339,6 +348,7 @@
     let menuItems = [];
     let lastKnownOrderCount = 0;
     let lastFilteredHistoryRows = [];
+    let pendingDeviceImageDataUrl = '';
 
     const DEFAULT_MENU = [
       { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
@@ -492,7 +502,24 @@
       const orders = [...getOrders()];
       const target = orders.find(o => o.id === orderId);
       if (!target) return;
-      target.prepMinutes = Math.max(2, (target.prepMinutes || 15) + deltaMinutes);
+      const nextMins = Math.max(1, (target.prepMinutes || 15) + deltaMinutes);
+      target.prepMinutes = nextMins;
+      target.updatedAt = Date.now();
+      const inputEl = document.getElementById(`prep-input-${orderId}`);
+      if (inputEl) inputEl.value = nextMins;
+      saveOrders(orders);
+    }
+
+    function setCustomPrepTime(orderId) {
+      const inputEl = document.getElementById(`prep-input-${orderId}`);
+      if (!inputEl) return;
+      const parsed = parseInt(inputEl.value, 10);
+      if (Number.isNaN(parsed) || parsed < 1) return;
+      const orders = [...getOrders()];
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      target.prepMinutes = parsed;
+      target.updatedAt = Date.now();
       saveOrders(orders);
     }
 
@@ -669,9 +696,12 @@
         `;
       } else {
         ticketsGrid.innerHTML = activeOrders.map(order => {
-          const targetMs = (order.updatedAt || order.createdAt) + (order.prepMinutes || 15) * 60 * 1000;
+          const prepMins = order.prepMinutes || 15;
+          const targetMs = (order.updatedAt || order.createdAt) + prepMins * 60 * 1000;
           const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
           const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+          const existingInput = document.getElementById(`prep-input-${order.id}`);
+          const inputVal = (existingInput && document.activeElement === existingInput) ? existingInput.value : prepMins;
 
           return `
             <div class="bg-cncSurface border border-cncCream/15 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
@@ -682,7 +712,7 @@
                     <span class="ml-2 text-xs font-mono text-cncCreamDim">#${order.id}</span>
                   </div>
                   <div class="text-right">
-                    <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Prep Timer</div>
+                    <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Prep Timer (${prepMins}m)</div>
                     <div class="font-display text-2xl text-cncAccent">${order.status === 'Served' ? 'SERVED' : timerStr}</div>
                   </div>
                 </div>
@@ -704,11 +734,15 @@
               </div>
 
               <div class="mt-5 pt-4 border-t border-cncCream/10 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-cncCreamDim">Timer Adjust:</span>
-                  <div class="flex gap-1.5">
-                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
-                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2.5 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-cncCreamDim">Prep Time (min):</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="prep-input-${order.id}" type="number" min="1" max="240" value="${inputVal}"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomPrepTime('${order.id}');}"
+                      class="w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
+                    <button onclick="setCustomPrepTime('${order.id}')" class="px-2.5 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition">Set</button>
+                    <button onclick="adjustPrepTime('${order.id}', -5)" class="px-2 py-1 rounded-lg bg-cncCard text-xs font-bold">-5m</button>
+                    <button onclick="adjustPrepTime('${order.id}', 5)" class="px-2 py-1 rounded-lg bg-cncCard text-xs font-bold">+5m</button>
                   </div>
                 </div>
 
@@ -733,7 +767,7 @@
       renderHistoryAndEarnings();
     }
 
-    // Menu Manager Functions (Add, Edit & Attach Photos)
+    // Menu Manager Functions (Add, Edit & Attach Photos From Device or URL)
     function renderMenuManager() {
       const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
       const list = menuItems.filter(it => !q || it.name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
@@ -777,29 +811,84 @@
       }).join('');
     }
 
-    function previewItemImage() {
-      const url = document.getElementById('itemImageInput').value.trim();
+    function setImagePreviewSource(src, statusText = '') {
       const img = document.getElementById('itemImagePreview');
-      if (url) {
-        img.src = url;
+      const statusEl = document.getElementById('itemImageStatus');
+      if (src) {
+        img.src = src;
         img.classList.remove('hidden');
       } else {
+        img.removeAttribute('src');
         img.classList.add('hidden');
       }
+      if (statusEl && statusText) statusEl.textContent = statusText;
+    }
+
+    function previewItemImage() {
+      const url = document.getElementById('itemImageInput').value.trim();
+      if (url) {
+        pendingDeviceImageDataUrl = '';
+        setImagePreviewSource(url, 'Using image URL');
+      } else if (!pendingDeviceImageDataUrl) {
+        setImagePreviewSource('', 'Pick a photo from your device or enter a link.');
+      }
+    }
+
+    function clearItemImage() {
+      pendingDeviceImageDataUrl = '';
+      document.getElementById('itemFileInput').value = '';
+      document.getElementById('itemImageInput').value = '';
+      setImagePreviewSource('', 'No photo attached.');
+    }
+
+    function handleDeviceImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawImg = new Image();
+        rawImg.onload = () => {
+          const maxDim = 800;
+          let w = rawImg.width;
+          let h = rawImg.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(rawImg, 0, 0, w, h);
+          pendingDeviceImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('itemImageInput').value = '';
+          setImagePreviewSource(pendingDeviceImageDataUrl, `Selected from device: ${file.name}`);
+        };
+        rawImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function openMenuFormModal(itemId = null) {
       const modal = document.getElementById('menuFormModal');
       const titleEl = document.getElementById('menuFormTitle');
+      pendingDeviceImageDataUrl = '';
       document.getElementById('editItemId').value = '';
       document.getElementById('itemNameInput').value = '';
       document.getElementById('itemCategoryInput').value = '';
       document.getElementById('itemPriceInput').value = '';
       document.getElementById('itemDietInput').value = 'veg';
       document.getElementById('itemAvailableInput').value = 'true';
+      document.getElementById('itemFileInput').value = '';
       document.getElementById('itemImageInput').value = '';
       document.getElementById('itemDescInput').value = '';
-      document.getElementById('itemImagePreview').classList.add('hidden');
+      setImagePreviewSource('', 'Pick a photo from your device or enter a link.');
 
       if (itemId) {
         const existing = menuItems.find(m => m.id === itemId);
@@ -811,9 +900,16 @@
           document.getElementById('itemPriceInput').value = existing.price || '';
           document.getElementById('itemDietInput').value = (existing.dietary && existing.dietary[0]) || 'veg';
           document.getElementById('itemAvailableInput').value = String(existing.available !== false);
-          document.getElementById('itemImageInput').value = existing.image || '';
           document.getElementById('itemDescInput').value = existing.desc || '';
-          previewItemImage();
+
+          const existingImg = existing.image || '';
+          if (existingImg.startsWith('data:image/')) {
+            pendingDeviceImageDataUrl = existingImg;
+            setImagePreviewSource(existingImg, 'Saved device photo attached');
+          } else {
+            document.getElementById('itemImageInput').value = existingImg;
+            setImagePreviewSource(existingImg, existingImg ? 'Using image URL' : 'Pick a photo from your device or enter a link.');
+          }
         }
       } else {
         titleEl.textContent = 'Add New Menu Item';
@@ -833,7 +929,8 @@
       const price = Math.max(1, parseInt(document.getElementById('itemPriceInput').value, 10) || 199);
       const diet = document.getElementById('itemDietInput').value;
       const available = document.getElementById('itemAvailableInput').value === 'true';
-      const imageVal = document.getElementById('itemImageInput').value.trim();
+      const urlVal = document.getElementById('itemImageInput').value.trim();
+      const finalImage = pendingDeviceImageDataUrl || urlVal || null;
       const desc = document.getElementById('itemDescInput').value.trim();
 
       const next = [...menuItems];
@@ -847,7 +944,7 @@
             price,
             dietary: [diet],
             available,
-            image: imageVal || null,
+            image: finalImage,
             desc
           };
         }
@@ -859,7 +956,7 @@
           price,
           dietary: [diet],
           available,
-          image: imageVal || null,
+          image: finalImage,
           desc: desc || `Freshly crafted ${name} at Cookies N Creams.`
         });
       }
