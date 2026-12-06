@@ -40,6 +40,21 @@
       transform: rotate(12deg);
     }
 
+    .cnc-header-divider {
+      width: 78%;
+      height: 1.5px;
+      margin: 10px auto 0;
+      border-radius: 9999px;
+      background: linear-gradient(
+        90deg,
+        rgba(244, 238, 219, 0) 0%,
+        rgba(244, 238, 219, 0.35) 22%,
+        rgba(226, 184, 107, 0.72) 50%,
+        rgba(244, 238, 219, 0.35) 78%,
+        rgba(244, 238, 219, 0) 100%
+      );
+    }
+
     .qr-frosted-box {
       background: rgba(244, 246, 245, 0.96);
       border-radius: 22px;
@@ -71,7 +86,6 @@
 
   <script>
     const BASE_TABLE_URL = 'https://manish-m-cell.github.io/cafe-demo/index.html';
-    // 4in x 6in at 1200 DPI = 4800 x 7200 px (base layout is 360 x 540 => 13.3333333333x)
     const BASE_W = 360;
     const BASE_H = 540;
     const TARGET_DPI = 1200;
@@ -129,12 +143,16 @@
             <div id="standee-card-${num}" class="cnc-standee flex flex-col items-center justify-between pt-8 pb-5 px-5 text-white">
               <img src="${blendedLogoUrl}" alt="" class="watermark-stamp object-contain" />
 
-              <div class="relative z-10 flex items-center gap-2.5 w-full justify-center">
-                <img src="${blendedLogoUrl}" alt="CNC" class="w-12 h-12 object-contain shrink-0" />
-                <div class="text-left">
-                  <div class="font-display text-[32px] tracking-[0.04em] text-[#F4EEDB]" style="line-height: 1;">COOKIES N CREAMS</div>
-                  <div class="text-[10px] tracking-[0.12em] text-[#F4EEDB]/90 font-semibold text-right" style="line-height: 1.25; margin-top: 3px;">Crafting Sweet Moments</div>
+              <!-- Header Block + Gradient Divider Line Below C&C -->
+              <div class="relative z-10 w-full">
+                <div class="flex items-center gap-2.5 w-full justify-center">
+                  <img src="${blendedLogoUrl}" alt="CNC" class="w-12 h-12 object-contain shrink-0" />
+                  <div class="text-left">
+                    <div class="font-display text-[32px] tracking-[0.04em] text-[#F4EEDB]" style="line-height: 1;">COOKIES N CREAMS</div>
+                    <div class="text-[10px] tracking-[0.12em] text-[#F4EEDB]/90 font-semibold text-right" style="line-height: 1.25; margin-top: 3px;">Crafting Sweet Moments</div>
+                  </div>
                 </div>
+                <div class="cnc-header-divider"></div>
               </div>
 
               <div class="relative z-10 text-center">
@@ -221,9 +239,9 @@
     }
 
     function buildCanvasAtDpi(num, dpi) {
-      const W = 4 * dpi; // 4800px at 1200 DPI
-      const H = 6 * dpi; // 7200px at 1200 DPI
-      const s = W / BASE_W; // 13.3333333333 at 1200 DPI
+      const W = 4 * dpi;
+      const H = 6 * dpi;
+      const s = W / BASE_W;
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -250,7 +268,7 @@
         ctx.restore();
       }
 
-      // 3. Corner Food Cutouts (Exact proportional coordinates)
+      // 3. Corner Food Cutouts
       const cardEl = document.getElementById(`standee-card-${num}`);
       drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-sandwich'), 8 * s, 291 * s, 56 * s, s);
       drawCircularClippedImage(ctx, cardEl.querySelector('.food-decor-burger'), W - 8 * s, 281 * s, 56 * s, s);
@@ -272,13 +290,28 @@
       ctx.textAlign = 'right';
       ctx.fillText('Crafting Sweet Moments', 317 * s, 71 * s);
 
-      // 5. Table Badge + Headline
+      // 5. Gradient Divider Line Below C&C Header
+      const lineY = 93 * s;
+      const lineHalfW = 140 * s;
+      const lineGrad = ctx.createLinearGradient(W / 2 - lineHalfW, lineY, W / 2 + lineHalfW, lineY);
+      lineGrad.addColorStop(0, 'rgba(244, 238, 219, 0)');
+      lineGrad.addColorStop(0.22, 'rgba(244, 238, 219, 0.35)');
+      lineGrad.addColorStop(0.5, 'rgba(226, 184, 107, 0.72)');
+      lineGrad.addColorStop(0.78, 'rgba(244, 238, 219, 0.35)');
+      lineGrad.addColorStop(1, 'rgba(244, 238, 219, 0)');
+
+      ctx.save();
+      ctx.fillStyle = lineGrad;
+      ctx.fillRect(W / 2 - lineHalfW, lineY, lineHalfW * 2, 1.5 * s);
+      ctx.restore();
+
+      // 6. Table Badge + Headline
       ctx.save();
       ctx.fillStyle = 'rgba(244, 238, 219, 0.16)';
       ctx.strokeStyle = 'rgba(244, 238, 219, 0.32)';
       ctx.lineWidth = 1 * s;
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 48 * s, 112 * s, 96 * s, 22 * s, 11 * s);
+      ctx.roundRect(W / 2 - 48 * s, 114 * s, 96 * s, 22 * s, 11 * s);
       ctx.fill();
       ctx.stroke();
 
@@ -286,21 +319,21 @@
       ctx.font = `800 ${Math.round(11 * s)}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`TABLE 0${num}`, W / 2, 123.5 * s);
+      ctx.fillText(`TABLE 0${num}`, W / 2, 125.5 * s);
       ctx.restore();
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = `700 ${Math.round(24 * s)}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Scan QR code to', W / 2, 147 * s);
-      ctx.fillText('view menu', W / 2, 175 * s);
+      ctx.fillText('Scan QR code to', W / 2, 148 * s);
+      ctx.fillText('view menu', W / 2, 176 * s);
 
-      // 6. Center QR Card
+      // 7. Center QR Card
       ctx.save();
       ctx.fillStyle = 'rgba(244, 246, 245, 0.96)';
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 98 * s, 217 * s, 196 * s, 196 * s, 22 * s);
+      ctx.roundRect(W / 2 - 98 * s, 218 * s, 196 * s, 196 * s, 22 * s);
       ctx.fill();
       ctx.restore();
 
@@ -311,11 +344,11 @@
       if (qrSource) {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(qrSource, W / 2 - 82 * s, 233 * s, 164 * s, 164 * s);
+        ctx.drawImage(qrSource, W / 2 - 82 * s, 234 * s, 164 * s, 164 * s);
         ctx.restore();
       }
 
-      // 7. Bottom Handle Pill
+      // 8. Bottom Handle Pill
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx.beginPath();
@@ -350,7 +383,6 @@
       const canvas = await renderCardCanvas(num);
       const imgData = canvas.toDataURL('image/png');
       const { jsPDF } = window.jspdf;
-      // Exact 4 x 6 inch standee dimensions (101.6mm x 152.4mm) with uncompressed image stream
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
