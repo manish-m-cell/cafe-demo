@@ -68,7 +68,7 @@
       </a>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="accountBtn" onclick="openAccountModal()" class="px-3 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream hover:border-cncAccent transition cursor-pointer">
+        <button id="accountBtn" onclick="openAccountModal(false)" class="px-3 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream hover:border-cncAccent transition cursor-pointer">
           <span id="accountBtnText">Account</span>
         </button>
         <button id="tableBadgeBtn" onclick="openTableSwitcher()" class="relative px-3 py-1.5 rounded-full bg-cncSurface border border-cncCream/20 text-xs font-semibold tracking-wider text-cncCream flex items-center gap-1.5 hover:border-cncAccent transition cursor-pointer">
@@ -345,15 +345,15 @@
     </div>
   </div>
 
-  <!-- Customer Account Modal (Mobile No. + Optional Name, Auto-fills Name on Repeat Visits, Permanent History) -->
-  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Mandatory Account Gate Modal on QR Scan / First Visit -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-5 max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
         <div>
           <h3 class="font-display text-2xl tracking-wide text-cncCream">Cookies N Creams Account</h3>
-          <p class="text-xs text-cncCreamDim">Place new orders, track live orders & view past bills by mobile no.</p>
+          <p id="accountModalSubtitle" class="text-xs text-cncCreamDim">Enter your mobile number to continue to your table menu.</p>
         </div>
-        <button onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+        <button id="closeAccountModalBtn" onclick="closeAccountModal()" class="hidden w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
       </div>
 
       <form onsubmit="handleCustomerAccountSubmit(event)" class="space-y-3">
@@ -372,7 +372,7 @@
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition">
-          Save & Open Account
+          Continue To Menu
         </button>
       </form>
 
@@ -435,7 +435,8 @@
     let customersDbRef = null;
     let cloudOrdersCache = [];
     let customersCache = {};
-    let activeCustomerPhone = normalizePhone(localStorage.getItem(CUSTOMER_SESSION_KEY) || '');
+    let activeCustomerPhone = normalizePhone(sessionStorage.getItem(CUSTOMER_SESSION_KEY) || '');
+    let accountGateLocked = false;
 
     try {
       customersCache = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}') || {};
@@ -465,6 +466,7 @@
             localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customersCache));
             updateAccountHeaderBadge();
             renderAccountDashboard();
+            onCustomerPhoneInput();
           }
         });
       }
@@ -519,6 +521,22 @@
       }
     }
 
+    function syncGateCloseButton() {
+      const closeBtn = document.getElementById('closeAccountModalBtn');
+      const subEl = document.getElementById('accountModalSubtitle');
+      const hasVerifiedAccount = Boolean(activeCustomerPhone && activeCustomerPhone.length >= 10);
+
+      if (!hasVerifiedAccount) {
+        accountGateLocked = true;
+        if (closeBtn) closeBtn.classList.add('hidden');
+        if (subEl) subEl.textContent = 'Required on scan: enter your mobile number to access the menu.';
+      } else {
+        accountGateLocked = false;
+        if (closeBtn) closeBtn.classList.remove('hidden');
+        if (subEl) subEl.textContent = 'Manage your account, start a new order, or download past bills.';
+      }
+    }
+
     function onCustomerPhoneInput() {
       const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
       const nameInput = document.getElementById('accountNameInput');
@@ -538,25 +556,28 @@
       }
     }
 
-    function openAccountModal() {
+    function openAccountModal(isInitialGate = false) {
       const phoneInput = document.getElementById('accountPhoneInput');
       const nameInput = document.getElementById('accountNameInput');
       document.getElementById('accountNameFieldWrap').classList.remove('hidden');
 
-      if (activeCustomerPhone) {
+      if (activeCustomerPhone && activeCustomerPhone.length >= 10 && !isInitialGate) {
         phoneInput.value = activeCustomerPhone;
         const prof = customersCache[activeCustomerPhone];
         nameInput.value = (prof && prof.name) ? prof.name : '';
-      } else {
+      } else if (!activeCustomerPhone || activeCustomerPhone.length < 10) {
         phoneInput.value = '';
         nameInput.value = '';
       }
+
+      syncGateCloseButton();
       onCustomerPhoneInput();
       renderAccountDashboard();
       document.getElementById('accountModal').classList.remove('hidden');
     }
 
     function closeAccountModal() {
+      if (accountGateLocked || !activeCustomerPhone || activeCustomerPhone.length < 10) return;
       document.getElementById('accountModal').classList.add('hidden');
     }
 
@@ -567,13 +588,12 @@
       if (clean.length < 10) return;
 
       activeCustomerPhone = clean;
-      localStorage.setItem(CUSTOMER_SESSION_KEY, clean);
+      sessionStorage.setItem(CUSTOMER_SESSION_KEY, clean);
 
       const existingProfile = customersCache[clean];
       const finalName = nameVal || (existingProfile ? existingProfile.name : '');
       saveCustomerProfile(clean, finalName);
 
-      // Attach phone/name to any active order on this table if not already set
       const orders = [...getAllOrders()];
       let changedOrder = false;
       orders.forEach(o => {
@@ -585,13 +605,16 @@
       });
       if (changedOrder) saveAllOrders(orders);
 
+      accountGateLocked = false;
       updateAccountHeaderBadge();
       renderAccountDashboard();
       syncLiveOrderUI();
+      document.getElementById('accountModal').classList.add('hidden');
     }
 
     function placeNewOrderFromAccount() {
-      closeAccountModal();
+      if (accountGateLocked) return;
+      document.getElementById('accountModal').classList.add('hidden');
       document.getElementById('completedOrderBanner').classList.add('hidden');
       scrollToMenu();
     }
@@ -1203,6 +1226,9 @@
     updateAccountHeaderBadge();
     loadMenu();
     syncLiveOrderUI();
+    if (!activeCustomerPhone || activeCustomerPhone.length < 10) {
+      openAccountModal(true);
+    }
   </script>
 </body>
 </html>
