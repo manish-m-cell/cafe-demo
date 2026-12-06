@@ -10,6 +10,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -358,13 +360,57 @@
   </div>
 
   <script>
-    // 1. LOCK TABLE WHEN SCANNED VIA DEDICATED TABLE QR (?table=1..6)
+    // 1. FIREBASE REALTIME SYNC (Cross-device & cross-network)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      appId: "YOUR_APP_ID"
+    };
+
+    const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
+    let dbRef = null;
+    let cloudOrdersCache = [];
+
+    try {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
+        firebase.initializeApp(firebaseConfig);
+        dbRef = firebase.database().ref("cnc_orders_live");
+        dbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
+          localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(cloudOrdersCache));
+          syncLiveOrderUI();
+        });
+      }
+    } catch (e) {
+      console.warn("Firebase init fallback to localStorage:", e);
+    }
+
+    function getAllOrders() {
+      if (dbRef) return cloudOrdersCache;
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAllOrders(orders) {
+      cloudOrdersCache = orders;
+      localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(orders));
+      if (dbRef) dbRef.set(orders);
+      syncLiveOrderUI();
+    }
+
+    // 2. LOCK TABLE WHEN SCANNED VIA DEDICATED TABLE QR (?table=1..6)
     const urlParams = new URLSearchParams(window.location.search);
     const rawTableParam = urlParams.get('table');
     const isQrLocked = rawTableParam !== null && /^[1-6]$/.test(rawTableParam.trim());
     let currentTable = isQrLocked ? parseInt(rawTableParam.trim(), 10) : 1;
 
-    // 2. SEAMLESS CIRCULAR LOGO BACKGROUND BLENDING
+    // 3. SEAMLESS CIRCULAR LOGO BACKGROUND BLENDING
     let blendedLogoDataUrl = null;
     function blendCircularLogo(imgSrc) {
       const img = new Image();
@@ -405,8 +451,7 @@
       img.src = imgSrc;
     }
 
-    // 3. STATE MANAGEMENT
-    const STORAGE_KEY = 'cnc_orders_v1';
+    // 4. MENU & CART
     let menuData = [];
     let cart = {};
     let activeCategory = 'All';
@@ -414,10 +459,7 @@
     let selectedPayment = 'UPI';
     let lastPaidOrder = null;
 
-    const DEFAULT_CATEGORY_PRICES = {
-      'Pasta': 269,
-      'Shakes': 189
-    };
+    const DEFAULT_CATEGORY_PRICES = { 'Pasta': 269, 'Shakes': 189 };
 
     async function loadMenu() {
       try {
@@ -612,18 +654,6 @@
       document.getElementById('drawerGrandTotal').textContent = `₹${total}`;
     }
 
-    function getAllOrders() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveAllOrders(orders) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-    }
-
     function getActiveTableOrder() {
       return getAllOrders().find(o => o.table === currentTable && o.status !== 'Paid');
     }
@@ -632,7 +662,7 @@
       const { items } = getCartSummary();
       if (!items.length) return;
       const note = document.getElementById('kitchenNoteInput').value.trim();
-      const orders = getAllOrders();
+      const orders = [...getAllOrders()];
       let existing = orders.find(o => o.table === currentTable && o.status !== 'Paid');
 
       if (existing) {
@@ -669,7 +699,6 @@
       closeCartDrawer();
       renderMenu();
       updateCartBar();
-      syncLiveOrderUI();
     }
 
     function recalculateOrderTotals(order) {
@@ -773,7 +802,7 @@
     }
 
     function completeBillPayment() {
-      const orders = getAllOrders();
+      const orders = [...getAllOrders()];
       const idx = orders.findIndex(o => o.table === currentTable && o.status !== 'Paid');
       if (idx === -1) return;
 
@@ -784,7 +813,6 @@
       saveAllOrders(orders);
 
       closeCheckoutModal();
-      syncLiveOrderUI();
       document.getElementById('completedOrderBanner').classList.remove('hidden');
       document.getElementById('paidReceiptSub').textContent = `Paid ₹${lastPaidOrder.total} via ${selectedPayment} • Receipt PDF downloaded.`;
       generatePdfReceipt(lastPaidOrder);
@@ -911,7 +939,7 @@
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) syncLiveOrderUI();
+      if (e.key === LOCAL_FALLBACK_KEY && !dbRef) syncLiveOrderUI();
     });
 
     window.addEventListener('scroll', () => {
