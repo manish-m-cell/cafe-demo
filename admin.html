@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COOKIES N CREAMS — Counter KDS, Earnings & Menu Manager</title>
+  <title>COOKIES N CREAMS — Counter KDS & Earnings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -43,6 +43,7 @@
 </head>
 <body class="antialiased min-h-screen pb-20">
 
+  <!-- Top Bar With Table View (1..6), Customer Details, QRs & Menu Manager -->
   <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -57,18 +58,29 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <a href="./index.html?table=1" target="_blank" class="px-3 py-1.5 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
-          Table View ↗
-        </a>
-        <button onclick="openCustomerDetailsModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+        <div class="flex items-center gap-1 bg-cncSurface border border-cncCream/15 rounded-xl px-2 py-1">
+          <a href="./index.html?table=1" class="px-2 py-0.5 rounded-lg bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-extrabold uppercase tracking-wider transition">
+            Table View
+          </a>
+          <a href="./index.html?table=1" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">1</a>
+          <a href="./index.html?table=2" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">2</a>
+          <a href="./index.html?table=3" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">3</a>
+          <a href="./index.html?table=4" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">4</a>
+          <a href="./index.html?table=5" class="px-1.5 py-0.5 rounded-lg text-xs font-bold text-cncCreamDim hover:text-cncCream">5</a>
+          <a href="./index.html?table=6" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">6</a>
+        </div>
+
+        <button type="button" onclick="openCustomerDetailsModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition cursor-pointer">
           Customer Details
         </button>
-        <button onclick="openEditOrderModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
-          Edit Order
-        </button>
-        <button onclick="openQrGeneratorModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition hidden sm:inline-block">
+
+        <button type="button" onclick="openQrGeneratorModal()" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition cursor-pointer">
           QRs
         </button>
+
+        <a href="./menu-manager.html" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncAccent/35 text-xs font-semibold text-cncAccent transition">
+          Menu Manager
+        </a>
       </div>
     </div>
   </header>
@@ -104,10 +116,10 @@
       <div id="floorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
     </section>
 
-    <!-- Active Table Orders -->
+    <!-- Live Active Table Orders -->
     <section>
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-display text-3xl tracking-wider text-cncCream">Active Table Orders</h2>
+        <h2 class="font-display text-3xl tracking-wider text-cncCream">Live Orders</h2>
         <span class="text-xs text-cncCreamDim">Type prep minutes on keyboard & press Set</span>
       </div>
       <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -197,25 +209,6 @@
       </div>
     </section>
 
-    <!-- Menu Manager: Add, Edit & Attach Images to Items -->
-    <section class="pt-6 border-t border-cncCream/10 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-3xl tracking-wider text-cncCream">Menu Manager (Add, Edit & Item Photos)</h2>
-          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, upload photos from your device, and edit existing items.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="menuSearchInput" type="text" placeholder="Filter menu items..." oninput="renderMenuManager()"
-            class="bg-cncSurface border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream placeholder-cncCreamDim/50 focus:outline-none focus:border-cncAccent" />
-          <button onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-bold uppercase tracking-wider transition">
-            + Add New Item
-          </button>
-        </div>
-      </div>
-
-      <div id="menuManagerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
   </main>
 
   <!-- Customer Details Lookup Modal -->
@@ -239,124 +232,6 @@
       </div>
 
       <div id="customerLookupResult" class="space-y-3 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Edit Active Order Modal -->
-  <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
-        <div>
-          <h3 class="font-display text-3xl tracking-wide text-cncCream">Edit Active Order</h3>
-          <p class="text-xs text-cncCreamDim">Update item quantities, add menu items, or adjust kitchen note.</p>
-        </div>
-        <button onclick="closeEditOrderModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
-      </div>
-
-      <div>
-        <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Select Active Order</label>
-        <select id="editOrderSelect" onchange="loadOrderIntoEditor()"
-          class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent"></select>
-      </div>
-
-      <div id="editOrderEditorBody" class="space-y-4"></div>
-    </div>
-  </div>
-
-  <!-- Add / Edit Food Item Modal -->
-  <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
-        <h3 id="menuFormTitle" class="font-display text-3xl tracking-wide text-cncCream">Add New Menu Item</h3>
-        <button onclick="closeMenuFormModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
-      </div>
-
-      <form id="menuItemForm" onsubmit="saveMenuItem(event)" class="space-y-3.5">
-        <input type="hidden" id="editItemId" />
-
-        <div>
-          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Name *</label>
-          <input id="itemNameInput" type="text" required placeholder="e.g., Belgian Chocolate Truffle Shake"
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Category *</label>
-            <input id="itemCategoryInput" list="categorySuggestions" type="text" required placeholder="e.g., Shakes"
-              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
-            <datalist id="categorySuggestions">
-              <option value="Soups">
-              <option value="Salads">
-              <option value="Starters">
-              <option value="Burgers">
-              <option value="Sandwiches">
-              <option value="Pizzas">
-              <option value="Pasta">
-              <option value="Wok & Bowls">
-              <option value="Shakes">
-              <option value="Cold Coffee & Matcha">
-              <option value="Cheesecakes">
-              <option value="Brownies & Desserts">
-            </datalist>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Price (₹) *</label>
-            <input id="itemPriceInput" type="number" min="1" step="1" required placeholder="199"
-              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dietary Type</label>
-            <select id="itemDietInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
-              <option value="veg">Veg</option>
-              <option value="egg">Egg</option>
-              <option value="non-veg">Non-Veg</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Availability</label>
-            <select id="itemAvailableInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
-              <option value="true">Available</option>
-              <option value="false">Sold Out</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Photo (From Device)</label>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold cursor-pointer transition">
-              📁 Choose Photo From Device
-              <input id="itemFileInput" type="file" accept="image/*" onchange="handleDeviceImageSelect(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="clearItemImage()" class="px-3 py-2 rounded-xl bg-cncBg hover:bg-rose-500/20 text-xs text-cncCreamDim hover:text-rose-300 transition">
-              Remove Photo
-            </button>
-          </div>
-          <div class="mt-2.5 flex items-center gap-3">
-            <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" />
-            <span id="itemImageStatus" class="text-[11px] text-cncCreamDim">Select a photo from your device.</span>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Description</label>
-          <textarea id="itemDescInput" rows="2" placeholder="Short mouth-watering description..."
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeMenuFormModal()" class="px-4 py-2.5 rounded-xl bg-cncCard text-xs font-semibold text-cncCreamDim">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
-            Save Menu Item
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -391,19 +266,14 @@
     };
 
     const ORDERS_KEY = 'cnc_orders_v1';
-    const MENU_KEY = 'cnc_menu_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
 
     let ordersDbRef = null;
-    let menuDbRef = null;
     let customersDbRef = null;
     let cloudOrdersCache = [];
     let customersCache = {};
-    let menuItems = [];
     let lastKnownOrderCount = 0;
     let lastFilteredHistoryRows = [];
-    let pendingDeviceImageDataUrl = '';
-    let draftEditedOrder = null;
     let draftPrepValues = {};
 
     try {
@@ -412,18 +282,11 @@
       customersCache = {};
     }
 
-    const DEFAULT_MENU = [
-      { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
-      { id: 'ctl_682044255', category: 'Shakes', name: 'Oreo Shake', price: 189, desc: 'Creamy, luscious thickshake loaded with Oreo cookies.', dietary: ['veg'], available: true, image: null },
-      { id: 'ctl_603595227', category: 'Cheesecakes', name: 'Lotus Biscoff Cheesecake', price: 319, desc: 'Velvety cheesecake infused with caramelized Lotus Biscoff.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/ccb/5fc831f091c5752408680491b445eccb.png' }
-    ];
-
     try {
       if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         ordersDbRef = db.ref("cnc_orders_live");
-        menuDbRef = db.ref("cnc_menu_live");
         customersDbRef = db.ref("cnc_customers_live");
         document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud';
 
@@ -434,15 +297,6 @@
           renderAdminDashboard();
           if (!document.getElementById('customerDetailsModal').classList.contains('hidden')) {
             renderCustomerLookupResult();
-          }
-        });
-
-        menuDbRef.on("value", (snapshot) => {
-          const val = snapshot.val();
-          if (val) {
-            menuItems = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
-            localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
-            renderMenuManager();
           }
         });
 
@@ -479,43 +333,6 @@
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
       if (ordersDbRef) ordersDbRef.set(orders);
       renderAdminDashboard();
-    }
-
-    function recalculateTotals(order) {
-      order.subtotal = (order.items || []).reduce((sum, i) => sum + (i.price || 0) * (i.qty || 1), 0);
-      order.gst = Math.round(order.subtotal * 0.05);
-      order.total = order.subtotal + order.gst;
-    }
-
-    async function initMenuData() {
-      try {
-        const localMenu = JSON.parse(localStorage.getItem(MENU_KEY) || 'null');
-        if (Array.isArray(localMenu) && localMenu.length) {
-          menuItems = localMenu;
-        } else {
-          const res = await fetch('./menu.json');
-          if (res.ok) {
-            const raw = await res.json();
-            menuItems = raw.map(item => ({
-              ...item,
-              price: item.price && item.price > 0 ? item.price : (item.category === 'Pasta' ? 269 : item.category === 'Shakes' ? 189 : 199),
-              available: item.available !== false
-            }));
-          } else {
-            menuItems = [...DEFAULT_MENU];
-          }
-        }
-      } catch {
-        menuItems = [...DEFAULT_MENU];
-      }
-      renderMenuManager();
-    }
-
-    function persistMenuItems(nextMenu) {
-      menuItems = nextMenu;
-      localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
-      if (menuDbRef) menuDbRef.set(menuItems);
-      renderMenuManager();
     }
 
     function blendCircularLogo(imgSrc) {
@@ -773,7 +590,7 @@
       if (!activeOrders.length) {
         ticketsGrid.innerHTML = `
           <div class="col-span-full bg-cncSurface/50 border border-dashed border-cncCream/15 rounded-3xl p-10 text-center text-cncCreamDim">
-            No active table orders right now. Orders placed from <code class="text-cncAccent">index.html?table=1..6</code> will appear here automatically.
+            No live table orders right now. Orders placed from <code class="text-cncAccent">index.html?table=1..6</code> will appear here automatically.
           </div>
         `;
       } else {
@@ -852,7 +669,6 @@
       renderHistoryAndEarnings();
     }
 
-    // Customer Details Modal (Admin)
     function openCustomerDetailsModal() {
       document.getElementById('customerDetailsModal').classList.remove('hidden');
       renderCustomerLookupResult();
@@ -913,307 +729,6 @@
       }).join('');
     }
 
-    // Edit Active Order Modal (Admin)
-    function openEditOrderModal() {
-      const activeOrders = getOrders().filter(o => o.status !== 'Paid');
-      const sel = document.getElementById('editOrderSelect');
-      const body = document.getElementById('editOrderEditorBody');
-
-      if (!activeOrders.length) {
-        sel.innerHTML = `<option value="">No active orders available</option>`;
-        body.innerHTML = `<div class="text-center py-6 text-xs text-cncCreamDim">There are no active table orders to edit right now.</div>`;
-        draftEditedOrder = null;
-        document.getElementById('editOrderModal').classList.remove('hidden');
-        return;
-      }
-
-      sel.innerHTML = activeOrders.map(o =>
-        `<option value="${o.id}">Table 0${o.table} • #${o.id} (₹${o.total})</option>`
-      ).join('');
-      loadOrderIntoEditor();
-      document.getElementById('editOrderModal').classList.remove('hidden');
-    }
-
-    function closeEditOrderModal() {
-      document.getElementById('editOrderModal').classList.add('hidden');
-      draftEditedOrder = null;
-    }
-
-    function loadOrderIntoEditor() {
-      const orderId = document.getElementById('editOrderSelect').value;
-      const found = getOrders().find(o => o.id === orderId);
-      if (!found) return;
-      draftEditedOrder = JSON.parse(JSON.stringify(found));
-      renderEditOrderForm();
-    }
-
-    function renderEditOrderForm() {
-      const body = document.getElementById('editOrderEditorBody');
-      if (!draftEditedOrder) return;
-      recalculateTotals(draftEditedOrder);
-
-      body.innerHTML = `
-        <div class="space-y-2">
-          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Order Items</div>
-          ${(draftEditedOrder.items || []).map((item, idx) => `
-            <div class="flex items-center justify-between gap-2 bg-cncBg/70 p-2.5 rounded-xl border border-cncCream/10 text-xs">
-              <div class="min-w-0">
-                <div class="font-semibold text-cncCream truncate">${item.name}</div>
-                <div class="text-cncCreamDim">₹${item.price} each</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="changeDraftItemQty(${idx}, -1)" class="px-2.5 py-1 rounded-lg bg-cncCard font-bold">−</button>
-                <span class="font-bold text-cncAccent">${item.qty}</span>
-                <button onclick="changeDraftItemQty(${idx}, 1)" class="px-2.5 py-1 rounded-lg bg-cncCard font-bold">+</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="flex gap-2">
-          <select id="addDishToOrderSelect" class="flex-1 bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream">
-            ${menuItems.map(m => `<option value="${m.id}">${m.name} (₹${m.price})</option>`).join('')}
-          </select>
-          <button onclick="addDishToDraftOrder()" class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg text-xs font-bold transition">
-            + Add Item
-          </button>
-        </div>
-
-        <div>
-          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Kitchen Note</label>
-          <input id="draftOrderNoteInput" type="text" value="${(draftEditedOrder.note || '').replace(/"/g, '&quot;')}"
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream" />
-        </div>
-
-        <div class="flex items-center justify-between pt-2 border-t border-cncCream/10">
-          <div class="font-display text-2xl text-cncAccent">Updated Total: ₹${draftEditedOrder.total}</div>
-          <button onclick="saveDraftEditedOrder()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
-            Save Order Changes
-          </button>
-        </div>
-      `;
-    }
-
-    function changeDraftItemQty(index, delta) {
-      if (!draftEditedOrder || !draftEditedOrder.items[index]) return;
-      const nextQty = (draftEditedOrder.items[index].qty || 1) + delta;
-      if (nextQty <= 0) draftEditedOrder.items.splice(index, 1);
-      else draftEditedOrder.items[index].qty = nextQty;
-      renderEditOrderForm();
-    }
-
-    function addDishToDraftOrder() {
-      if (!draftEditedOrder) return;
-      const dishId = document.getElementById('addDishToOrderSelect').value;
-      const dish = menuItems.find(m => m.id === dishId);
-      if (!dish) return;
-      const existing = draftEditedOrder.items.find(i => i.id === dish.id);
-      if (existing) existing.qty += 1;
-      else draftEditedOrder.items.push({ id: dish.id, name: dish.name, price: dish.price, qty: 1 });
-      renderEditOrderForm();
-    }
-
-    function saveDraftEditedOrder() {
-      if (!draftEditedOrder || !draftEditedOrder.items.length) return;
-      draftEditedOrder.note = document.getElementById('draftOrderNoteInput').value.trim();
-      draftEditedOrder.updatedAt = Date.now();
-      recalculateTotals(draftEditedOrder);
-
-      const orders = [...getOrders()];
-      const idx = orders.findIndex(o => o.id === draftEditedOrder.id);
-      if (idx !== -1) {
-        orders[idx] = draftEditedOrder;
-        saveOrders(orders);
-      }
-      closeEditOrderModal();
-    }
-
-    // Menu Manager Functions (Add, Edit & Attach Photos From Device)
-    function renderMenuManager() {
-      const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
-      const list = menuItems.filter(it => !q || it.name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
-      const grid = document.getElementById('menuManagerGrid');
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-cncCreamDim">No menu items match "${q}".</div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(item => {
-        const hasPhoto = Boolean(item.image && item.image.trim());
-        const isAvail = item.available !== false;
-        return `
-          <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4 flex gap-3.5 justify-between items-start">
-            <div class="flex gap-3 min-w-0">
-              ${hasPhoto
-                ? `<img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-cncCream/15 bg-cncBg" onerror="this.style.display='none'" />`
-                : `<div class="w-16 h-16 rounded-xl bg-cncBg border border-dashed border-cncCream/20 flex items-center justify-center text-[10px] text-center text-cncCreamDim shrink-0 px-1">No Photo</div>`
-              }
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-sm font-bold text-cncCream truncate">${item.name}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isAvail ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isAvail ? 'Live' : 'Sold Out'}</span>
-                </div>
-                <div class="text-[11px] text-cncCreamDim mt-0.5">${item.category} • <span class="text-cncAccent font-bold">₹${item.price}</span></div>
-                <p class="text-[11px] text-cncCreamDim/75 line-clamp-1 mt-1">${item.desc || ''}</p>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-1.5 shrink-0">
-              <button onclick="openMenuFormModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncCard hover:bg-cncCream hover:text-cncBg text-xs font-bold transition">
-                ${hasPhoto ? 'Edit' : '+ Photo / Edit'}
-              </button>
-              <button onclick="deleteMenuItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncBg hover:bg-rose-500/20 text-[11px] text-cncCreamDim hover:text-rose-300 transition">
-                Remove
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setImagePreviewSource(src, statusText = '') {
-      const img = document.getElementById('itemImagePreview');
-      const statusEl = document.getElementById('itemImageStatus');
-      if (src) {
-        img.src = src;
-        img.classList.remove('hidden');
-      } else {
-        img.removeAttribute('src');
-        img.classList.add('hidden');
-      }
-      if (statusEl && statusText) statusEl.textContent = statusText;
-    }
-
-    function clearItemImage() {
-      pendingDeviceImageDataUrl = '';
-      document.getElementById('itemFileInput').value = '';
-      setImagePreviewSource('', 'No photo attached.');
-    }
-
-    function handleDeviceImageSelect(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const rawImg = new Image();
-        rawImg.onload = () => {
-          const maxDim = 800;
-          let w = rawImg.width;
-          let h = rawImg.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(rawImg, 0, 0, w, h);
-          pendingDeviceImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          setImagePreviewSource(pendingDeviceImageDataUrl, `Selected from device: ${file.name}`);
-        };
-        rawImg.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openMenuFormModal(itemId = null) {
-      const modal = document.getElementById('menuFormModal');
-      const titleEl = document.getElementById('menuFormTitle');
-      pendingDeviceImageDataUrl = '';
-      document.getElementById('editItemId').value = '';
-      document.getElementById('itemNameInput').value = '';
-      document.getElementById('itemCategoryInput').value = '';
-      document.getElementById('itemPriceInput').value = '';
-      document.getElementById('itemDietInput').value = 'veg';
-      document.getElementById('itemAvailableInput').value = 'true';
-      document.getElementById('itemFileInput').value = '';
-      document.getElementById('itemDescInput').value = '';
-      setImagePreviewSource('', 'Select a photo from your device.');
-
-      if (itemId) {
-        const existing = menuItems.find(m => m.id === itemId);
-        if (existing) {
-          titleEl.textContent = 'Edit Menu Item';
-          document.getElementById('editItemId').value = existing.id;
-          document.getElementById('itemNameInput').value = existing.name || '';
-          document.getElementById('itemCategoryInput').value = existing.category || '';
-          document.getElementById('itemPriceInput').value = existing.price || '';
-          document.getElementById('itemDietInput').value = (existing.dietary && existing.dietary[0]) || 'veg';
-          document.getElementById('itemAvailableInput').value = String(existing.available !== false);
-          document.getElementById('itemDescInput').value = existing.desc || '';
-
-          const existingImg = existing.image || '';
-          if (existingImg) {
-            pendingDeviceImageDataUrl = existingImg;
-            setImagePreviewSource(existingImg, 'Photo attached');
-          }
-        }
-      } else {
-        titleEl.textContent = 'Add New Menu Item';
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function closeMenuFormModal() {
-      document.getElementById('menuFormModal').classList.add('hidden');
-    }
-
-    function saveMenuItem(e) {
-      e.preventDefault();
-      const editId = document.getElementById('editItemId').value.trim();
-      const name = document.getElementById('itemNameInput').value.trim();
-      const category = document.getElementById('itemCategoryInput').value.trim() || 'Specials';
-      const price = Math.max(1, parseInt(document.getElementById('itemPriceInput').value, 10) || 199);
-      const diet = document.getElementById('itemDietInput').value;
-      const available = document.getElementById('itemAvailableInput').value === 'true';
-      const finalImage = pendingDeviceImageDataUrl || null;
-      const desc = document.getElementById('itemDescInput').value.trim();
-
-      const next = [...menuItems];
-      if (editId) {
-        const idx = next.findIndex(m => m.id === editId);
-        if (idx !== -1) {
-          next[idx] = {
-            ...next[idx],
-            name,
-            category,
-            price,
-            dietary: [diet],
-            available,
-            image: finalImage,
-            desc
-          };
-        }
-      } else {
-        next.unshift({
-          id: 'cnc_' + Date.now(),
-          name,
-          category,
-          price,
-          dietary: [diet],
-          available,
-          image: finalImage,
-          desc: desc || `Freshly crafted ${name} at Cookies N Creams.`
-        });
-      }
-
-      persistMenuItems(next);
-      closeMenuFormModal();
-    }
-
-    function deleteMenuItem(itemId) {
-      const next = menuItems.filter(m => m.id !== itemId);
-      persistMenuItems(next);
-    }
-
     function openQrGeneratorModal() {
       const grid = document.getElementById('qrCardsGrid');
       const baseUrl = window.location.href.replace(/admin\.html.*$/, 'index.html');
@@ -1240,7 +755,6 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === ORDERS_KEY && !ordersDbRef) renderAdminDashboard();
-      if (e.key === MENU_KEY && !menuDbRef) initMenuData();
       if (e.key === CUSTOMERS_KEY && !customersDbRef) {
         try { customersCache = JSON.parse(e.newValue || '{}'); } catch {}
       }
@@ -1248,7 +762,6 @@
 
     setInterval(renderAdminDashboard, 1000);
     blendCircularLogo('./logo-circle.png');
-    initMenuData();
     renderAdminDashboard();
   </script>
 </body>
