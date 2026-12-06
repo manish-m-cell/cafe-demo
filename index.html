@@ -362,11 +362,11 @@
   <script>
     // 1. FIREBASE REALTIME SYNC (Cross-device & cross-network)
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCd5oaHqt_W1NG0QV1jk2Ah9wq330dHGIk",
+      authDomain: "cookies-n-creams.firebaseapp.com",
+      databaseURL: "https://cookies-n-creams-default-rtdb.firebaseio.com",
+      projectId: "cookies-n-creams",
+      appId: "PASTE_APP_ID_FROM_SCREEN"
     };
 
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
@@ -374,7 +374,7 @@
     let cloudOrdersCache = [];
 
     try {
-      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_") && !firebaseConfig.appId.startsWith("PASTE_")) {
         firebase.initializeApp(firebaseConfig);
         dbRef = firebase.database().ref("cnc_orders_live");
         dbRef.on("value", (snapshot) => {
