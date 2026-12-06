@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COOKIES N CREAMS — Counter Kitchen & Table Admin</title>
+  <title>COOKIES N CREAMS — Counter KDS, Earnings & Menu Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@
     }
   </style>
 </head>
-<body class="antialiased min-h-screen pb-16">
+<body class="antialiased min-h-screen pb-20">
 
   <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -52,23 +52,24 @@
             <span class="font-display text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</span>
             <span class="px-2 py-0.5 rounded bg-cncAccent/20 border border-cncAccent/40 text-[10px] font-bold uppercase tracking-wider text-cncAccent">Counter KDS</span>
           </div>
-          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5">Crafting Sweet Moments • Live Table Monitor</div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5">Crafting Sweet Moments • Live Operations</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <button onclick="openQrGeneratorModal()" class="px-3.5 py-2 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
-          6-Table QR Codes
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="openQrGeneratorModal()" class="px-3 py-2 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+          6-Table QRs
         </button>
         <a href="./index.html?table=1" target="_blank" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
-          Open Table View ↗
+          Table View ↗
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-10">
 
+    <!-- Top Live KPI Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
         <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Active Tables</div>
@@ -79,7 +80,7 @@
         <div id="statPreparing" class="font-display text-3xl text-amber-300 mt-1">0</div>
       </div>
       <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
-        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Completed Bills</div>
+        <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Today's Paid Bills</div>
         <div id="statPaidCount" class="font-display text-3xl text-emerald-400 mt-1">0</div>
       </div>
       <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
@@ -88,6 +89,7 @@
       </div>
     </section>
 
+    <!-- Cafe Floor Overview -->
     <section>
       <div class="flex items-center justify-between mb-3">
         <h2 class="font-display text-2xl tracking-wider text-cncCream">Cafe Floor Overview (Tables 01 – 06)</h2>
@@ -96,20 +98,210 @@
       <div id="floorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
     </section>
 
+    <!-- Active Table Orders -->
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-display text-3xl tracking-wider text-cncCream">Active Table Orders</h2>
-        <button onclick="clearPaidHistory()" class="text-xs text-cncCreamDim hover:text-rose-400 underline">Clear Paid History</button>
+        <span class="text-xs text-cncCreamDim">Live tickets & prep timers</span>
       </div>
       <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <section class="pt-4 border-t border-cncCream/10">
-      <h2 class="font-display text-2xl tracking-wider text-cncCream mb-3">Settled Invoices</h2>
-      <div id="paidLedger" class="space-y-2.5"></div>
+    <!-- Order History & Owner Earnings Analytics -->
+    <section class="pt-6 border-t border-cncCream/10 space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-3xl tracking-wider text-cncCream">Order History & Earnings Analytics</h2>
+          <p class="text-xs text-cncCreamDim mt-0.5">Filter by a specific date or a From–To date range to analyze earnings and top dishes.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setQuickRange('today')" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold">Today</button>
+          <button onclick="setQuickRange('7d')" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold">Last 7 Days</button>
+          <button onclick="setQuickRange('all')" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold">All Time</button>
+          <button onclick="exportHistoryCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-bold uppercase tracking-wider">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Date & From-To Filter Controls -->
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Single Date</label>
+          <input id="filterSingleDate" type="date" onchange="applySingleDateFilter()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">From Date</label>
+          <input id="filterFromDate" type="date" onchange="renderHistoryAndEarnings()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">To Date</label>
+          <input id="filterToDate" type="date" onchange="renderHistoryAndEarnings()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="renderHistoryAndEarnings()" class="flex-1 py-2 px-3 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
+            Apply Range
+          </button>
+          <button onclick="resetDateFilters()" class="py-2 px-3 rounded-xl bg-cncCard text-cncCreamDim hover:text-cncCream text-xs font-semibold">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Earnings Analytics Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-cncSurface border border-cncAccent/30 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Filtered Earnings</div>
+          <div id="earnTotalAmount" class="font-display text-3xl text-cncAccent mt-1">₹0</div>
+          <div id="earnOrderCount" class="text-[11px] text-cncCreamDim mt-1">0 completed orders</div>
+        </div>
+        <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Average Order Value</div>
+          <div id="earnAvgOrder" class="font-display text-3xl text-cncCream mt-1">₹0</div>
+          <div class="text-[11px] text-cncCreamDim mt-1">Per settled table bill</div>
+        </div>
+        <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Payment Split</div>
+          <div id="earnPaymentSplit" class="text-sm font-bold text-emerald-300 mt-2">UPI: ₹0 • COD: ₹0</div>
+          <div class="text-[11px] text-cncCreamDim mt-1">Digital vs. cash collection</div>
+        </div>
+        <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Top Selling Dish</div>
+          <div id="earnTopDish" class="text-sm font-bold text-cncCream mt-2 truncate">—</div>
+          <div id="earnTopDishQty" class="text-[11px] text-cncCreamDim mt-1">0 units sold in range</div>
+        </div>
+      </div>
+
+      <!-- Order History Table -->
+      <div class="bg-cncSurface border border-cncCream/10 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-cncCream/10 text-[11px] uppercase tracking-wider text-cncCreamDim bg-cncBg/40">
+              <th class="py-3 px-4">Order / Table</th>
+              <th class="py-3 px-4">Date & Time</th>
+              <th class="py-3 px-4">Items</th>
+              <th class="py-3 px-4">Payment</th>
+              <th class="py-3 px-4 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="orderHistoryBody" class="divide-y divide-cncCream/10"></tbody>
+        </table>
+      </div>
     </section>
+
+    <!-- Menu Manager: Add, Edit & Attach Images to Items -->
+    <section class="pt-6 border-t border-cncCream/10 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-3xl tracking-wider text-cncCream">Menu Manager (Add, Edit & Item Photos)</h2>
+          <p class="text-xs text-cncCreamDim mt-0.5">Add new food items, add images to existing items, or update prices and descriptions.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="menuSearchInput" type="text" placeholder="Filter menu items..." oninput="renderMenuManager()"
+            class="bg-cncSurface border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream placeholder-cncCreamDim/50 focus:outline-none focus:border-cncAccent" />
+          <button onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-bold uppercase tracking-wider transition">
+            + Add New Item
+          </button>
+        </div>
+      </div>
+
+      <div id="menuManagerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
   </main>
 
+  <!-- Add / Edit Food Item Modal -->
+  <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <h3 id="menuFormTitle" class="font-display text-3xl tracking-wide text-cncCream">Add New Menu Item</h3>
+        <button onclick="closeMenuFormModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="menuItemForm" onsubmit="saveMenuItem(event)" class="space-y-3.5">
+        <input type="hidden" id="editItemId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Name *</label>
+          <input id="itemNameInput" type="text" required placeholder="e.g., Belgian Chocolate Truffle Shake"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Category *</label>
+            <input id="itemCategoryInput" list="categorySuggestions" type="text" required placeholder="e.g., Shakes"
+              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+            <datalist id="categorySuggestions">
+              <option value="Soups">
+              <option value="Salads">
+              <option value="Starters">
+              <option value="Burgers">
+              <option value="Sandwiches">
+              <option value="Pizzas">
+              <option value="Pasta">
+              <option value="Wok & Bowls">
+              <option value="Shakes">
+              <option value="Cold Coffee & Matcha">
+              <option value="Cheesecakes">
+              <option value="Brownies & Desserts">
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Price (₹) *</label>
+            <input id="itemPriceInput" type="number" min="1" step="1" required placeholder="199"
+              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dietary Type</label>
+            <select id="itemDietInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
+              <option value="veg">Veg</option>
+              <option value="egg">Egg</option>
+              <option value="non-veg">Non-Veg</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Availability</label>
+            <select id="itemAvailableInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
+              <option value="true">Available</option>
+              <option value="false">Sold Out</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Image URL (Optional — add or update photo)</label>
+          <input id="itemImageInput" type="url" placeholder="https://..." oninput="previewItemImage()"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+          <div class="mt-2 flex items-center gap-3">
+            <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" onerror="this.classList.add('hidden')" />
+            <span class="text-[11px] text-cncCreamDim">Paste a direct image link to attach a photo to new or existing items.</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Description</label>
+          <textarea id="itemDescInput" rows="2" placeholder="Short mouth-watering description..."
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeMenuFormModal()" class="px-4 py-2.5 rounded-xl bg-cncCard text-xs font-semibold text-cncCreamDim">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
+            Save Menu Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6-Table QR Modal -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-4xl rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
@@ -139,33 +331,53 @@
       appId: "1:109499175313:web:w0H5283a247c20993ef73"
     };
 
-    const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
-    let dbRef = null;
+    const ORDERS_KEY = 'cnc_orders_v1';
+    const MENU_KEY = 'cnc_menu_v1';
+    let ordersDbRef = null;
+    let menuDbRef = null;
     let cloudOrdersCache = [];
+    let menuItems = [];
     let lastKnownOrderCount = 0;
+    let lastFilteredHistoryRows = [];
+
+    const DEFAULT_MENU = [
+      { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
+      { id: 'ctl_682044255', category: 'Shakes', name: 'Oreo Shake', price: 189, desc: 'Creamy, luscious thickshake loaded with Oreo cookies.', dietary: ['veg'], available: true, image: null },
+      { id: 'ctl_603595227', category: 'Cheesecakes', name: 'Lotus Biscoff Cheesecake', price: 319, desc: 'Velvety cheesecake infused with caramelized Lotus Biscoff.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/ccb/5fc831f091c5752408680491b445eccb.png' }
+    ];
 
     try {
-      if (!firebaseConfig.apiKey.startsWith("YOUR_") && !firebaseConfig.appId.startsWith("PASTE_")) {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
         firebase.initializeApp(firebaseConfig);
-        dbRef = firebase.database().ref("cnc_orders_live");
+        const db = firebase.database();
+        ordersDbRef = db.ref("cnc_orders_live");
+        menuDbRef = db.ref("cnc_menu_live");
         document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud';
-        dbRef.on("value", (snapshot) => {
+
+        ordersDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
-          localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(cloudOrdersCache));
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(cloudOrdersCache));
           renderAdminDashboard();
         });
-      } else {
-        document.getElementById('syncModeBadge').textContent = 'Paste appId in firebaseConfig to enable Firebase Live Cloud';
+
+        menuDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            menuItems = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
+            renderMenuManager();
+          }
+        });
       }
     } catch (e) {
       console.warn("Firebase init fallback:", e);
     }
 
     function getOrders() {
-      if (dbRef) return cloudOrdersCache;
+      if (ordersDbRef) return cloudOrdersCache;
       try {
-        return JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
+        return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
       } catch {
         return [];
       }
@@ -173,9 +385,40 @@
 
     function saveOrders(orders) {
       cloudOrdersCache = orders;
-      localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(orders));
-      if (dbRef) dbRef.set(orders);
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      if (ordersDbRef) ordersDbRef.set(orders);
       renderAdminDashboard();
+    }
+
+    async function initMenuData() {
+      try {
+        const localMenu = JSON.parse(localStorage.getItem(MENU_KEY) || 'null');
+        if (Array.isArray(localMenu) && localMenu.length) {
+          menuItems = localMenu;
+        } else {
+          const res = await fetch('./menu.json');
+          if (res.ok) {
+            const raw = await res.json();
+            menuItems = raw.map(item => ({
+              ...item,
+              price: item.price && item.price > 0 ? item.price : (item.category === 'Pasta' ? 269 : item.category === 'Shakes' ? 189 : 199),
+              available: item.available !== false
+            }));
+          } else {
+            menuItems = [...DEFAULT_MENU];
+          }
+        }
+      } catch {
+        menuItems = [...DEFAULT_MENU];
+      }
+      renderMenuManager();
+    }
+
+    function persistMenuItems(nextMenu) {
+      menuItems = nextMenu;
+      localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
+      if (menuDbRef) menuDbRef.set(menuItems);
+      renderMenuManager();
     }
 
     function blendCircularLogo(imgSrc) {
@@ -239,7 +482,7 @@
       target.status = nextStatus;
       target.updatedAt = Date.now();
       if (nextStatus === 'Paid' && !target.paymentMethod) {
-        target.paymentMethod = 'Counter Settled';
+        target.paymentMethod = 'COD';
         target.paidAt = Date.now();
       }
       saveOrders(orders);
@@ -253,24 +496,153 @@
       saveOrders(orders);
     }
 
-    function clearPaidHistory() {
-      const activeOnly = getOrders().filter(o => o.status !== 'Paid');
-      saveOrders(activeOnly);
+    function toIsoDateLocal(ts) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function setQuickRange(mode) {
+      const singleEl = document.getElementById('filterSingleDate');
+      const fromEl = document.getElementById('filterFromDate');
+      const toEl = document.getElementById('filterToDate');
+      singleEl.value = '';
+
+      const now = new Date();
+      const todayStr = toIsoDateLocal(now.getTime());
+
+      if (mode === 'today') {
+        fromEl.value = todayStr;
+        toEl.value = todayStr;
+      } else if (mode === '7d') {
+        const past = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+        fromEl.value = toIsoDateLocal(past.getTime());
+        toEl.value = todayStr;
+      } else {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      renderHistoryAndEarnings();
+    }
+
+    function applySingleDateFilter() {
+      const singleVal = document.getElementById('filterSingleDate').value;
+      if (singleVal) {
+        document.getElementById('filterFromDate').value = singleVal;
+        document.getElementById('filterToDate').value = singleVal;
+      }
+      renderHistoryAndEarnings();
+    }
+
+    function resetDateFilters() {
+      document.getElementById('filterSingleDate').value = '';
+      document.getElementById('filterFromDate').value = '';
+      document.getElementById('filterToDate').value = '';
+      renderHistoryAndEarnings();
+    }
+
+    function renderHistoryAndEarnings() {
+      const allOrders = getOrders();
+      const paidOrders = allOrders.filter(o => o.status === 'Paid');
+
+      const todayStr = toIsoDateLocal(Date.now());
+      const todaysPaid = paidOrders.filter(o => toIsoDateLocal(o.paidAt || o.updatedAt || o.createdAt || Date.now()) === todayStr);
+      document.getElementById('statPaidCount').textContent = todaysPaid.length;
+      document.getElementById('statRevenue').textContent = `₹${todaysPaid.reduce((s, o) => s + (o.total || 0), 0)}`;
+
+      const fromDate = document.getElementById('filterFromDate').value;
+      const toDate = document.getElementById('filterToDate').value;
+
+      const filtered = paidOrders.filter(o => {
+        const iso = toIsoDateLocal(o.paidAt || o.updatedAt || o.createdAt || Date.now());
+        if (fromDate && iso < fromDate) return false;
+        if (toDate && iso > toDate) return false;
+        return true;
+      }).sort((a, b) => (b.paidAt || b.updatedAt || 0) - (a.paidAt || a.updatedAt || 0));
+
+      lastFilteredHistoryRows = filtered;
+
+      const totalEarnings = filtered.reduce((sum, o) => sum + (o.total || 0), 0);
+      const count = filtered.length;
+      const avgOrder = count ? Math.round(totalEarnings / count) : 0;
+
+      let upiSum = 0, codSum = 0;
+      const dishCounts = {};
+      filtered.forEach(o => {
+        const mode = (o.paymentMethod || '').toUpperCase();
+        if (mode.includes('UPI')) upiSum += (o.total || 0);
+        else codSum += (o.total || 0);
+
+        (o.items || []).forEach(it => {
+          dishCounts[it.name] = (dishCounts[it.name] || 0) + (it.qty || 1);
+        });
+      });
+
+      let topDishName = '—';
+      let topDishQty = 0;
+      Object.entries(dishCounts).forEach(([name, qty]) => {
+        if (qty > topDishQty) {
+          topDishQty = qty;
+          topDishName = name;
+        }
+      });
+
+      document.getElementById('earnTotalAmount').textContent = `₹${totalEarnings}`;
+      document.getElementById('earnOrderCount').textContent = `${count} completed order${count === 1 ? '' : 's'}`;
+      document.getElementById('earnAvgOrder').textContent = `₹${avgOrder}`;
+      document.getElementById('earnPaymentSplit').textContent = `UPI: ₹${upiSum} • COD: ₹${codSum}`;
+      document.getElementById('earnTopDish').textContent = topDishName;
+      document.getElementById('earnTopDishQty').textContent = topDishQty > 0 ? `${topDishQty} sold in selected range` : '0 units sold in range';
+
+      const tbody = document.getElementById('orderHistoryBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-cncCreamDim">No completed orders match the selected date range.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now());
+        const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        return `
+          <tr class="hover:bg-cncBg/40">
+            <td class="py-3 px-4 font-semibold text-cncCream whitespace-nowrap">Table 0${o.table} <span class="font-mono text-xs text-cncCreamDim">#${o.id}</span></td>
+            <td class="py-3 px-4 text-cncCreamDim whitespace-nowrap">${dt.toLocaleDateString('en-IN')} ${dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td>
+            <td class="py-3 px-4 text-cncCream/90 max-w-md">${itemsText}</td>
+            <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300">${o.paymentMethod || 'Paid'}</span></td>
+            <td class="py-3 px-4 text-right font-display text-xl text-cncAccent whitespace-nowrap">₹${o.total}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportHistoryCsv() {
+      const rows = [['Order ID', 'Table', 'Date', 'Payment Mode', 'Items', 'Total (INR)']];
+      lastFilteredHistoryRows.forEach(o => {
+        const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now()).toLocaleString('en-IN');
+        const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
+        rows.push([o.id, `Table 0${o.table}`, dt, o.paymentMethod || 'Paid', itemsStr, o.total || 0]);
+      });
+      const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Cookies-N-Creams-Order-History.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderAdminDashboard() {
       const orders = getOrders();
       const activeOrders = orders.filter(o => o.status !== 'Paid');
-      const paidOrders = orders.filter(o => o.status === 'Paid');
 
       if (activeOrders.length > lastKnownOrderCount) playChime();
       lastKnownOrderCount = activeOrders.length;
 
       document.getElementById('statActiveTables').textContent = `${activeOrders.length} / 6`;
       document.getElementById('statPreparing').textContent = activeOrders.filter(o => o.status === 'Preparing' || o.status === 'Received').length;
-      document.getElementById('statPaidCount').textContent = paidOrders.length;
-      const totalRev = paidOrders.reduce((sum, o) => sum + (o.total || 0), 0);
-      document.getElementById('statRevenue').textContent = `₹${totalRev}`;
 
       const floorGrid = document.getElementById('floorGrid');
       floorGrid.innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
@@ -358,18 +730,147 @@
         }).join('');
       }
 
-      const ledger = document.getElementById('paidLedger');
-      ledger.innerHTML = paidOrders.length ? paidOrders.map(o => `
-        <div class="bg-cncSurface/60 border border-cncCream/10 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <strong class="text-cncCream">Table 0${o.table}</strong> • <span class="font-mono text-cncCreamDim">#${o.id}</span> • ${o.items.length} item(s)
+      renderHistoryAndEarnings();
+    }
+
+    // Menu Manager Functions (Add, Edit & Attach Photos)
+    function renderMenuManager() {
+      const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
+      const list = menuItems.filter(it => !q || it.name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
+      const grid = document.getElementById('menuManagerGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-cncCreamDim">No menu items match "${q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const hasPhoto = Boolean(item.image && item.image.trim());
+        const isAvail = item.available !== false;
+        return `
+          <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4 flex gap-3.5 justify-between items-start">
+            <div class="flex gap-3 min-w-0">
+              ${hasPhoto
+                ? `<img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-cncCream/15 bg-cncBg" onerror="this.style.display='none'" />`
+                : `<div class="w-16 h-16 rounded-xl bg-cncBg border border-dashed border-cncCream/20 flex items-center justify-center text-[10px] text-center text-cncCreamDim shrink-0 px-1">No Photo</div>`
+              }
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-cncCream truncate">${item.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isAvail ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isAvail ? 'Live' : 'Sold Out'}</span>
+                </div>
+                <div class="text-[11px] text-cncCreamDim mt-0.5">${item.category} • <span class="text-cncAccent font-bold">₹${item.price}</span></div>
+                <p class="text-[11px] text-cncCreamDim/75 line-clamp-1 mt-1">${item.desc || ''}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openMenuFormModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncCard hover:bg-cncCream hover:text-cncBg text-xs font-bold transition">
+                ${hasPhoto ? 'Edit' : '+ Photo / Edit'}
+              </button>
+              <button onclick="deleteMenuItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncBg hover:bg-rose-500/20 text-[11px] text-cncCreamDim hover:text-rose-300 transition">
+                Remove
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">${o.paymentMethod || 'Paid'}</span>
-            <span class="font-display text-xl text-cncCream">₹${o.total}</span>
-          </div>
-        </div>
-      `).join('') : `<div class="text-xs text-cncCreamDim/70">No settled bills yet today.</div>`;
+        `;
+      }).join('');
+    }
+
+    function previewItemImage() {
+      const url = document.getElementById('itemImageInput').value.trim();
+      const img = document.getElementById('itemImagePreview');
+      if (url) {
+        img.src = url;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+    }
+
+    function openMenuFormModal(itemId = null) {
+      const modal = document.getElementById('menuFormModal');
+      const titleEl = document.getElementById('menuFormTitle');
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemCategoryInput').value = '';
+      document.getElementById('itemPriceInput').value = '';
+      document.getElementById('itemDietInput').value = 'veg';
+      document.getElementById('itemAvailableInput').value = 'true';
+      document.getElementById('itemImageInput').value = '';
+      document.getElementById('itemDescInput').value = '';
+      document.getElementById('itemImagePreview').classList.add('hidden');
+
+      if (itemId) {
+        const existing = menuItems.find(m => m.id === itemId);
+        if (existing) {
+          titleEl.textContent = 'Edit Menu Item';
+          document.getElementById('editItemId').value = existing.id;
+          document.getElementById('itemNameInput').value = existing.name || '';
+          document.getElementById('itemCategoryInput').value = existing.category || '';
+          document.getElementById('itemPriceInput').value = existing.price || '';
+          document.getElementById('itemDietInput').value = (existing.dietary && existing.dietary[0]) || 'veg';
+          document.getElementById('itemAvailableInput').value = String(existing.available !== false);
+          document.getElementById('itemImageInput').value = existing.image || '';
+          document.getElementById('itemDescInput').value = existing.desc || '';
+          previewItemImage();
+        }
+      } else {
+        titleEl.textContent = 'Add New Menu Item';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeMenuFormModal() {
+      document.getElementById('menuFormModal').classList.add('hidden');
+    }
+
+    function saveMenuItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value.trim();
+      const name = document.getElementById('itemNameInput').value.trim();
+      const category = document.getElementById('itemCategoryInput').value.trim() || 'Specials';
+      const price = Math.max(1, parseInt(document.getElementById('itemPriceInput').value, 10) || 199);
+      const diet = document.getElementById('itemDietInput').value;
+      const available = document.getElementById('itemAvailableInput').value === 'true';
+      const imageVal = document.getElementById('itemImageInput').value.trim();
+      const desc = document.getElementById('itemDescInput').value.trim();
+
+      const next = [...menuItems];
+      if (editId) {
+        const idx = next.findIndex(m => m.id === editId);
+        if (idx !== -1) {
+          next[idx] = {
+            ...next[idx],
+            name,
+            category,
+            price,
+            dietary: [diet],
+            available,
+            image: imageVal || null,
+            desc
+          };
+        }
+      } else {
+        next.unshift({
+          id: 'cnc_' + Date.now(),
+          name,
+          category,
+          price,
+          dietary: [diet],
+          available,
+          image: imageVal || null,
+          desc: desc || `Freshly crafted ${name} at Cookies N Creams.`
+        });
+      }
+
+      persistMenuItems(next);
+      closeMenuFormModal();
+    }
+
+    function deleteMenuItem(itemId) {
+      const next = menuItems.filter(m => m.id !== itemId);
+      persistMenuItems(next);
     }
 
     function openQrGeneratorModal() {
@@ -397,11 +898,13 @@
     function closeQrGeneratorModal() { document.getElementById('qrModal').classList.add('hidden'); }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === LOCAL_FALLBACK_KEY && !dbRef) renderAdminDashboard();
+      if (e.key === ORDERS_KEY && !ordersDbRef) renderAdminDashboard();
+      if (e.key === MENU_KEY && !menuDbRef) initMenuData();
     });
 
     setInterval(renderAdminDashboard, 1000);
     blendCircularLogo('./logo-circle.png');
+    initMenuData();
     renderAdminDashboard();
   </script>
 </body>
