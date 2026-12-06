@@ -130,11 +130,11 @@
 
   <script>
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCd5oaHqt_W1NG0QV1jk2Ah9wq330dHGIk",
+      authDomain: "cookies-n-creams.firebaseapp.com",
+      databaseURL: "https://cookies-n-creams-default-rtdb.firebaseio.com",
+      projectId: "cookies-n-creams",
+      appId: "PASTE_APP_ID_FROM_SCREEN"
     };
 
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
@@ -143,7 +143,7 @@
     let lastKnownOrderCount = 0;
 
     try {
-      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_") && !firebaseConfig.appId.startsWith("PASTE_")) {
         firebase.initializeApp(firebaseConfig);
         dbRef = firebase.database().ref("cnc_orders_live");
         document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud';
@@ -154,7 +154,7 @@
           renderAdminDashboard();
         });
       } else {
-        document.getElementById('syncModeBadge').textContent = 'Local Browser Mode (Add Firebase config for cross-device sync)';
+        document.getElementById('syncModeBadge').textContent = 'Paste appId in firebaseConfig to enable Firebase Live Cloud';
       }
     } catch (e) {
       console.warn("Firebase init fallback:", e);
@@ -198,12 +198,12 @@
         for (let y = 0; y < size; y++) {
           for (let x = 0; x < size; x++) {
             const idx = (y * size + x) * 4;
-            const dist = Math.hypot(x - cx, y - cy);
-            const diff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
-            if (dist > maxR) {
+            const distFromCenter = Math.hypot(x - cx, y - cy);
+            const colorDiff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+            if (distFromCenter > maxR) {
               d[idx + 3] = 0;
-            } else if (diff < 32) {
-              d[idx + 3] = Math.max(0, Math.min(255, ((diff - 12) / 20) * 255));
+            } else if (colorDiff < 32) {
+              d[idx + 3] = Math.max(0, Math.min(255, ((colorDiff - 12) / 20) * 255));
             }
           }
         }
