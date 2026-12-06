@@ -66,7 +66,7 @@
           <a href="./index.html?table=2" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">2</a>
           <a href="./index.html?table=3" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">3</a>
           <a href="./index.html?table=4" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">4</a>
-          <a href="./index.html?table=5" class="px-1.5 py-0.5 rounded-lg text-xs font-bold text-cncCreamDim hover:text-cncCream">5</a>
+          <a href="./index.html?table=5" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">5</a>
           <a href="./index.html?table=6" class="px-1.5 py-0.5 rounded text-xs font-bold text-cncCreamDim hover:text-cncCream">6</a>
         </div>
 
@@ -275,6 +275,7 @@
     let lastKnownOrderCount = 0;
     let lastFilteredHistoryRows = [];
     let draftPrepValues = {};
+    let editingOrderId = null;
 
     try {
       customersCache = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}') || {};
@@ -402,12 +403,22 @@
       saveOrders(orders);
     }
 
+    function handlePrepTyping(orderId, rawInput) {
+      const digitsOnly = String(rawInput || '').replace(/[^0-9]/g, '');
+      draftPrepValues[orderId] = digitsOnly;
+      const el = document.getElementById(`prep-input-${orderId}`);
+      if (el && el.value !== digitsOnly) {
+        el.value = digitsOnly;
+      }
+    }
+
     function setCustomPrepTime(orderId) {
       const inputEl = document.getElementById(`prep-input-${orderId}`);
       const rawVal = draftPrepValues[orderId] !== undefined ? draftPrepValues[orderId] : (inputEl ? inputEl.value : '');
       const parsed = parseInt(String(rawVal || '').replace(/[^0-9]/g, ''), 10);
       if (Number.isNaN(parsed) || parsed < 1) return;
       delete draftPrepValues[orderId];
+      if (editingOrderId === orderId) editingOrderId = null;
       const orders = [...getOrders()];
       const target = orders.find(o => o.id === orderId);
       if (!target) return;
@@ -594,12 +605,17 @@
           </div>
         `;
       } else {
+        const activeFocusedEl = document.activeElement;
+        const activeFocusedId = activeFocusedEl ? activeFocusedEl.id : '';
+        const selStart = activeFocusedEl && typeof activeFocusedEl.selectionStart === 'number' ? activeFocusedEl.selectionStart : null;
+        const selEnd = activeFocusedEl && typeof activeFocusedEl.selectionEnd === 'number' ? activeFocusedEl.selectionEnd : null;
+
         ticketsGrid.innerHTML = activeOrders.map(order => {
           const prepMins = order.prepMinutes || 15;
           const targetMs = (order.updatedAt || order.createdAt) + prepMins * 60 * 1000;
           const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
           const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
-          const inputVal = draftPrepValues[order.id] !== undefined ? draftPrepValues[order.id] : prepMins;
+          const inputVal = draftPrepValues[order.id] !== undefined ? draftPrepValues[order.id] : String(prepMins);
           const phoneClean = normalizePhone(order.customerPhone);
           const prof = phoneClean ? customersCache[phoneClean] : null;
           const custName = order.customerName || (prof && prof.name) || '';
@@ -640,8 +656,9 @@
                   <span class="text-xs text-cncCreamDim">Prep Time (min):</span>
                   <div class="flex items-center gap-1.5">
                     <input id="prep-input-${order.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${inputVal}"
-                      onfocus="this.select()"
-                      oninput="draftPrepValues['${order.id}']=this.value.replace(/[^0-9]/g,'');this.value=draftPrepValues['${order.id}'];"
+                      onfocus="editingOrderId='${order.id}'; if(draftPrepValues['${order.id}']===undefined) draftPrepValues['${order.id}']=this.value;"
+                      onblur="if(editingOrderId==='${order.id}') editingOrderId=null;"
+                      oninput="handlePrepTyping('${order.id}', this.value)"
                       onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomPrepTime('${order.id}');}"
                       class="w-16 bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream text-center focus:outline-none focus:border-cncAccent" />
                     <button type="button" onclick="setCustomPrepTime('${order.id}')" class="px-3 py-1 rounded-lg bg-cncAccent text-cncBg hover:bg-cncCream text-xs font-extrabold transition cursor-pointer">Set</button>
@@ -664,6 +681,16 @@
             </div>
           `;
         }).join('');
+
+        if (activeFocusedId) {
+          const restoredInput = document.getElementById(activeFocusedId);
+          if (restoredInput) {
+            restoredInput.focus({ preventScroll: true });
+            if (selStart !== null && selEnd !== null) {
+              try { restoredInput.setSelectionRange(selStart, selEnd); } catch {}
+            }
+          }
+        }
       }
 
       renderHistoryAndEarnings();
