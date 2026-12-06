@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOKIES N CREAMS — Menu Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cncBg: '#222428',
+            cncSurface: '#2B2E34',
+            cncCard: '#32363E',
+            cncCream: '#F4EEDB',
+            cncCreamDim: '#C9C2AE',
+            cncAccent: '#E2B86B'
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --cnc-bg: #222428; }
+    body {
+      background-color: var(--cnc-bg);
+      color: #F4EEDB;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen pb-20">
+
+  <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="mmLogoImg" src="./logo-circle.png" alt="CNC Logo" class="w-10 h-10 rounded-full object-contain shrink-0" />
+        <div class="leading-none truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xl sm:text-2xl tracking-[0.06em] text-cncCream">COOKIES N CREAMS</span>
+            <span class="px-2 py-0.5 rounded bg-cncAccent/20 border border-cncAccent/40 text-[10px] font-bold uppercase tracking-wider text-cncAccent">Menu Manager</span>
+          </div>
+          <div class="text-[11px] tracking-[0.14em] uppercase text-cncCreamDim/75 mt-0.5 hidden sm:block">Add, Edit & Attach Dish Photos</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="./admin.html" class="px-3.5 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncCream/15 text-xs font-semibold text-cncCream transition">
+          ← Back to Admin
+        </a>
+        <a href="./index.html?table=1" class="px-3.5 py-1.5 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition">
+          Table View 1
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-display text-4xl tracking-wider text-cncCream">Menu Manager</h1>
+        <p id="mmSyncStatus" class="text-xs text-cncCreamDim mt-0.5">Add new items, edit existing items, or attach photos from your device.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="menuSearchInput" type="text" placeholder="Filter menu items..." oninput="renderMenuManager()"
+          class="bg-cncSurface border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs text-cncCream placeholder-cncCreamDim/50 focus:outline-none focus:border-cncAccent" />
+        <button type="button" onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+          + Add New Item
+        </button>
+      </div>
+    </div>
+
+    <div id="menuManagerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <!-- Add / Edit Food Item Modal -->
+  <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <h2 id="menuFormTitle" class="font-display text-3xl tracking-wide text-cncCream">Add New Menu Item</h2>
+        <button type="button" onclick="closeMenuFormModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="menuItemForm" onsubmit="saveMenuItem(event)" class="space-y-3.5">
+        <input type="hidden" id="editItemId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Name *</label>
+          <input id="itemNameInput" type="text" required placeholder="e.g., Belgian Chocolate Truffle Shake"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Category *</label>
+            <input id="itemCategoryInput" list="categorySuggestions" type="text" required placeholder="e.g., Shakes"
+              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+            <datalist id="categorySuggestions">
+              <option value="Soups">
+              <option value="Salads">
+              <option value="Starters">
+              <option value="Burgers">
+              <option value="Sandwiches">
+              <option value="Pizzas">
+              <option value="Pasta">
+              <option value="Wok & Bowls">
+              <option value="Shakes">
+              <option value="Cold Coffee & Matcha">
+              <option value="Cheesecakes">
+              <option value="Brownies & Desserts">
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Price (₹) *</label>
+            <input id="itemPriceInput" type="number" min="1" step="1" required placeholder="199"
+              class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dietary Type</label>
+            <select id="itemDietInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
+              <option value="veg">Veg</option>
+              <option value="egg">Egg</option>
+              <option value="non-veg">Non-Veg</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-cncCreamDim mb-1">Availability</label>
+            <select id="itemAvailableInput" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent">
+              <option value="true">Available</option>
+              <option value="false">Sold Out</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Dish Photo (From Device)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold cursor-pointer transition">
+              📁 Choose Photo From Device
+              <input id="itemFileInput" type="file" accept="image/*" onchange="handleDeviceImageSelect(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="clearItemImage()" class="px-3 py-2 rounded-xl bg-cncBg hover:bg-rose-500/20 text-xs text-cncCreamDim hover:text-rose-300 transition">
+              Remove Photo
+            </button>
+          </div>
+          <div class="mt-2.5 flex items-center gap-3">
+            <img id="itemImagePreview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-cncCream/15 bg-cncBg" />
+            <span id="itemImageStatus" class="text-[11px] text-cncCreamDim">Select a photo from your device.</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cncCreamDim mb-1">Description</label>
+          <textarea id="itemDescInput" rows="2" placeholder="Short mouth-watering description..."
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeMenuFormModal()" class="px-4 py-2.5 rounded-xl bg-cncCard text-xs font-semibold text-cncCreamDim">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider">
+            Save Menu Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCd5oaHqt_W1NG0QV1jk2Ah9wq330dHGIk",
+      authDomain: "cookies-n-creams.firebaseapp.com",
+      databaseURL: "https://cookies-n-creams-default-rtdb.firebaseio.com",
+      projectId: "cookies-n-creams",
+      storageBucket: "cookies-n-creams.firebasestorage.app",
+      messagingSenderId: "109499175313",
+      appId: "1:109499175313:web:w0H5283a247c20993ef73"
+    };
+
+    const MENU_KEY = 'cnc_menu_v1';
+    let menuDbRef = null;
+    let menuItems = [];
+    let pendingDeviceImageDataUrl = '';
+
+    const DEFAULT_MENU = [
+      { id: 'ctl_600225160', category: 'Soups', name: 'Tomato Basil Soup', price: 169, desc: 'Comforting aromatic blend of ripe tomatoes and fresh basil.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/190/8a29c4b9780e0ec56bcc226ad1e30190.jpeg' },
+      { id: 'ctl_682044255', category: 'Shakes', name: 'Oreo Shake', price: 189, desc: 'Creamy, luscious thickshake loaded with Oreo cookies.', dietary: ['veg'], available: true, image: null },
+      { id: 'ctl_603595227', category: 'Cheesecakes', name: 'Lotus Biscoff Cheesecake', price: 319, desc: 'Velvety cheesecake infused with caramelized Lotus Biscoff.', dietary: ['veg'], available: true, image: 'https://b.zmtcdn.com/data/dish_photos/ccb/5fc831f091c5752408680491b445eccb.png' }
+    ];
+
+    try {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
+        firebase.initializeApp(firebaseConfig);
+        menuDbRef = firebase.database().ref("cnc_menu_live");
+        document.getElementById('mmSyncStatus').textContent = 'Synced live with Firebase • Add new items, edit existing items, or attach photos from your device.';
+
+        menuDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            menuItems = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
+            renderMenuManager();
+          }
+        });
+      }
+    } catch (e) {
+      console.warn("Firebase menu init fallback:", e);
+    }
+
+    async function initMenuData() {
+      try {
+        const localMenu = JSON.parse(localStorage.getItem(MENU_KEY) || 'null');
+        if (Array.isArray(localMenu) && localMenu.length) {
+          menuItems = localMenu;
+        } else {
+          const res = await fetch('./menu.json');
+          if (res.ok) {
+            const raw = await res.json();
+            menuItems = raw.map(item => ({
+              ...item,
+              price: item.price && item.price > 0 ? item.price : (item.category === 'Pasta' ? 269 : item.category === 'Shakes' ? 189 : 199),
+              available: item.available !== false
+            }));
+          } else {
+            menuItems = [...DEFAULT_MENU];
+          }
+        }
+      } catch {
+        menuItems = [...DEFAULT_MENU];
+      }
+      renderMenuManager();
+    }
+
+    function persistMenuItems(nextMenu) {
+      menuItems = nextMenu;
+      localStorage.setItem(MENU_KEY, JSON.stringify(menuItems));
+      if (menuDbRef) menuDbRef.set(menuItems);
+      renderMenuManager();
+    }
+
+    function blendCircularLogo(imgSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = Math.min(img.width, img.height);
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+
+        const imageData = ctx.getImageData(0, 0, size, size);
+        const d = imageData.data;
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        document.documentElement.style.setProperty('--cnc-bg', `rgb(${bgR}, ${bgG}, ${bgB})`);
+
+        const cx = size / 2, cy = size / 2, maxR = size * 0.49;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const distFromCenter = Math.hypot(x - cx, y - cy);
+            const colorDiff = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+            if (distFromCenter > maxR) {
+              d[idx + 3] = 0;
+            } else if (colorDiff < 32) {
+              d[idx + 3] = Math.max(0, Math.min(255, ((colorDiff - 12) / 20) * 255));
+            }
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        document.getElementById('mmLogoImg').src = canvas.toDataURL('image/png');
+      };
+      img.src = imgSrc;
+    }
+
+    function renderMenuManager() {
+      const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
+      const list = menuItems.filter(it => !q || it.name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
+      const grid = document.getElementById('menuManagerGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-cncCreamDim">No menu items match "${q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const hasPhoto = Boolean(item.image && item.image.trim());
+        const isAvail = item.available !== false;
+        return `
+          <div class="bg-cncSurface border border-cncCream/10 rounded-2xl p-4 flex gap-3.5 justify-between items-start">
+            <div class="flex gap-3 min-w-0">
+              ${hasPhoto
+                ? `<img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-cncCream/15 bg-cncBg" onerror="this.style.display='none'" />`
+                : `<div class="w-16 h-16 rounded-xl bg-cncBg border border-dashed border-cncCream/20 flex items-center justify-center text-[10px] text-center text-cncCreamDim shrink-0 px-1">No Photo</div>`
+              }
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-cncCream truncate">${item.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isAvail ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isAvail ? 'Live' : 'Sold Out'}</span>
+                </div>
+                <div class="text-[11px] text-cncCreamDim mt-0.5">${item.category} • <span class="text-cncAccent font-bold">₹${item.price}</span></div>
+                <p class="text-[11px] text-cncCreamDim/75 line-clamp-1 mt-1">${item.desc || ''}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button type="button" onclick="openMenuFormModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncCard hover:bg-cncCream hover:text-cncBg text-xs font-bold transition">
+                ${hasPhoto ? 'Edit' : '+ Photo / Edit'}
+              </button>
+              <button type="button" onclick="deleteMenuItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cncBg hover:bg-rose-500/20 text-[11px] text-cncCreamDim hover:text-rose-300 transition">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setImagePreviewSource(src, statusText = '') {
+      const img = document.getElementById('itemImagePreview');
+      const statusEl = document.getElementById('itemImageStatus');
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+      }
+      if (statusEl && statusText) statusEl.textContent = statusText;
+    }
+
+    function clearItemImage() {
+      pendingDeviceImageDataUrl = '';
+      document.getElementById('itemFileInput').value = '';
+      setImagePreviewSource('', 'No photo attached.');
+    }
+
+    function handleDeviceImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawImg = new Image();
+        rawImg.onload = () => {
+          const maxDim = 800;
+          let w = rawImg.width;
+          let h = rawImg.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(rawImg, 0, 0, w, h);
+          pendingDeviceImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          setImagePreviewSource(pendingDeviceImageDataUrl, `Selected from device: ${file.name}`);
+        };
+        rawImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openMenuFormModal(itemId = null) {
+      const modal = document.getElementById('menuFormModal');
+      const titleEl = document.getElementById('menuFormTitle');
+      pendingDeviceImageDataUrl = '';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemCategoryInput').value = '';
+      document.getElementById('itemPriceInput').value = '';
+      document.getElementById('itemDietInput').value = 'veg';
+      document.getElementById('itemAvailableInput').value = 'true';
+      document.getElementById('itemFileInput').value = '';
+      document.getElementById('itemDescInput').value = '';
+      setImagePreviewSource('', 'Select a photo from your device.');
+
+      if (itemId) {
+        const existing = menuItems.find(m => m.id === itemId);
+        if (existing) {
+          titleEl.textContent = 'Edit Menu Item';
+          document.getElementById('editItemId').value = existing.id;
+          document.getElementById('itemNameInput').value = existing.name || '';
+          document.getElementById('itemCategoryInput').value = existing.category || '';
+          document.getElementById('itemPriceInput').value = existing.price || '';
+          document.getElementById('itemDietInput').value = (existing.dietary && existing.dietary[0]) || 'veg';
+          document.getElementById('itemAvailableInput').value = String(existing.available !== false);
+          document.getElementById('itemDescInput').value = existing.desc || '';
+
+          const existingImg = existing.image || '';
+          if (existingImg) {
+            pendingDeviceImageDataUrl = existingImg;
+            setImagePreviewSource(existingImg, 'Photo attached');
+          }
+        }
+      } else {
+        titleEl.textContent = 'Add New Menu Item';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeMenuFormModal() {
+      document.getElementById('menuFormModal').classList.add('hidden');
+    }
+
+    function saveMenuItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value.trim();
+      const name = document.getElementById('itemNameInput').value.trim();
+      const category = document.getElementById('itemCategoryInput').value.trim() || 'Specials';
+      const price = Math.max(1, parseInt(document.getElementById('itemPriceInput').value, 10) || 199);
+      const diet = document.getElementById('itemDietInput').value;
+      const available = document.getElementById('itemAvailableInput').value === 'true';
+      const finalImage = pendingDeviceImageDataUrl || null;
+      const desc = document.getElementById('itemDescInput').value.trim();
+
+      const next = [...menuItems];
+      if (editId) {
+        const idx = next.findIndex(m => m.id === editId);
+        if (idx !== -1) {
+          next[idx] = {
+            ...next[idx],
+            name,
+            category,
+            price,
+            dietary: [diet],
+            available,
+            image: finalImage,
+            desc
+          };
+        }
+      } else {
+        next.unshift({
+          id: 'cnc_' + Date.now(),
+          name,
+          category,
+          price,
+          dietary: [diet],
+          available,
+          image: finalImage,
+          desc: desc || `Freshly crafted ${name} at Cookies N Creams.`
+        });
+      }
+
+      persistMenuItems(next);
+      closeMenuFormModal();
+    }
+
+    function deleteMenuItem(itemId) {
+      const next = menuItems.filter(m => m.id !== itemId);
+      persistMenuItems(next);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === MENU_KEY && !menuDbRef) initMenuData();
+    });
+
+    blendCircularLogo('./logo-circle.png');
+    initMenuData();
+  </script>
+</body>
+</html>
