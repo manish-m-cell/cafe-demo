@@ -43,7 +43,7 @@
 </head>
 <body class="antialiased min-h-screen pb-20">
 
-  <!-- Top Bar With Table View (1..6), Customer Details, QRs & Menu Manager -->
+  <!-- Top Bar -->
   <header class="sticky top-0 z-40 bg-cncBg/90 backdrop-blur-md border-b border-cncCream/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -115,7 +115,7 @@
           <p id="syncModeBadge" class="text-xs text-cncCreamDim">Syncing live across devices</p>
         </div>
         <button type="button" onclick="openGroupModal()" class="px-4 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-          Create Group Session / Merge Tables
+          Merge Tables / Group Session
         </button>
       </div>
 
@@ -138,38 +138,38 @@
           <div id="ovGroupSessions" class="font-display text-2xl text-cncAccent mt-0.5">0</div>
         </div>
         <div class="bg-cncBg/75 border border-cncCream/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Pending Orders</div>
+          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Active Orders</div>
           <div id="ovPendingOrders" class="font-display text-2xl text-sky-300 mt-0.5">0</div>
         </div>
         <div class="bg-cncBg/75 border border-cncCream/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Awaiting Payment</div>
+          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Pending Bills</div>
           <div id="ovAwaitingPayment" class="font-display text-2xl text-cncCream mt-0.5">₹0</div>
         </div>
       </div>
 
       <!-- Active Group Session Cards -->
       <div id="groupSessionsSection" class="space-y-3">
-        <h3 class="font-display text-2xl tracking-wide text-cncAccent">Active Group Sessions</h3>
+        <h3 class="font-display text-2xl tracking-wide text-cncAccent">Merged Group Sessions</h3>
         <div id="groupSessionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <!-- Individual Table Cards (1..6) -->
       <div class="space-y-3">
-        <h3 class="font-display text-2xl tracking-wide text-cncCream">Individual Tables (01 – 06)</h3>
+        <h3 class="font-display text-2xl tracking-wide text-cncCream">Tables (01 – 06)</h3>
         <div id="tableCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- Security & Blocked Access Audit -->
+      <!-- Blocked Unauthorized Access Summary -->
       <div class="bg-cncBg/70 border border-cncCream/10 rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-cncCreamDim">Blocked Unauthorized Table Access Attempts</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-cncCreamDim">Blocked Unauthorized Access Attempts</span>
           <span id="blockedCountBadge" class="text-xs font-mono text-rose-300">0 blocked</span>
         </div>
-        <div id="blockedAttemptsList" class="text-xs text-cncCreamDim space-y-1 max-h-28 overflow-y-auto"></div>
+        <div id="blockedAttemptsList" class="text-xs text-cncCreamDim space-y-1 max-h-24 overflow-y-auto"></div>
       </div>
     </section>
 
-    <!-- Live Active Table Orders (Kitchen Queue — Separate Orders) -->
+    <!-- Live Active Table Orders (Kitchen Queue) -->
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-display text-3xl tracking-wider text-cncCream">Live Orders</h2>
@@ -178,7 +178,7 @@
       <div id="activeTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- Order History & Owner Earnings Analytics (Permanent History) -->
+    <!-- Order History & Owner Earnings Analytics -->
     <section class="pt-6 border-t border-cncCream/10 space-y-5">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -264,13 +264,13 @@
 
   </main>
 
-  <!-- Create Group Session / Add Table Modal -->
+  <!-- Create / Edit Group Session Modal -->
   <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
         <div>
-          <h3 id="groupModalTitle" class="font-display text-3xl tracking-wide text-cncCream">Create Group Session / Merge Tables</h3>
-          <p id="groupModalSub" class="text-xs text-cncCreamDim">Select 2 or more available tables to share one consolidated bill.</p>
+          <h3 id="groupModalTitle" class="font-display text-3xl tracking-wide text-cncCream">Merge Tables / Group Session</h3>
+          <p id="groupModalSub" class="text-xs text-cncCreamDim">Select tables to merge and choose the main ordering table.</p>
         </div>
         <button type="button" onclick="closeGroupModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
       </div>
@@ -278,7 +278,13 @@
       <div id="groupTableCheckboxes" class="grid grid-cols-3 gap-2.5"></div>
 
       <div>
-        <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Primary Group Mobile (Optional)</label>
+        <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Main Ordering Table</label>
+        <select id="groupMainTableSelect" class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-xs font-semibold text-cncCream focus:outline-none focus:border-cncAccent">
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Main Table Customer Mobile (Optional)</label>
         <input id="groupPrimaryPhoneInput" type="tel" inputmode="numeric" placeholder="e.g., 9876543210"
           class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
       </div>
@@ -286,17 +292,17 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeGroupModal()" class="px-4 py-2.5 rounded-xl bg-cncCard text-xs font-semibold text-cncCreamDim">Cancel</button>
         <button type="button" onclick="saveGroupSessionAction()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
-          Confirm Group Session
+          Save Group Session
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Session / Bill / Guest Authorization Detail Modal -->
+  <!-- Session / Bill / Admin Order Detail Modal -->
   <div id="sessionDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-xl rounded-3xl p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
-        <h3 id="sessionDetailTitle" class="font-display text-3xl tracking-wide text-cncCream">Session Details</h3>
+        <h3 id="sessionDetailTitle" class="font-display text-3xl tracking-wide text-cncCream">Table & Group Details</h3>
         <button type="button" onclick="closeSessionDetailModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
       </div>
       <div id="sessionDetailBody" class="space-y-4 text-xs"></div>
@@ -361,6 +367,7 @@
     const TABLES_KEY = 'cnc_tables_v1';
     const GROUPS_KEY = 'cnc_groups_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
+    const MENU_KEY = 'cnc_menu_v1';
 
     let ordersDbRef = null;
     let tablesDbRef = null;
@@ -372,6 +379,7 @@
     let tablesCache = {};
     let groupsCache = {};
     let customersCache = {};
+    let menuCache = [];
     let blockedLogsCache = [];
     let lastKnownOrderCount = 0;
     let lastFilteredHistoryRows = [];
@@ -391,6 +399,11 @@
     customersCache = loadJsonSafe(CUSTOMERS_KEY, {});
     tablesCache = loadJsonSafe(TABLES_KEY, {});
     groupsCache = loadJsonSafe(GROUPS_KEY, {});
+    menuCache = loadJsonSafe(MENU_KEY, []);
+
+    function sanitizeFirebasePayload(obj) {
+      return JSON.parse(JSON.stringify(obj, (k, v) => (v === null || v === undefined ? "" : v)));
+    }
 
     try {
       if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
@@ -401,7 +414,7 @@
         groupsDbRef = db.ref("cnc_groups_live");
         customersDbRef = db.ref("cnc_customers_live");
         securityLogsDbRef = db.ref("cnc_security_logs");
-        document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud • Atomic Table & Group Sync';
+        document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud • Live Table & Group Control';
 
         ordersDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
@@ -458,18 +471,17 @@
     }
 
     function saveOrders(orders) {
-  cloudOrdersCache = orders;
-  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  if (ordersDbRef) {
-    orders.forEach(ord => {
-      if (ord && ord.id) {
-        const cleanOrd = JSON.parse(JSON.stringify(ord, (k, v) => (v === null ? "" : v)));
-        ordersDbRef.child(ord.id).set(cleanOrd).catch(err => console.error("Order sync error:", err));
+      cloudOrdersCache = orders;
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      if (ordersDbRef) {
+        orders.forEach(ord => {
+          if (ord && ord.id) {
+            ordersDbRef.child(ord.id).set(sanitizeFirebasePayload(ord)).catch(err => console.error("Order sync error:", err));
+          }
+        });
       }
-    });
-  }
-  renderAdminDashboard();
-}
+      renderAdminDashboard();
+    }
 
     function getTableRecord(tableNum) {
       return tablesCache[`table_${tableNum}`] || { table: tableNum, status: 'available' };
@@ -477,15 +489,17 @@
 
     function saveTableRecord(tableNum, rec) {
       const key = `table_${tableNum}`;
-      tablesCache[key] = rec;
+      const cleanRec = sanitizeFirebasePayload(rec);
+      tablesCache[key] = cleanRec;
       localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
-      if (tablesDbRef) tablesDbRef.child(key).set(rec);
+      if (tablesDbRef) tablesDbRef.child(key).set(cleanRec).catch(err => console.error("Table sync error:", err));
     }
 
     function saveGroupRecord(groupId, rec) {
-      groupsCache[groupId] = rec;
+      const cleanRec = sanitizeFirebasePayload(rec);
+      groupsCache[groupId] = cleanRec;
       localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsCache));
-      if (groupsDbRef) groupsDbRef.child(groupId).set(rec);
+      if (groupsDbRef) groupsDbRef.child(groupId).set(cleanRec).catch(err => console.error("Group sync error:", err));
     }
 
     function blendCircularLogo(imgSrc) {
@@ -579,7 +593,15 @@
       saveOrders(orders);
     }
 
-    // Group Session Creation & Table Merging
+    // Group Session Creation, Main Table Switching & Adding Tables
+    function refreshGroupMainTableDropdown(candidateTables = []) {
+      const sel = document.getElementById('groupMainTableSelect');
+      const prev = sel.value;
+      sel.innerHTML = candidateTables.map(t => `<option value="${t}">Table 0${t} (Main Ordering Table)</option>`).join('');
+      if (prev && candidateTables.includes(Number(prev))) sel.value = prev;
+      else if (candidateTables.length) sel.value = String(candidateTables[0]);
+    }
+
     function openGroupModal(existingGroupId = null) {
       targetGroupIdForAdd = existingGroupId;
       const box = document.getElementById('groupTableCheckboxes');
@@ -588,27 +610,50 @@
 
       if (existingGroupId && groupsCache[existingGroupId]) {
         const grp = groupsCache[existingGroupId];
-        titleEl.textContent = `Add Available Table to ${grp.groupId}`;
-        subEl.textContent = `Currently linked: Tables ${grp.tables.map(t => `0${t}`).join(', ')}. Select available table(s) to add.`;
+        const linked = (grp.tables || []).map(Number);
+        titleEl.textContent = `Manage Group • Tables ${linked.map(t => `0${t}`).join(', ')}`;
+        subEl.textContent = 'Switch the main ordering table or select available tables to add.';
         document.getElementById('groupPrimaryPhoneInput').value = grp.primaryPhone || '';
+
+        box.innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
+          const isLinked = linked.includes(t);
+          const rec = getTableRecord(t);
+          const isAvail = !rec || rec.status === 'available' || !rec.sessionId;
+          return `
+            <label class="flex items-center gap-2 p-3 rounded-2xl border ${isLinked ? 'bg-cncCard border-cncAccent/50' : (isAvail ? 'bg-cncBg border-cncCream/20 cursor-pointer' : 'bg-cncBg/35 border-cncCream/5 opacity-50 cursor-not-allowed')}">
+              <input type="checkbox" value="${t}" ${isLinked ? 'checked disabled' : (isAvail ? '' : 'disabled')} onchange="onGroupCheckboxChange()" class="group-table-cb accent-amber-400" />
+              <span class="text-xs font-bold text-cncCream">Table 0${t}</span>
+            </label>
+          `;
+        }).join('');
+
+        refreshGroupMainTableDropdown(linked);
+        document.getElementById('groupMainTableSelect').value = String(grp.mainTable || linked[0]);
       } else {
-        titleEl.textContent = 'Create Group Session / Merge Tables';
-        subEl.textContent = 'Select 2 or more available tables to share one consolidated bill.';
+        titleEl.textContent = 'Merge Tables / Group Session';
+        subEl.textContent = 'Select 2 or more available tables and designate the main ordering table.';
         document.getElementById('groupPrimaryPhoneInput').value = '';
+
+        box.innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
+          const rec = getTableRecord(t);
+          const isAvail = !rec || rec.status === 'available' || !rec.sessionId;
+          return `
+            <label class="flex items-center gap-2 p-3 rounded-2xl border ${isAvail ? 'bg-cncBg border-cncCream/20 cursor-pointer' : 'bg-cncBg/35 border-cncCream/5 opacity-50 cursor-not-allowed'}">
+              <input type="checkbox" value="${t}" ${isAvail ? '' : 'disabled'} onchange="onGroupCheckboxChange()" class="group-table-cb accent-amber-400" />
+              <span class="text-xs font-bold text-cncCream">Table 0${t}</span>
+            </label>
+          `;
+        }).join('');
+
+        refreshGroupMainTableDropdown([]);
       }
 
-      box.innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
-        const rec = getTableRecord(t);
-        const isAvail = !rec || rec.status === 'available';
-        return `
-          <label class="flex items-center gap-2 p-3 rounded-2xl border ${isAvail ? 'bg-cncBg border-cncCream/20 cursor-pointer' : 'bg-cncBg/35 border-cncCream/5 opacity-50 cursor-not-allowed'}">
-            <input type="checkbox" value="${t}" ${isAvail ? '' : 'disabled'} class="group-table-cb accent-amber-400" />
-            <span class="text-xs font-bold text-cncCream">Table 0${t}</span>
-          </label>
-        `;
-      }).join('');
-
       document.getElementById('groupModal').classList.remove('hidden');
+    }
+
+    function onGroupCheckboxChange() {
+      const checked = Array.from(document.querySelectorAll('.group-table-cb:checked')).map(cb => parseInt(cb.value, 10));
+      refreshGroupMainTableDropdown(checked.sort((a, b) => a - b));
     }
 
     function closeGroupModal() {
@@ -616,68 +661,79 @@
       targetGroupIdForAdd = null;
     }
 
+    function setMainTableForGroup(groupId, newMainTable) {
+      const grp = groupsCache[groupId];
+      if (!grp) return;
+      const targetTable = Number(newMainTable);
+      if (!(grp.tables || []).map(Number).includes(targetTable)) return;
+      const mainRec = getTableRecord(targetTable);
+      const nextPhone = (mainRec && mainRec.ownerPhone) || grp.primaryPhone || '';
+      saveGroupRecord(groupId, {
+        ...grp,
+        mainTable: targetTable,
+        primaryPhone: nextPhone,
+        updatedAt: Date.now()
+      });
+    }
+
     function saveGroupSessionAction() {
-      const selected = Array.from(document.querySelectorAll('.group-table-cb:checked')).map(cb => parseInt(cb.value, 10));
+      const newlyChecked = Array.from(document.querySelectorAll('.group-table-cb:checked:not(:disabled)')).map(cb => parseInt(cb.value, 10));
+      const mainTableChoice = parseInt(document.getElementById('groupMainTableSelect').value, 10);
       const primaryPhone = normalizePhone(document.getElementById('groupPrimaryPhoneInput').value);
-
-      for (const t of selected) {
-        const rec = getTableRecord(t);
-        if (rec && rec.status !== 'available' && rec.sessionId) {
-          return;
-        }
-      }
-
       const now = Date.now();
-      if (targetGroupIdForAdd && groupsCache[targetGroupIdForAdd]) {
-        if (!selected.length) return;
-        const grp = { ...groupsCache[targetGroupIdForAdd] };
-        const mergedTables = Array.from(new Set([...(grp.tables || []), ...selected])).sort((a, b) => a - b);
-        grp.tables = mergedTables;
-        grp.updatedAt = now;
-        saveGroupRecord(grp.groupId, grp);
 
-        selected.forEach(tNum => {
+      if (targetGroupIdForAdd && groupsCache[targetGroupIdForAdd]) {
+        const grp = { ...groupsCache[targetGroupIdForAdd] };
+        const mergedTables = Array.from(new Set([...(grp.tables || []).map(Number), ...newlyChecked])).sort((a, b) => a - b);
+        const chosenMain = mergedTables.includes(mainTableChoice) ? mainTableChoice : mergedTables[0];
+        const mainRec = getTableRecord(chosenMain);
+        const finalPhone = primaryPhone.length >= 10 ? primaryPhone : ((mainRec && mainRec.ownerPhone) || grp.primaryPhone || '');
+
+        saveGroupRecord(grp.groupId, {
+          ...grp,
+          tables: mergedTables,
+          mainTable: chosenMain,
+          primaryPhone: finalPhone,
+          updatedAt: now
+        });
+
+        mergedTables.forEach(tNum => {
+          const prev = getTableRecord(tNum);
           saveTableRecord(tNum, {
             table: tNum,
             status: 'group',
             sessionId: grp.sessionId,
             groupId: grp.groupId,
-            ownerPhone: grp.primaryPhone || null,
-            authorizedPhones: grp.authorizedPhones || {},
-            inviteToken: grp.inviteToken,
-            createdAt: now,
+            ownerPhone: (prev && prev.ownerPhone) || (tNum === chosenMain ? finalPhone : ''),
+            createdAt: (prev && prev.createdAt) || now,
             updatedAt: now
           });
         });
       } else {
-        if (selected.length < 2) return;
+        if (newlyChecked.length < 2) return;
+        const sortedTables = newlyChecked.sort((a, b) => a - b);
+        const chosenMain = sortedTables.includes(mainTableChoice) ? mainTableChoice : sortedTables[0];
         const groupId = 'GRP-' + Math.floor(1000 + Math.random() * 9000);
-        const sessionId = 'GSES-' + Date.now().toString(36).toUpperCase();
-        const inviteToken = 'CNC-' + Math.floor(1000 + Math.random() * 9000);
-        const authMap = primaryPhone.length >= 10 ? { [primaryPhone]: true } : {};
+        const sessionId = 'GSES-' + now.toString(36).toUpperCase();
 
-        const newGroup = {
+        saveGroupRecord(groupId, {
           groupId,
           sessionId,
-          tables: selected.sort((a, b) => a - b),
-          primaryPhone: primaryPhone.length >= 10 ? primaryPhone : null,
-          authorizedPhones: authMap,
-          inviteToken,
+          tables: sortedTables,
+          mainTable: chosenMain,
+          primaryPhone: primaryPhone.length >= 10 ? primaryPhone : '',
           status: 'active',
           createdAt: now,
           updatedAt: now
-        };
-        saveGroupRecord(groupId, newGroup);
+        });
 
-        selected.forEach(tNum => {
+        sortedTables.forEach(tNum => {
           saveTableRecord(tNum, {
             table: tNum,
             status: 'group',
             sessionId,
             groupId,
-            ownerPhone: primaryPhone.length >= 10 ? primaryPhone : null,
-            authorizedPhones: authMap,
-            inviteToken,
+            ownerPhone: tNum === chosenMain && primaryPhone.length >= 10 ? primaryPhone : '',
             createdAt: now,
             updatedAt: now
           });
@@ -694,7 +750,8 @@
 
       if (groupId && groupsCache[groupId]) {
         const grp = { ...groupsCache[groupId] };
-        const targetOrders = orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || grp.tables.includes(o.table)));
+        const linked = (grp.tables || []).map(Number);
+        const targetOrders = orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linked.includes(Number(o.table))));
         const ids = new Set(targetOrders.map(o => o.id));
         orders.forEach(o => {
           if (ids.has(o.id)) {
@@ -710,15 +767,15 @@
         grp.paymentMethod = paymentMethod;
         saveGroupRecord(groupId, grp);
 
-        (grp.tables || []).forEach(tNum => {
-          saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: null, groupId: null, updatedAt: paidAt });
+        linked.forEach(tNum => {
+          saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', updatedAt: paidAt });
         });
       } else if (tableNum) {
         const rec = getTableRecord(tableNum);
-        if (rec && rec.groupId) {
+        if (rec && rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
           return settleGroupOrTableBill(rec.groupId, null, paymentMethod);
         }
-        const targetOrders = orders.filter(o => o.status !== 'Paid' && (o.table === tableNum || (rec && rec.sessionId && o.sessionId === rec.sessionId)));
+        const targetOrders = orders.filter(o => o.status !== 'Paid' && (Number(o.table) === Number(tableNum) || (rec && rec.sessionId && o.sessionId === rec.sessionId)));
         const ids = new Set(targetOrders.map(o => o.id));
         orders.forEach(o => {
           if (ids.has(o.id)) {
@@ -728,25 +785,96 @@
           }
         });
         saveOrders(orders);
-        saveTableRecord(tableNum, { table: tableNum, status: 'available', sessionId: null, groupId: null, updatedAt: paidAt });
+        saveTableRecord(tableNum, { table: tableNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', updatedAt: paidAt });
       }
       closeSessionDetailModal();
     }
 
+    function placeAdminOrderForTable(targetTable) {
+      const dishSelect = document.getElementById('adminQuickDishSelect');
+      const qtyInput = document.getElementById('adminQuickQtyInput');
+      if (!dishSelect || !dishSelect.value) return;
+
+      const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
+      const itemsPool = menuCache.length ? menuCache : [
+        { id: 'ctl_600225160', name: 'Tomato Basil Soup', price: 169 },
+        { id: 'ctl_682044255', name: 'Oreo Shake', price: 189 }
+      ];
+      const dish = itemsPool.find(d => d.id === dishSelect.value) || itemsPool[0];
+      const price = dish.price && dish.price > 0 ? dish.price : 199;
+      const subtotal = price * qty;
+      const gst = Math.round(subtotal * 0.05);
+      const now = Date.now();
+
+      const rec = getTableRecord(targetTable);
+      const activeGroup = Object.values(groupsCache || {}).find(g => g && g.status === 'active' && (g.tables || []).map(Number).includes(Number(targetTable)));
+      const sessionId = (activeGroup && activeGroup.sessionId) || (rec && rec.sessionId) || `SES-T${targetTable}-${now.toString(36).toUpperCase()}`;
+
+      if (!rec || rec.status === 'available' || !rec.sessionId) {
+        saveTableRecord(targetTable, {
+          table: targetTable,
+          status: activeGroup ? 'group' : 'occupied',
+          sessionId,
+          groupId: activeGroup ? activeGroup.groupId : '',
+          ownerPhone: (activeGroup && activeGroup.primaryPhone) || '',
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+
+      const newOrder = {
+        id: 'CNC-' + Math.floor(100 + Math.random() * 900),
+        table: Number(targetTable),
+        orderedFromTable: Number(targetTable),
+        sessionId,
+        groupSessionId: activeGroup ? activeGroup.groupId : '',
+        customerPhone: (activeGroup && activeGroup.primaryPhone) || (rec && rec.ownerPhone) || '',
+        customerName: '',
+        items: [{ id: dish.id, name: dish.name, price, qty }],
+        note: 'Placed at counter',
+        status: 'Preparing',
+        prepMinutes: 15,
+        subtotal,
+        gst,
+        total: subtotal + gst,
+        createdAt: now,
+        updatedAt: now,
+        paymentMethod: ''
+      };
+
+      const orders = [...getOrders()];
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      viewTableOrdersModal(targetTable);
+    }
+
     function viewTableOrdersModal(tableNum) {
-      const orders = getOrders().filter(o => o.table === tableNum && o.status !== 'Paid');
-      document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Active Orders`;
-      document.getElementById('sessionDetailBody').innerHTML = orders.length
-        ? orders.map(o => `
-            <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1.5">
-              <div class="flex justify-between font-bold text-cncCream">
-                <span>Order #${o.id} • ${o.status}</span>
-                <span class="text-cncAccent">₹${o.total}</span>
-              </div>
-              ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name} (₹${i.price * i.qty})</div>`).join('')}
+      const orders = getOrders().filter(o => Number(o.table) === Number(tableNum) && o.status !== 'Paid');
+      const dishOptions = (menuCache.length ? menuCache : [
+        { id: 'ctl_600225160', name: 'Tomato Basil Soup', price: 169 },
+        { id: 'ctl_682044255', name: 'Oreo Shake', price: 189 }
+      ]).map(d => `<option value="${d.id}">${d.name} (₹${d.price || 199})</option>`).join('');
+
+      document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Orders`;
+      document.getElementById('sessionDetailBody').innerHTML = `
+        <div class="bg-cncBg/70 border border-cncCream/15 rounded-2xl p-3.5 space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-cncAccent font-bold">Add Order For Table 0${tableNum}</div>
+          <div class="flex gap-2">
+            <select id="adminQuickDishSelect" class="flex-1 bg-cncSurface border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream">${dishOptions}</select>
+            <input id="adminQuickQtyInput" type="number" min="1" value="1" class="w-16 bg-cncSurface border border-cncCream/15 rounded-xl px-2 py-2 text-xs text-center text-cncCream" />
+            <button type="button" onclick="placeAdminOrderForTable(${tableNum})" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg font-bold uppercase">+ Add</button>
+          </div>
+        </div>
+        ${orders.length ? orders.map(o => `
+          <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex justify-between font-bold text-cncCream">
+              <span>Order #${o.id} • ${o.status}</span>
+              <span class="text-cncAccent">₹${o.total}</span>
             </div>
-          `).join('')
-        : `<div class="text-cncCreamDim">No active orders on Table 0${tableNum}.</div>`;
+            ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name} (₹${i.price * i.qty})</div>`).join('')}
+          </div>
+        `).join('') : `<div class="text-cncCreamDim">No active orders on Table 0${tableNum}.</div>`}
+      `;
       document.getElementById('sessionDetailModal').classList.remove('hidden');
     }
 
@@ -755,7 +883,7 @@
       if (rec && rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
         return viewGroupBillModal(rec.groupId);
       }
-      const orders = getOrders().filter(o => o.table === tableNum && o.status !== 'Paid');
+      const orders = getOrders().filter(o => Number(o.table) === Number(tableNum) && o.status !== 'Paid');
       const sub = orders.reduce((s, o) => s + (o.items || []).reduce((a, b) => a + b.price * b.qty, 0), 0);
       const gst = Math.round(sub * 0.05);
       const tot = sub + gst;
@@ -776,74 +904,11 @@
       document.getElementById('sessionDetailModal').classList.remove('hidden');
     }
 
-    function viewSessionDetailsModal(tableNum) {
-      const rec = getTableRecord(tableNum);
-      const authList = Object.entries(rec.authorizedPhones || {}).filter(([, v]) => v === true).map(([p]) => p);
-
-      document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Session & Guest Control`;
-      document.getElementById('sessionDetailBody').innerHTML = `
-        <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-4 space-y-1.5">
-          <div>Status: <strong class="text-cncAccent">${rec.status || 'available'}</strong></div>
-          <div>Session ID: <span class="font-mono">${rec.sessionId || '—'}</span></div>
-          <div>Registered Mobile: <strong>${rec.ownerPhone ? '+91 ' + rec.ownerPhone : '—'}</strong></div>
-          <div>Invite Code: <span class="font-mono text-cncAccent">${rec.inviteToken || '—'}</span></div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Authorize Additional Guest Mobile</div>
-          <div class="flex gap-2">
-            <input id="adminAuthGuestPhone" type="tel" inputmode="numeric" placeholder="10-digit guest mobile"
-              class="flex-1 bg-cncBg border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream" />
-            <button type="button" onclick="adminAuthorizeGuest(${tableNum})" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg font-bold uppercase">Authorize</button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="text-[11px] uppercase tracking-wider text-cncCreamDim">Authorized Numbers</div>
-          ${authList.length ? authList.map(ph => `
-            <div class="flex items-center justify-between bg-cncBg/60 px-3 py-2 rounded-xl">
-              <span>+91 ${ph} ${ph === rec.ownerPhone ? '(Owner)' : '(Guest)'}</span>
-              ${ph !== rec.ownerPhone ? `<button type="button" onclick="adminRevokeGuest(${tableNum}, '${ph}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">Revoke</button>` : ''}
-            </div>
-          `).join('') : `<div class="text-cncCreamDim">No active authorized numbers.</div>`}
-        </div>
-      `;
-      document.getElementById('sessionDetailModal').classList.remove('hidden');
-    }
-
-    function adminAuthorizeGuest(tableNum) {
-      const ph = normalizePhone(document.getElementById('adminAuthGuestPhone').value);
-      if (ph.length < 10) return;
-      const rec = getTableRecord(tableNum);
-      if (!rec || rec.status === 'available') return;
-      const nextRec = { ...rec, authorizedPhones: { ...(rec.authorizedPhones || {}), [ph]: true }, updatedAt: Date.now() };
-      saveTableRecord(tableNum, nextRec);
-      if (rec.groupId && groupsCache[rec.groupId]) {
-        const grp = { ...groupsCache[rec.groupId], authorizedPhones: { ...(groupsCache[rec.groupId].authorizedPhones || {}), [ph]: true } };
-        saveGroupRecord(grp.groupId, grp);
-      }
-      viewSessionDetailsModal(tableNum);
-    }
-
-    function adminRevokeGuest(tableNum, ph) {
-      const rec = getTableRecord(tableNum);
-      if (!rec) return;
-      const nextAuth = { ...(rec.authorizedPhones || {}) };
-      delete nextAuth[ph];
-      const nextRec = { ...rec, authorizedPhones: nextAuth, updatedAt: Date.now() };
-      saveTableRecord(tableNum, nextRec);
-      if (rec.groupId && groupsCache[rec.groupId]) {
-        const grpAuth = { ...(groupsCache[rec.groupId].authorizedPhones || {}) };
-        delete grpAuth[ph];
-        saveGroupRecord(rec.groupId, { ...groupsCache[rec.groupId], authorizedPhones: grpAuth });
-      }
-      viewSessionDetailsModal(tableNum);
-    }
-
     function viewGroupOrdersModal(groupId) {
       const grp = groupsCache[groupId];
       if (!grp) return;
-      const orders = getOrders().filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || grp.tables.includes(o.table)));
+      const linked = (grp.tables || []).map(Number);
+      const orders = getOrders().filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linked.includes(Number(o.table))));
       document.getElementById('sessionDetailTitle').textContent = `${grp.groupId} — Group Orders`;
       document.getElementById('sessionDetailBody').innerHTML = orders.length
         ? orders.map(o => `
@@ -859,24 +924,11 @@
       document.getElementById('sessionDetailModal').classList.remove('hidden');
     }
 
-    function viewGroupLinkedTablesModal(groupId) {
-      const grp = groupsCache[groupId];
-      if (!grp) return;
-      document.getElementById('sessionDetailTitle').textContent = `${grp.groupId} — Linked Tables`;
-      document.getElementById('sessionDetailBody').innerHTML = `
-        <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-4 space-y-2">
-          <div>Linked Tables: <strong>${grp.tables.map(t => `Table 0${t}`).join(', ')}</strong></div>
-          <div>Group Invite Code: <span class="font-mono text-cncAccent">${grp.inviteToken || '—'}</span></div>
-          <div class="text-cncCreamDim">Individual tables cannot be released separately while this group session is active.</div>
-        </div>
-      `;
-      document.getElementById('sessionDetailModal').classList.remove('hidden');
-    }
-
     function viewGroupBillModal(groupId) {
       const grp = groupsCache[groupId];
       if (!grp) return;
-      const orders = getOrders().filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || grp.tables.includes(o.table)));
+      const linked = (grp.tables || []).map(Number);
+      const orders = getOrders().filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linked.includes(Number(o.table))));
       const subByTable = {};
       let sub = 0;
       orders.forEach(o => {
@@ -887,10 +939,11 @@
       const gst = Math.round(sub * 0.05);
       const tot = sub + gst;
 
-      document.getElementById('sessionDetailTitle').textContent = `${grp.groupId} — Consolidated Group Bill`;
+      document.getElementById('sessionDetailTitle').textContent = `${grp.groupId} — Combined Group Bill`;
       document.getElementById('sessionDetailBody').innerHTML = `
         <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-4 space-y-1.5">
-          ${grp.tables.map(t => `<div class="flex justify-between"><span>Table 0${t} Subtotal</span><strong>₹${subByTable[t] || 0}</strong></div>`).join('')}
+          <div>Main Ordering Table: <strong>Table 0${grp.mainTable || linked[0]}</strong></div>
+          ${linked.map(t => `<div class="flex justify-between"><span>Table 0${t} Subtotal</span><strong>₹${subByTable[t] || 0}</strong></div>`).join('')}
           <div class="flex justify-between"><span>GST (5%)</span><strong>₹${gst}</strong></div>
           <div class="flex justify-between font-display text-2xl text-cncAccent pt-2 border-t border-cncCream/10"><span>Combined Total</span><span>₹${tot}</span></div>
         </div>
@@ -915,8 +968,8 @@
         list.innerHTML = `<div class="text-cncCreamDim/70">No blocked unauthorized access attempts recorded.</div>`;
         return;
       }
-      list.innerHTML = blockedLogsCache.slice(0, 8).map(log =>
-        `<div>• Table 0${log.table} • Attempted Mobile: <span class="text-rose-300 font-mono">${log.attemptedPhone}</span> (${log.reason || 'Denied'}) — ${new Date(log.timestamp || Date.now()).toLocaleTimeString('en-IN')}</div>`
+      list.innerHTML = blockedLogsCache.slice(0, 6).map(log =>
+        `<div>• Table 0${log.table} • Mobile: <span class="text-rose-300 font-mono">${log.attemptedPhone}</span> — ${new Date(log.timestamp || Date.now()).toLocaleTimeString('en-IN')}</div>`
       ).join('');
     }
 
@@ -1073,7 +1126,7 @@
 
       const occupiedCount = [1, 2, 3, 4, 5, 6].filter(t => {
         const r = getTableRecord(t);
-        return (r && r.status !== 'available' && r.sessionId) || activeOrders.some(o => o.table === t);
+        return (r && r.status !== 'available' && r.sessionId) || activeOrders.some(o => Number(o.table) === t);
       }).length;
 
       const activeGroups = Object.values(groupsCache || {}).filter(g => g && g.status === 'active');
@@ -1088,7 +1141,7 @@
       document.getElementById('ovPendingOrders').textContent = String(activeOrders.length);
       document.getElementById('ovAwaitingPayment').textContent = `₹${awaitingSum}`;
 
-      // Group Session Cards
+      // Merged Group Session Cards
       const grpSec = document.getElementById('groupSessionsSection');
       const grpGrid = document.getElementById('groupSessionsGrid');
       if (!activeGroups.length) {
@@ -1096,7 +1149,9 @@
       } else {
         grpSec.classList.remove('hidden');
         grpGrid.innerHTML = activeGroups.map(grp => {
-          const gOrders = activeOrders.filter(o => o.groupSessionId === grp.groupId || grp.tables.includes(o.table));
+          const linked = (grp.tables || []).map(Number);
+          const mainT = Number(grp.mainTable || linked[0]);
+          const gOrders = activeOrders.filter(o => o.groupSessionId === grp.groupId || linked.includes(Number(o.table)));
           const subByTable = {};
           let sub = 0;
           gOrders.forEach(o => {
@@ -1108,23 +1163,31 @@
 
           return `
             <div class="bg-cncCard border border-cncAccent/40 rounded-2xl p-4 space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <div>
                   <span class="font-display text-2xl text-cncAccent">${grp.groupId}</span>
-                  <span class="ml-2 text-xs font-bold text-cncCream">Tables ${grp.tables.map(t => `0${t}`).join(', ')}</span>
+                  <span class="ml-2 text-xs font-bold text-cncCream">Tables ${linked.map(t => `0${t}`).join(', ')}</span>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-200">Unpaid Group Bill</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-cncAccent/20 text-cncAccent">Main: T0${mainT}</span>
               </div>
+
               <div class="text-xs text-cncCreamDim space-y-1">
-                <div>Orders: <strong class="text-cncCream">${gOrders.length}</strong> • Combined Total: <strong class="text-cncAccent">₹${combTotal}</strong></div>
-                <div>${grp.tables.map(t => `T0${t}: ₹${subByTable[t] || 0}`).join(' • ')}</div>
+                <div>Orders: <strong class="text-cncCream">${gOrders.length}</strong> • Combined Bill: <strong class="text-cncAccent">₹${combTotal}</strong></div>
+                <div>${linked.map(t => `T0${t}: ₹${subByTable[t] || 0}`).join(' • ')}</div>
               </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <label class="text-[11px] text-cncCreamDim">Main Table:</label>
+                <select onchange="setMainTableForGroup('${grp.groupId}', this.value)" class="bg-cncBg border border-cncCream/20 rounded-lg px-2 py-1 text-xs font-bold text-cncCream">
+                  ${linked.map(t => `<option value="${t}" ${t === mainT ? 'selected' : ''}>Table 0${t}</option>`).join('')}
+                </select>
+                <button type="button" onclick="openGroupModal('${grp.groupId}')" class="ml-auto px-2.5 py-1 rounded-lg bg-cncBg text-[11px] font-semibold text-cncAccent">+ Add Table</button>
+              </div>
+
               <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" onclick="viewGroupOrdersModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-cncBg text-[11px] font-semibold">View Group Orders</button>
-                <button type="button" onclick="viewGroupLinkedTablesModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-cncBg text-[11px] font-semibold">View Linked Tables</button>
-                <button type="button" onclick="openGroupModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-cncBg text-[11px] font-semibold text-cncAccent">Add Table</button>
-                <button type="button" onclick="viewGroupBillModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-cncBg text-[11px] font-extrabold uppercase">Generate Group Bill</button>
-                <button type="button" onclick="settleGroupOrTableBill('${grp.groupId}', null, 'COD')" class="px-2.5 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Close Group Session</button>
+                <button type="button" onclick="viewGroupOrdersModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-cncBg text-[11px] font-semibold">Orders</button>
+                <button type="button" onclick="viewGroupBillModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-cncBg text-[11px] font-extrabold uppercase">Combined Bill & Settle</button>
+                <button type="button" onclick="settleGroupOrTableBill('${grp.groupId}', null, 'COD')" class="px-2.5 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Close & Release All</button>
               </div>
             </div>
           `;
@@ -1134,39 +1197,42 @@
       // Individual Table Cards
       document.getElementById('tableCardsGrid').innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
         const rec = getTableRecord(t);
-        const tOrders = activeOrders.filter(o => o.table === t);
-        const isOccupied = (rec && rec.status !== 'available' && rec.sessionId) || tOrders.length > 0;
+        const tOrders = activeOrders.filter(o => Number(o.table) === t);
+        const activeGrp = activeGroups.find(g => (g.tables || []).map(Number).includes(t));
+        const isOccupied = (rec && rec.status !== 'available' && rec.sessionId) || tOrders.length > 0 || Boolean(activeGrp);
         const sub = tOrders.reduce((s, o) => s + (o.items || []).reduce((a, b) => a + b.price * b.qty, 0), 0);
         const accBill = sub + Math.round(sub * 0.05);
         const prepStatus = tOrders.length ? tOrders[tOrders.length - 1].status : '—';
-        const isGrouped = Boolean(rec && rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active');
+
+        let roleBadge = isOccupied ? 'Occupied' : 'Available';
+        if (activeGrp) {
+          roleBadge = Number(activeGrp.mainTable) === t ? `Main (${activeGrp.groupId})` : `Secondary (${activeGrp.groupId})`;
+        }
 
         return `
           <div class="rounded-2xl p-4 border ${isOccupied ? 'bg-cncCard border-cncAccent/45' : 'bg-cncBg/60 border-cncCream/10'} space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="font-display text-2xl tracking-wide text-cncCream">TABLE 0${t}</span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${isOccupied ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-300'}">
-                ${isGrouped ? `Group (${rec.groupId})` : (isOccupied ? 'Occupied' : 'Available')}
+                ${roleBadge}
               </span>
             </div>
 
             <div class="text-xs text-cncCreamDim space-y-1">
               <div>Mobile: <strong class="text-cncCream">${rec.ownerPhone ? '+91 ' + rec.ownerPhone : '—'}</strong></div>
               <div>Orders: <strong class="text-cncCream">${tOrders.length}</strong> • Prep: <strong class="text-cncCream">${prepStatus}</strong></div>
-              <div>Accumulated Bill: <strong class="text-cncAccent">₹${accBill}</strong> • Payment: <strong class="text-cncCream">${isOccupied ? 'Pending' : '—'}</strong></div>
+              <div>Bill: <strong class="text-cncAccent">₹${accBill}</strong> • Status: <strong class="text-cncCream">${isOccupied ? 'Pending Bill' : 'Open'}</strong></div>
             </div>
 
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" onclick="viewTableOrdersModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncSurface hover:bg-cncBg text-[11px] font-semibold">View Orders</button>
-              <button type="button" onclick="viewTableBillModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncSurface hover:bg-cncBg text-[11px] font-semibold">View Bill</button>
-              <button type="button" onclick="viewTableBillModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Generate Final Bill</button>
-              <button type="button" onclick="viewSessionDetailsModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncSurface hover:bg-cncBg text-[11px] font-semibold text-cncAccent">Session Details</button>
+              <button type="button" onclick="viewTableOrdersModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncSurface hover:bg-cncBg text-[11px] font-semibold">Orders</button>
+              <button type="button" onclick="viewTableBillModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Bill</button>
             </div>
           </div>
         `;
       }).join('');
 
-      // Kitchen Live Orders Queue (Every Order Separate)
+      // Kitchen Live Orders Queue
       const ticketsGrid = document.getElementById('activeTicketsGrid');
       if (!activeOrders.length) {
         ticketsGrid.innerHTML = `
@@ -1363,6 +1429,9 @@
       }
       if (e.key === CUSTOMERS_KEY && !customersDbRef) {
         customersCache = loadJsonSafe(CUSTOMERS_KEY, {});
+      }
+      if (e.key === MENU_KEY) {
+        menuCache = loadJsonSafe(MENU_KEY, []);
       }
     });
 
