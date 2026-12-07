@@ -116,7 +116,6 @@
         <span>In-Cafe Table Service</span>
         <span>•</span>
         <span id="heroTableLabel" class="text-cncAccent font-semibold">Table 01</span>
-        <span id="heroGroupBadge" class="hidden px-2 py-0.5 rounded-full bg-cncAccent/20 text-cncAccent font-bold">Group</span>
       </div>
 
       <div id="heroLogoWrapper" class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5 transition-transform duration-500">
@@ -134,20 +133,34 @@
         Freshly baked indulgence, artisanal thickshakes, wood-fired style pizzas, and sizzling wok favorites — ordered straight from your table and prepared fresh to order.
       </p>
 
+      <!-- Three Simple Customer Actions -->
       <div class="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-2xl">
-        <div class="bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">01. SCAN</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Dedicated QR locked to your cafe table</div>
-        </div>
-        <div class="bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">02. TRACK</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Track every order & live prep timer</div>
-        </div>
-        <div class="bg-cncSurface/75 border border-cncCream/10 rounded-2xl p-3.5 text-center">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">03. SETTLE</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">One consolidated bill & PDF receipt</div>
-        </div>
+        <button type="button" onclick="scrollToMenu()" class="bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">View Menu</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Browse food & drinks</div>
+        </button>
+        <button type="button" onclick="trackMyOrderClick()" class="bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">Track My Order</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Live status & timer</div>
+        </button>
+        <button type="button"
+          data-hold-tooltip="Click this if you want to order more food."
+          onclick="placeAnotherOrderClick()"
+          class="hold-tooltip-target bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
+          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">Order More Food</div>
+          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Add more in session</div>
+        </button>
       </div>
+    </div>
+  </section>
+
+  <!-- Secondary Connected Table Notice (Menu viewing allowed; independent ordering disabled) -->
+  <section id="secondaryTableNoticeSection" class="hidden max-w-5xl mx-auto px-4 mb-8">
+    <div class="bg-cncSurface border border-cncAccent/40 rounded-3xl p-5 text-center space-y-2 shadow-xl">
+      <div class="font-display text-2xl tracking-wide text-cncAccent">TABLE 0<span id="secondaryTableNum">2</span></div>
+      <p class="text-sm text-cncCream max-w-xl mx-auto leading-relaxed">
+        Your tables are currently connected. Please ask the main person or our staff to place your order.
+      </p>
     </div>
   </section>
 
@@ -156,17 +169,17 @@
     <div class="bg-rose-950/45 border border-rose-400/40 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
       <div class="font-display text-3xl tracking-wide text-rose-300">TABLE OCCUPIED</div>
       <p id="occupiedBlockMessage" class="text-sm text-cncCream max-w-xl mx-auto leading-relaxed">
-        This table is currently occupied. An active dining session already exists. Please contact our staff for assistance or choose another available table.
+        This table is currently occupied. An active dining session already exists. Please contact staff for assistance or use another table.
       </p>
       <div class="pt-2 flex flex-wrap justify-center gap-2.5">
         <button type="button" onclick="openAccountModal(true)" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Join With Invitation / Mobile
+          Enter Registered Mobile
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Live Active Session & Unlimited Orders Tracker -->
+  <!-- Live Active Session & Track My Order / Order More Food -->
   <section id="liveOrderSection" class="hidden max-w-5xl mx-auto px-4 mb-8">
     <div class="bg-cncSurface border border-cncAccent/35 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cncCream/10 pb-4">
@@ -176,26 +189,19 @@
               Active Session
             </span>
             <span id="liveSessionIdLabel" class="text-xs font-mono text-cncCreamDim"></span>
-            <span id="liveGroupBadgeLabel" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-cncAccent/20 text-cncAccent"></span>
           </div>
           <h2 id="liveSessionHeadline" class="font-display text-2xl sm:text-3xl tracking-wide text-cncCream mt-2">
-            Active Dining Session
+            Track My Order
           </h2>
           <p id="liveSessionSubtext" class="text-xs text-cncCreamDim mt-0.5"></p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button"
-            data-hold-tooltip="Click this if your friend or family member is sitting at another table and you want to invite them to your group."
-            onclick="openGuestInviteModal()"
-            class="hold-tooltip-target px-3.5 py-2 rounded-xl bg-cncCard hover:bg-cncSurface text-xs font-semibold text-cncCream border border-cncCream/15 transition cursor-pointer">
-            Invite Table Guest
-          </button>
-          <button type="button"
+          <button id="placeAnotherOrderBtn" type="button"
             data-hold-tooltip="Click this if you want to order more food."
             onclick="placeAnotherOrderClick()"
             class="hold-tooltip-target px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-            Place Another Order
+            Order More Food
           </button>
         </div>
       </div>
@@ -203,19 +209,13 @@
       <!-- Individual Orders Tracked Separately -->
       <div id="individualOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
 
-      <!-- Group Table Breakdown -->
-      <div id="groupBreakdownBox" class="hidden bg-cncBg/70 border border-cncAccent/25 rounded-2xl p-4 space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-cncAccent">Group Session Table Subtotals</div>
-        <div id="groupBreakdownRows" class="space-y-1 text-xs text-cncCream"></div>
-      </div>
-
       <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cncCream/10">
         <div>
           <span class="text-xs text-cncCreamDim">Consolidated Bill Total (incl. 5% GST):</span>
           <span id="liveOrderTotal" class="ml-2 font-display text-3xl text-cncAccent tracking-wide">₹0</span>
         </div>
         <button id="payBillBtn" type="button" onclick="openCheckoutModal()" class="px-5 py-3 rounded-xl bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-bold uppercase tracking-wider transition shadow-lg cursor-pointer">
-          Finish Meal & Pay Consolidated Bill
+          Finish Meal & Pay Bill
         </button>
       </div>
     </div>
@@ -329,6 +329,14 @@
       <div id="cartItemsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
 
       <div class="p-5 border-t border-cncCream/10 bg-cncBg/60 space-y-3">
+        <!-- Shown only when this table is the Main Ordering Table of an active group -->
+        <div id="destinationTableSelectWrap" class="hidden">
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Serve Order To Table</label>
+          <select id="destinationTableSelect"
+            class="w-full bg-cncSurface border border-cncAccent/40 rounded-xl px-3.5 py-2 text-xs font-semibold text-cncCream focus:outline-none">
+          </select>
+        </div>
+
         <div>
           <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Kitchen Note / Customizations (Optional)</label>
           <input id="kitchenNoteInput" type="text" placeholder="e.g., Less ice in shake, extra spicy..."
@@ -391,7 +399,7 @@
       </div>
 
       <div id="codInfoBox" class="hidden bg-cncBg/70 border border-cncCream/15 rounded-2xl p-4 text-xs text-cncCreamDim leading-relaxed">
-        Select <strong class="text-cncCream">Confirm Payment & Download PDF Bill</strong> below. The session will close and all linked table(s) will be released immediately.
+        Select <strong class="text-cncCream">Confirm Payment & Download PDF Bill</strong> below. The session will close and linked table(s) will be released immediately.
       </div>
 
       <button type="button" onclick="completeBillPayment()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg font-extrabold text-sm uppercase tracking-wider transition shadow-lg cursor-pointer">
@@ -400,54 +408,7 @@
     </div>
   </div>
 
-  <!-- Host Screen: INVITE YOUR FRIENDS -->
-  <div id="guestInviteModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 border-b border-cncCream/10 pb-3">
-        <div>
-          <h3 class="font-display text-3xl tracking-wide text-cncCream">INVITE YOUR FRIENDS</h3>
-          <p class="text-xs text-cncCreamDim mt-1 leading-relaxed">
-            Want your friends or family sitting at another table to join your dining group?
-          </p>
-        </div>
-        <button type="button" onclick="closeGuestInviteModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center shrink-0">✕</button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Friend's Mobile Number</label>
-          <input id="inviteGuestPhoneInput" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number"
-            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream placeholder-cncCreamDim/45 focus:outline-none focus:border-cncAccent" />
-        </div>
-        <div id="inviteFormFeedback" class="hidden text-xs text-rose-300"></div>
-        <button type="button" onclick="authorizeGuestFromCustomer()" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-          SEND INVITATION
-        </button>
-      </div>
-
-      <div id="inviteCodeResultCard" class="hidden bg-cncBg/80 border border-cncAccent/35 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Invitation Code</div>
-            <div id="sessionInviteCodeText" class="font-mono text-xl font-bold text-cncAccent tracking-wider mt-0.5">—</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="copyInvitationCode()" class="px-3 py-1.5 rounded-xl bg-cncCard hover:bg-cncSurface border border-cncCream/15 text-xs font-semibold text-cncCream cursor-pointer">
-              <span id="copyInviteBtnLabel">Copy</span>
-            </button>
-            <button type="button" onclick="shareInvitationCode()" class="px-3 py-1.5 rounded-xl bg-cncAccent text-cncBg text-xs font-bold cursor-pointer">
-              Share
-            </button>
-          </div>
-        </div>
-        <p class="text-xs text-cncCreamDim leading-relaxed">
-          Share this invitation code with your friend so they can join your dining group.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile-Number Customer Account & Guest Join Modal -->
+  <!-- Mobile-Number Customer Account Modal -->
   <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-5 max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
@@ -475,26 +436,6 @@
             class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
         </div>
 
-        <!-- Guest Screen: JOIN YOUR FRIENDS -->
-        <div id="guestInviteCodeFieldWrap" class="hidden bg-cncBg/70 border border-cncAccent/30 rounded-2xl p-4 space-y-3">
-          <div>
-            <div class="font-display text-2xl tracking-wide text-cncAccent">JOIN YOUR FRIENDS</div>
-            <p class="text-xs text-cncCreamDim mt-1 leading-relaxed">
-              Are your friends or family already dining at another table? Enter your mobile number and the invitation code they shared with you.
-            </p>
-          </div>
-
-          <div>
-            <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Invitation Code</label>
-            <input id="accountInviteCodeInput" type="text" placeholder="Enter invitation code"
-              class="w-full bg-cncSurface border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-cncCream placeholder-cncCreamDim/45 focus:outline-none focus:border-cncAccent" />
-          </div>
-
-          <p class="text-[11px] text-cncCreamDim/85 leading-relaxed">
-            Don't have an invitation? Please ask your friend or contact our staff.
-          </p>
-        </div>
-
         <button id="accountSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
           Continue To Menu
         </button>
@@ -511,7 +452,7 @@
               Logout
             </button>
             <button type="button" onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
-              + New Order
+              Order More Food
             </button>
           </div>
         </div>
@@ -555,11 +496,12 @@
       appId: "1:109499175313:web:w0H5283a247c20993ef73"
     };
 
-    const OCCUPIED_MSG = "This table is currently occupied. An active dining session already exists. Please contact our staff for assistance or choose another available table.";
+    const OCCUPIED_MSG = "This table is currently occupied. An active dining session already exists. Please contact staff for assistance or use another table.";
+    const SECONDARY_GROUP_MSG = "Your tables are currently connected. Please ask the main person or our staff to place your order.";
+
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
     const TABLES_KEY = 'cnc_tables_v1';
     const GROUPS_KEY = 'cnc_groups_v1';
-    const INVITATIONS_KEY = 'cnc_invitations_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
     const CUSTOMER_SESSION_KEY = 'cnc_customer_phone_v1';
     const MENU_KEY = 'cnc_menu_v1';
@@ -567,7 +509,6 @@
     let dbRef = null;
     let tablesDbRef = null;
     let groupsDbRef = null;
-    let invitationsDbRef = null;
     let customersDbRef = null;
     let menuDbRef = null;
     let securityLogsDbRef = null;
@@ -575,12 +516,11 @@
     let cloudOrdersCache = [];
     let tablesCache = {};
     let groupsCache = {};
-    let invitationsCache = {};
     let customersCache = {};
     let activeCustomerPhone = normalizePhone(sessionStorage.getItem(CUSTOMER_SESSION_KEY) || '');
     let accountGateLocked = false;
     let tableAccessDenied = false;
-    let latestGeneratedInvite = null;
+    let isSecondaryGroupTable = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawTableParam = urlParams.get('table');
@@ -616,7 +556,6 @@
     customersCache = loadJsonSafe(CUSTOMERS_KEY, {});
     tablesCache = loadJsonSafe(TABLES_KEY, {});
     groupsCache = loadJsonSafe(GROUPS_KEY, {});
-    invitationsCache = loadJsonSafe(INVITATIONS_KEY, {});
 
     function normalizePhone(raw) {
       return (raw || '').replace(/\D/g, '').slice(-10);
@@ -664,27 +603,6 @@
       if (groupsDbRef) groupsDbRef.child(groupId).set(cleanRec).catch(err => console.error("Group sync error:", err));
     }
 
-    function saveInvitationRecord(code, record) {
-      const upperCode = String(code || '').trim().toUpperCase();
-      if (!upperCode) return;
-      const cleanRec = sanitizeFirebasePayload(record);
-      invitationsCache[upperCode] = cleanRec;
-      localStorage.setItem(INVITATIONS_KEY, JSON.stringify(invitationsCache));
-      if (invitationsDbRef) invitationsDbRef.child(upperCode).set(cleanRec).catch(err => console.error("Invite sync error:", err));
-    }
-
-    function expireInvitationsForSession(sessionId, groupId = null) {
-      const now = Date.now();
-      Object.entries(invitationsCache || {}).forEach(([code, inv]) => {
-        if (!inv || inv.status !== 'active') return;
-        const matchesSession = sessionId && inv.sessionId === sessionId;
-        const matchesGroup = groupId && inv.groupId && inv.groupId === groupId;
-        if (matchesSession || matchesGroup) {
-          saveInvitationRecord(code, { ...inv, status: 'expired', expiredAt: now });
-        }
-      });
-    }
-
     function logUnauthorizedAttempt(tableNum, attemptedPhone, reason) {
       const entry = {
         table: tableNum,
@@ -697,138 +615,71 @@
       }
     }
 
-    function ensureGroupForSession(tableNum, rec) {
-      const now = Date.now();
-      if (rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
-        return groupsCache[rec.groupId];
-      }
-      const groupId = 'GRP-' + tableNum + '-' + now.toString(36).slice(-4).toUpperCase();
-      const groupRec = {
-        groupId,
-        sessionId: rec.sessionId,
-        tables: [tableNum],
-        primaryPhone: rec.ownerPhone || activeCustomerPhone || '',
-        authorizedPhones: { ...(rec.authorizedPhones || {}) },
-        status: 'active',
-        createdAt: now,
-        updatedAt: now
-      };
-      saveGroupRecord(groupId, groupRec);
-      saveTableRecord(tableNum, {
-        ...rec,
-        status: 'group',
-        groupId,
-        updatedAt: now
-      });
-      return groupRec;
+    function getActiveGroupForTable(tableNum = currentTable) {
+      const rec = getTableRecord(tableNum);
+      if (!rec || !rec.groupId) return null;
+      const grp = groupsCache[rec.groupId];
+      if (!grp || grp.status !== 'active') return null;
+      const linkedTables = Array.isArray(grp.tables) ? grp.tables.map(Number) : [];
+      if (!linkedTables.includes(Number(tableNum))) return null;
+      return { ...grp, tables: linkedTables, mainTable: Number(grp.mainTable || linkedTables[0] || tableNum) };
     }
 
-    function validateInvitationForGuest(tableNum, cleanPhone, rawInviteCode) {
-      const code = String(rawInviteCode || '').trim().toUpperCase();
-      if (!code) return { valid: false, reason: 'Missing invitation code' };
-
-      const inv = invitationsCache[code];
-      if (!inv || inv.status !== 'active') {
-        return { valid: false, reason: 'Invalid, revoked, or expired invitation code' };
-      }
-      if (normalizePhone(inv.guestPhone) !== cleanPhone) {
-        return { valid: false, reason: 'Invitation mobile number mismatch' };
-      }
-
-      const hostRec = getTableRecord(inv.hostTable || tableNum);
-      const groupActive = inv.groupId && groupsCache[inv.groupId] && groupsCache[inv.groupId].status === 'active';
-      const hostActive = hostRec && hostRec.status !== 'available' && hostRec.sessionId === inv.sessionId;
-
-      if (!groupActive && !hostActive) {
-        saveInvitationRecord(code, { ...inv, status: 'expired', expiredAt: Date.now() });
-        return { valid: false, reason: 'Host dining session is no longer active' };
-      }
-
-      const authMap = (groupActive && groupsCache[inv.groupId].authorizedPhones) || (hostRec && hostRec.authorizedPhones) || {};
-      if (authMap[cleanPhone] !== true) {
-        return { valid: false, reason: 'Guest mobile not authorized by host' };
-      }
-
-      return { valid: true, invitation: inv };
+    function isMainOrderingTableInGroup(tableNum = currentTable) {
+      const grp = getActiveGroupForTable(tableNum);
+      if (!grp) return false;
+      return Number(grp.mainTable) === Number(tableNum);
     }
 
-    function isAuthorizedForTable(tableNum, phone, inviteCode = '') {
+    function isSecondaryTableInGroup(tableNum = currentTable) {
+      const grp = getActiveGroupForTable(tableNum);
+      if (!grp) return false;
+      return Number(grp.mainTable) !== Number(tableNum);
+    }
+
+    function isAuthorizedForTable(tableNum, phone) {
       const clean = normalizePhone(phone);
       if (clean.length < 10) return false;
       const rec = getTableRecord(tableNum);
       if (!rec || rec.status === 'available' || !rec.sessionId) return true;
       if (rec.ownerPhone === clean) return true;
-      if (rec.authorizedPhones && rec.authorizedPhones[clean] === true) return true;
 
-      if (rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
-        const grp = groupsCache[rec.groupId];
-        if (grp.primaryPhone === clean) return true;
-        if (grp.authorizedPhones && grp.authorizedPhones[clean] === true) return true;
-      }
-
-      if (inviteCode) {
-        const check = validateInvitationForGuest(tableNum, clean, inviteCode);
-        if (check.valid) return true;
+      const grp = getActiveGroupForTable(tableNum);
+      if (grp) {
+        if (grp.primaryPhone && grp.primaryPhone === clean) return true;
+        const mainRec = getTableRecord(grp.mainTable);
+        if (mainRec && mainRec.ownerPhone === clean) return true;
       }
       return false;
     }
 
-    async function claimOrVerifyTableSession(tableNum, phone, name = '', inviteCode = '') {
+    async function claimOrVerifyTableSession(tableNum, phone, name = '') {
       const clean = normalizePhone(phone);
       if (clean.length < 10) return { ok: false, message: 'Enter a valid 10-digit mobile number.' };
+
+      const grp = getActiveGroupForTable(tableNum);
+      if (grp && Number(grp.mainTable) !== Number(tableNum)) {
+        return { ok: false, secondary: true, message: SECONDARY_GROUP_MSG };
+      }
 
       const existingRec = getTableRecord(tableNum);
       const isOccupied = existingRec && (existingRec.status === 'occupied' || existingRec.status === 'group') && existingRec.sessionId;
 
       if (isOccupied) {
-        const isOwner = existingRec.ownerPhone === clean;
-        const isAlreadyAuthGuest = existingRec.authorizedPhones && existingRec.authorizedPhones[clean] === true;
+        if (!isAuthorizedForTable(tableNum, clean)) {
+          logUnauthorizedAttempt(tableNum, clean, 'Occupied table mobile mismatch');
+          return { ok: false, occupied: true, message: OCCUPIED_MSG };
+        }
 
-        if (!isOwner && !isAlreadyAuthGuest) {
-          const invCheck = validateInvitationForGuest(tableNum, clean, inviteCode);
-          if (!invCheck.valid) {
-            logUnauthorizedAttempt(tableNum, clean, invCheck.reason || 'Occupied table unauthorized attempt');
-            return { ok: false, occupied: true, message: OCCUPIED_MSG };
-          }
-
-          const grp = ensureGroupForSession(existingRec.table || tableNum, existingRec);
-          const updatedAuth = { ...(existingRec.authorizedPhones || {}), [clean]: true };
-          const nextRec = {
-            ...existingRec,
-            status: 'group',
-            groupId: grp.groupId,
-            authorizedPhones: updatedAuth,
-            updatedAt: Date.now()
-          };
-          saveTableRecord(tableNum, nextRec);
-
-          const nextTables = Array.from(new Set([...(grp.tables || [tableNum]), tableNum])).sort((a, b) => a - b);
-          saveGroupRecord(grp.groupId, {
-            ...grp,
-            tables: nextTables,
-            authorizedPhones: { ...(grp.authorizedPhones || {}), [clean]: true },
-            updatedAt: Date.now()
-          });
-
-          const codeUpper = String(inviteCode || '').trim().toUpperCase();
-          if (codeUpper && invitationsCache[codeUpper]) {
-            saveInvitationRecord(codeUpper, {
-              ...invitationsCache[codeUpper],
-              status: 'used',
-              joinedTable: tableNum,
-              joinedAt: Date.now()
-            });
-          }
+        if (existingRec.ownerPhone === clean) {
+          saveTableRecord(tableNum, { ...existingRec, updatedAt: Date.now() });
+        }
+        if (grp && (!grp.primaryPhone || grp.primaryPhone === clean)) {
+          saveGroupRecord(grp.groupId, { ...grp, primaryPhone: clean, updatedAt: Date.now() });
         }
 
         saveCustomerProfile(clean, name);
-        const refreshed = getTableRecord(tableNum);
-        return {
-          ok: true,
-          restored: true,
-          sessionId: refreshed.sessionId,
-          groupId: refreshed.groupId || ''
-        };
+        return { ok: true, restored: true, sessionId: existingRec.sessionId, groupId: existingRec.groupId || '' };
       }
 
       const newSessionId = `SES-T${tableNum}-${Date.now().toString(36).toUpperCase()}`;
@@ -839,7 +690,6 @@
         groupId: '',
         ownerPhone: clean,
         ownerName: name || (customersCache[clean] && customersCache[clean].name) || '',
-        authorizedPhones: { [clean]: true },
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
@@ -857,7 +707,7 @@
           logUnauthorizedAttempt(tableNum, clean, 'Concurrent transaction lost');
           return { ok: false, occupied: true, message: OCCUPIED_MSG };
         }
-        if (committed.ownerPhone !== clean && !isAuthorizedForTable(tableNum, clean, inviteCode)) {
+        if (committed.ownerPhone !== clean) {
           logUnauthorizedAttempt(tableNum, clean, 'Concurrent session owned by another number');
           return { ok: false, occupied: true, message: OCCUPIED_MSG };
         }
@@ -878,7 +728,6 @@
         dbRef = db.ref("cnc_orders_live");
         tablesDbRef = db.ref("cnc_tables_live");
         groupsDbRef = db.ref("cnc_groups_live");
-        invitationsDbRef = db.ref("cnc_invitations_live");
         customersDbRef = db.ref("cnc_customers_live");
         menuDbRef = db.ref("cnc_menu_live");
         securityLogsDbRef = db.ref("cnc_security_logs");
@@ -905,12 +754,6 @@
           localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsCache));
           evaluateCurrentTableSessionState();
           syncLiveOrderUI();
-        });
-
-        invitationsDbRef.on("value", (snapshot) => {
-          const val = snapshot.val();
-          invitationsCache = (val && typeof val === 'object') ? val : {};
-          localStorage.setItem(INVITATIONS_KEY, JSON.stringify(invitationsCache));
         });
 
         customersDbRef.on("value", (snapshot) => {
@@ -941,37 +784,46 @@
 
     function evaluateCurrentTableSessionState() {
       const rec = getTableRecord(currentTable);
-      const occupied = rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId;
+      const grp = getActiveGroupForTable(currentTable);
+      const occupied = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId) || Boolean(grp);
       const dot = document.getElementById('tableStatusDot');
-      const heroGrp = document.getElementById('heroGroupBadge');
+      const secNotice = document.getElementById('secondaryTableNoticeSection');
+      const occSection = document.getElementById('occupiedBlockSection');
 
       if (dot) {
         dot.className = `w-2 h-2 rounded-full ${occupied ? 'bg-amber-400' : 'bg-emerald-400'}`;
       }
 
-      if (heroGrp) {
-        if (rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
-          heroGrp.textContent = `Group (${groupsCache[rec.groupId].tables.map(t => `T0${t}`).join(' + ')})`;
-          heroGrp.classList.remove('hidden');
-        } else {
-          heroGrp.classList.add('hidden');
-        }
+      if (grp && Number(grp.mainTable) !== Number(currentTable)) {
+        isSecondaryGroupTable = true;
+        tableAccessDenied = false;
+        accountGateLocked = false;
+        document.getElementById('secondaryTableNum').textContent = String(currentTable);
+        secNotice.classList.remove('hidden');
+        occSection.classList.add('hidden');
+        closeCartDrawer();
+        updateCartBar();
+        return;
       }
+
+      isSecondaryGroupTable = false;
+      secNotice.classList.add('hidden');
 
       if (!occupied) {
         tableAccessDenied = false;
-        document.getElementById('occupiedBlockSection').classList.add('hidden');
+        occSection.classList.add('hidden');
         return;
       }
 
       if (activeCustomerPhone && isAuthorizedForTable(currentTable, activeCustomerPhone)) {
         tableAccessDenied = false;
-        document.getElementById('occupiedBlockSection').classList.add('hidden');
+        occSection.classList.add('hidden');
       } else {
         tableAccessDenied = true;
         document.getElementById('occupiedBlockMessage').textContent = OCCUPIED_MSG;
-        document.getElementById('occupiedBlockSection').classList.remove('hidden');
+        occSection.classList.remove('hidden');
       }
+      updateCartBar();
     }
 
     function saveCustomerProfile(phone, name) {
@@ -1007,16 +859,16 @@
       const isOccupied = rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId;
       const validSession = activeCustomerPhone && activeCustomerPhone.length >= 10 && (!isOccupied || isAuthorizedForTable(currentTable, activeCustomerPhone));
 
-      if (!validSession) {
+      if (!validSession && !isSecondaryGroupTable) {
         accountGateLocked = true;
         if (closeBtn) closeBtn.classList.add('hidden');
         if (subEl) subEl.textContent = isOccupied
-          ? `Table 0${currentTable} already has an active dining session.`
+          ? `Enter the registered mobile number for Table 0${currentTable}.`
           : 'Enter your mobile number to start your table session.';
       } else {
         accountGateLocked = false;
         if (closeBtn) closeBtn.classList.remove('hidden');
-        if (subEl) subEl.textContent = 'Manage your account, place another order, or view past bills.';
+        if (subEl) subEl.textContent = 'Manage your account, order more food, or view past bills.';
       }
     }
 
@@ -1024,19 +876,6 @@
       const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
       const nameInput = document.getElementById('accountNameInput');
       const hintEl = document.getElementById('returningGuestHint');
-      const inviteWrap = document.getElementById('guestInviteCodeFieldWrap');
-      const submitBtn = document.getElementById('accountSubmitBtn');
-
-      const rec = getTableRecord(currentTable);
-      const isOccupied = rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId;
-      const isKnownMember = isOccupied && (rec.ownerPhone === clean || (rec.authorizedPhones && rec.authorizedPhones[clean] === true));
-
-      if (inviteWrap) {
-        inviteWrap.classList.toggle('hidden', !isOccupied || isKnownMember);
-      }
-      if (submitBtn) {
-        submitBtn.textContent = (isOccupied && !isKnownMember) ? 'JOIN DINING GROUP' : 'Continue To Menu';
-      }
 
       if (clean.length >= 10 && customersCache[clean]) {
         const prof = customersCache[clean];
@@ -1052,7 +891,6 @@
     function openAccountModal(isInitialGate = false) {
       const phoneInput = document.getElementById('accountPhoneInput');
       const nameInput = document.getElementById('accountNameInput');
-      const inviteInput = document.getElementById('accountInviteCodeInput');
       const alertEl = document.getElementById('accountModalAlert');
       if (alertEl && isInitialGate) alertEl.classList.add('hidden');
 
@@ -1064,7 +902,6 @@
         phoneInput.value = '';
         nameInput.value = '';
       }
-      if (inviteInput) inviteInput.value = '';
 
       syncGateCloseButton();
       onCustomerPhoneInput();
@@ -1082,26 +919,32 @@
       sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
       document.getElementById('accountPhoneInput').value = '';
       document.getElementById('accountNameInput').value = '';
-      document.getElementById('accountInviteCodeInput').value = '';
       document.getElementById('returningGuestHint').classList.add('hidden');
       updateAccountHeaderBadge();
       renderAccountDashboard();
       evaluateCurrentTableSessionState();
       syncLiveOrderUI();
-      openAccountModal(true);
+      if (!isSecondaryGroupTable) openAccountModal(true);
     }
 
     async function handleCustomerAccountSubmit(e) {
       e.preventDefault();
       const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
       const nameVal = document.getElementById('accountNameInput').value.trim();
-      const inviteCode = (document.getElementById('accountInviteCodeInput')?.value || '').trim();
       const alertEl = document.getElementById('accountModalAlert');
 
       if (clean.length < 10) return;
 
-      const gateResult = await claimOrVerifyTableSession(currentTable, clean, nameVal, inviteCode);
+      const gateResult = await claimOrVerifyTableSession(currentTable, clean, nameVal);
       if (!gateResult.ok) {
+        if (gateResult.secondary) {
+          isSecondaryGroupTable = true;
+          accountGateLocked = false;
+          document.getElementById('accountModal').classList.add('hidden');
+          evaluateCurrentTableSessionState();
+          syncLiveOrderUI();
+          return;
+        }
         tableAccessDenied = true;
         accountGateLocked = true;
         if (alertEl) {
@@ -1139,101 +982,34 @@
     }
 
     function placeNewOrderFromAccount() {
+      if (isSecondaryGroupTable) return;
       if (accountGateLocked || tableAccessDenied) return;
       document.getElementById('accountModal').classList.add('hidden');
       document.getElementById('completedOrderBanner').classList.add('hidden');
       scrollToMenu();
     }
 
+    function trackMyOrderClick() {
+      if (isSecondaryGroupTable) return;
+      if (!activeCustomerPhone || tableAccessDenied) {
+        openAccountModal(true);
+        return;
+      }
+      const sec = document.getElementById('liveOrderSection');
+      if (sec && !sec.classList.contains('hidden')) {
+        sec.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        openAccountModal(false);
+      }
+    }
+
     function placeAnotherOrderClick() {
+      if (isSecondaryGroupTable) return;
       if (tableAccessDenied || !activeCustomerPhone) {
         openAccountModal(true);
         return;
       }
       scrollToMenu();
-    }
-
-    function openGuestInviteModal() {
-      if (tableAccessDenied || !activeCustomerPhone) return;
-      document.getElementById('inviteGuestPhoneInput').value = '';
-      document.getElementById('inviteFormFeedback').classList.add('hidden');
-      document.getElementById('inviteCodeResultCard').classList.add('hidden');
-      document.getElementById('copyInviteBtnLabel').textContent = 'Copy';
-      latestGeneratedInvite = null;
-      document.getElementById('guestInviteModal').classList.remove('hidden');
-    }
-
-    function closeGuestInviteModal() {
-      document.getElementById('guestInviteModal').classList.add('hidden');
-    }
-
-    function authorizeGuestFromCustomer() {
-      const guestPhone = normalizePhone(document.getElementById('inviteGuestPhoneInput').value);
-      const feedbackEl = document.getElementById('inviteFormFeedback');
-
-      if (guestPhone.length !== 10) {
-        feedbackEl.textContent = 'Please enter a valid 10-digit mobile number.';
-        feedbackEl.classList.remove('hidden');
-        return;
-      }
-
-      const rec = getTableRecord(currentTable);
-      if (!rec || rec.status === 'available' || !rec.sessionId) return;
-
-      feedbackEl.classList.add('hidden');
-      const grp = ensureGroupForSession(currentTable, rec);
-      const nextRec = {
-        ...getTableRecord(currentTable),
-        status: 'group',
-        groupId: grp.groupId,
-        authorizedPhones: { ...(rec.authorizedPhones || {}), [guestPhone]: true },
-        updatedAt: Date.now()
-      };
-      saveTableRecord(currentTable, nextRec);
-
-      saveGroupRecord(grp.groupId, {
-        ...grp,
-        authorizedPhones: { ...(grp.authorizedPhones || {}), [guestPhone]: true },
-        updatedAt: Date.now()
-      });
-
-      const code = 'CNC-' + Math.floor(100000 + Math.random() * 900000);
-      const inviteRecord = {
-        code,
-        guestPhone,
-        hostPhone: normalizePhone(activeCustomerPhone),
-        hostTable: currentTable,
-        sessionId: rec.sessionId,
-        groupId: grp.groupId,
-        status: 'active',
-        createdAt: Date.now()
-      };
-      saveInvitationRecord(code, inviteRecord);
-      latestGeneratedInvite = inviteRecord;
-
-      document.getElementById('sessionInviteCodeText').textContent = code;
-      document.getElementById('copyInviteBtnLabel').textContent = 'Copy';
-      document.getElementById('inviteCodeResultCard').classList.remove('hidden');
-    }
-
-    function copyInvitationCode() {
-      if (!latestGeneratedInvite || !latestGeneratedInvite.code) return;
-      const text = latestGeneratedInvite.code;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      document.getElementById('copyInviteBtnLabel').textContent = 'Copied';
-    }
-
-    function shareInvitationCode() {
-      if (!latestGeneratedInvite || !latestGeneratedInvite.code) return;
-      const shareText = `Join my Cookies N Creams dining group using invitation code ${latestGeneratedInvite.code} with mobile number ${latestGeneratedInvite.guestPhone}.`;
-      if (navigator.share) {
-        navigator.share({ title: 'Cookies N Creams Group Invitation', text: shareText }).catch(() => {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareText).catch(() => {});
-        document.getElementById('copyInviteBtnLabel').textContent = 'Copied';
-      }
     }
 
     function renderAccountDashboard() {
@@ -1440,7 +1216,7 @@
                     </div>
                     <div class="mt-3 flex items-center justify-between">
                       <span class="font-display text-2xl text-cncAccent tracking-wide">₹${item.price}</span>
-                      ${qty === 0 ? `
+                      ${isSecondaryGroupTable ? '' : (qty === 0 ? `
                         <button type="button" onclick="updateCart('${item.id}', 1)" class="px-4 py-1.5 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
                           + Add
                         </button>
@@ -1450,7 +1226,7 @@
                           <span class="px-2.5">${qty}</span>
                           <button type="button" onclick="updateCart('${item.id}', 1)" class="px-3 py-1 hover:bg-cncAccent transition">+</button>
                         </div>
-                      `}
+                      `)}
                     </div>
                   </div>
                   ${item.image ? `
@@ -1466,6 +1242,7 @@
     }
 
     function updateCart(id, delta) {
+      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1497,7 +1274,7 @@
     function updateCartBar() {
       const { count, subtotal } = getCartSummary();
       const bar = document.getElementById('floatingCartBar');
-      if (count === 0 || tableAccessDenied) {
+      if (count === 0 || tableAccessDenied || isSecondaryGroupTable) {
         bar.classList.add('hidden');
       } else {
         bar.classList.remove('hidden');
@@ -1508,6 +1285,7 @@
     }
 
     function openCartDrawer() {
+      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1521,7 +1299,22 @@
 
     function renderCartDrawer() {
       const { items, subtotal, gst, total } = getCartSummary();
-      document.getElementById('modalTableSubtitle').textContent = `Table 0${currentTable} • Sent as a separate kitchen order`;
+      const destWrap = document.getElementById('destinationTableSelectWrap');
+      const destSelect = document.getElementById('destinationTableSelect');
+
+      if (isMainOrderingTableInGroup(currentTable)) {
+        const grp = getActiveGroupForTable(currentTable);
+        destWrap.classList.remove('hidden');
+        const prevVal = destSelect.value;
+        destSelect.innerHTML = grp.tables.map(tNum => `<option value="${tNum}">Table 0${tNum}</option>`).join('');
+        if (prevVal && grp.tables.includes(Number(prevVal))) destSelect.value = prevVal;
+        else destSelect.value = String(currentTable);
+        document.getElementById('modalTableSubtitle').textContent = `Main Table 0${currentTable} • Choose destination table for this order`;
+      } else {
+        destWrap.classList.add('hidden');
+        document.getElementById('modalTableSubtitle').textContent = `Table 0${currentTable} • Sent as a separate kitchen order`;
+      }
+
       document.getElementById('cartItemsList').innerHTML = items.map(item => `
         <div class="flex items-center justify-between gap-3 bg-cncBg/60 p-3 rounded-xl border border-cncCream/10">
           <div class="min-w-0">
@@ -1543,24 +1336,16 @@
       document.getElementById('drawerGrandTotal').textContent = `₹${total}`;
     }
 
-    function getActiveGroupForTable(tableNum = currentTable) {
-      const rec = getTableRecord(tableNum);
-      if (!rec || !rec.groupId) return null;
-      const grp = groupsCache[rec.groupId];
-      if (!grp || grp.status !== 'active') return null;
-      return grp;
-    }
-
     function getActiveSessionOrders() {
       const orders = getAllOrders();
       const rec = getTableRecord(currentTable);
       const grp = getActiveGroupForTable(currentTable);
 
       if (grp) {
-        return orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === grp.groupId || (grp.tables || []).includes(o.table)));
+        return orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === grp.groupId || grp.tables.includes(Number(o.table))));
       }
       if (rec && rec.sessionId && (rec.status === 'occupied' || rec.status === 'group')) {
-        return orders.filter(o => o.status !== 'Paid' && (o.sessionId === rec.sessionId || o.table === currentTable));
+        return orders.filter(o => o.status !== 'Paid' && (o.sessionId === rec.sessionId || Number(o.table) === Number(currentTable)));
       }
       return [];
     }
@@ -1595,6 +1380,7 @@
     }
 
     async function placeTableOrder() {
+      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1617,6 +1403,12 @@
 
       const rec = getTableRecord(currentTable);
       const grp = getActiveGroupForTable(currentTable);
+      let targetTable = currentTable;
+      if (grp && Number(grp.mainTable) === Number(currentTable)) {
+        const chosen = parseInt(document.getElementById('destinationTableSelect')?.value || currentTable, 10);
+        if (grp.tables.includes(chosen)) targetTable = chosen;
+      }
+
       const note = document.getElementById('kitchenNoteInput').value.trim();
       const custProfile = customersCache[cleanPhone] || {};
       const orderNum = 'CNC-' + Math.floor(100 + Math.random() * 900);
@@ -1625,8 +1417,9 @@
 
       const newOrder = {
         id: orderNum,
-        table: currentTable,
-        sessionId: rec.sessionId,
+        table: targetTable,
+        orderedFromTable: currentTable,
+        sessionId: grp ? grp.sessionId : rec.sessionId,
         groupSessionId: grp ? grp.groupId : '',
         customerPhone: cleanPhone,
         customerName: custProfile.name || rec.ownerName || '',
@@ -1657,7 +1450,7 @@
     function syncLiveOrderUI() {
       evaluateCurrentTableSessionState();
       const liveSec = document.getElementById('liveOrderSection');
-      if (tableAccessDenied) {
+      if (tableAccessDenied || isSecondaryGroupTable) {
         liveSec.classList.add('hidden');
         return;
       }
@@ -1675,24 +1468,15 @@
       document.getElementById('completedOrderBanner').classList.add('hidden');
       liveSec.classList.remove('hidden');
 
-      document.getElementById('liveSessionPill').textContent = grp ? 'Group Dining Active' : 'Active Table Session';
-      document.getElementById('liveSessionIdLabel').textContent = grp ? `Group: ${grp.groupId}` : `Session: ${rec.sessionId}`;
+      document.getElementById('liveSessionPill').textContent = 'Active Session';
+      document.getElementById('liveSessionIdLabel').textContent = `Session: ${grp ? grp.sessionId : rec.sessionId}`;
 
-      const grpBadge = document.getElementById('liveGroupBadgeLabel');
-      if (grp) {
-        grpBadge.textContent = `Tables ${grp.tables.map(t => `0${t}`).join(' & ')}`;
-        grpBadge.classList.remove('hidden');
-        document.getElementById('liveSessionHeadline').textContent = `Group Bill • Tables ${grp.tables.map(t => `0${t}`).join(', ')}`;
-        document.getElementById('liveSessionSubtext').textContent = `Order independently from any linked table • ${sessionOrders.length} active order(s) combined in one bill`;
-      } else {
-        grpBadge.classList.add('hidden');
-        document.getElementById('liveSessionHeadline').textContent = `Table 0${currentTable} • ${sessionOrders.length} Active Order(s)`;
-        document.getElementById('liveSessionSubtext').textContent = 'Each order tracks separately in the kitchen and rolls into one final bill';
-      }
+      document.getElementById('liveSessionHeadline').textContent = `Table 0${currentTable} • ${sessionOrders.length} Active Order(s)`;
+      document.getElementById('liveSessionSubtext').textContent = 'Each order tracks separately with live preparation status';
 
       const ordersContainer = document.getElementById('individualOrdersList');
       if (!sessionOrders.length) {
-        ordersContainer.innerHTML = `<div class="col-span-full bg-cncBg/60 border border-cncCream/10 rounded-2xl p-4 text-xs text-cncCreamDim">Session active. Browse the menu and tap <strong>Place Order</strong> to send your first order.</div>`;
+        ordersContainer.innerHTML = `<div class="col-span-full bg-cncBg/60 border border-cncCream/10 rounded-2xl p-4 text-xs text-cncCreamDim">Session active. Tap <strong>Order More Food</strong> to place your order.</div>`;
       } else {
         ordersContainer.innerHTML = sessionOrders.map(ord => {
           const isDone = ord.status === 'Ready' || ord.status === 'Served';
@@ -1721,16 +1505,6 @@
       }
 
       const billData = getConsolidatedBillData();
-      const grpBox = document.getElementById('groupBreakdownBox');
-      if (billData.isGroup) {
-        grpBox.classList.remove('hidden');
-        document.getElementById('groupBreakdownRows').innerHTML = billData.tables.map(tNum =>
-          `<div class="flex justify-between"><span>Table 0${tNum} Subtotal</span><span class="font-bold text-cncAccent">₹${billData.tableSubtotals[tNum] || 0}</span></div>`
-        ).join('') + `<div class="flex justify-between pt-1 border-t border-cncCream/10"><span>GST (5%)</span><span>₹${billData.gst}</span></div>`;
-      } else {
-        grpBox.classList.add('hidden');
-      }
-
       document.getElementById('liveOrderTotal').textContent = `₹${billData.total}`;
     }
 
@@ -1754,6 +1528,7 @@
     setInterval(tickAllOrderTimers, 1000);
 
     function openCheckoutModal() {
+      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1761,15 +1536,9 @@
       const bill = getConsolidatedBillData();
       if (!bill.orders.length) return;
 
-      document.getElementById('checkoutTitle').textContent = bill.isGroup ? 'Settle Consolidated Group Bill' : 'Settle Final Table Bill';
-      document.getElementById('checkoutTableLabel').textContent = bill.isGroup
-        ? `Tables ${bill.tables.map(t => `0${t}`).join(' & ')} • ${bill.orders.length} Orders Consolidated`
-        : `Table 0${currentTable} • ${bill.orders.length} Order(s) Consolidated`;
-
-      const lines = bill.isGroup
-        ? bill.tables.map(t => `<div>Table 0${t} Subtotal: <strong>₹${bill.tableSubtotals[t] || 0}</strong></div>`).join('')
-        : `<div>Orders Subtotal: <strong>₹${bill.subtotal}</strong></div>`;
-      document.getElementById('checkoutBreakdownSummary').innerHTML = `${lines}<div>GST (5%): <strong>₹${bill.gst}</strong></div>`;
+      document.getElementById('checkoutTitle').textContent = 'Settle Final Bill';
+      document.getElementById('checkoutTableLabel').textContent = `Table 0${currentTable} • ${bill.orders.length} Order(s) Consolidated`;
+      document.getElementById('checkoutBreakdownSummary').innerHTML = `<div>Orders Subtotal: <strong>₹${bill.subtotal}</strong></div><div>GST (5%): <strong>₹${bill.gst}</strong></div>`;
       document.getElementById('checkoutAmountDisplay').textContent = `₹${bill.total}`;
 
       selectPaymentMethod('UPI');
@@ -1810,7 +1579,6 @@
       const bill = getConsolidatedBillData();
       if (!bill.orders.length) return;
 
-      const rec = getTableRecord(currentTable);
       const paidAt = Date.now();
       const targetOrderIds = new Set(bill.orders.map(o => o.id));
       const orders = [...getAllOrders()];
@@ -1839,7 +1607,6 @@
       };
 
       saveAllOrders(orders);
-      expireInvitationsForSession(rec.sessionId, bill.groupId);
 
       if (bill.isGroup && bill.groupId) {
         const grp = { ...groupsCache[bill.groupId], status: 'closed', paidAt, paymentMethod: selectedPayment };
@@ -1978,6 +1745,7 @@
       window.history.replaceState({}, '', url);
       applyTableLabels();
       evaluateCurrentTableSessionState();
+      renderMenu();
       updateCartBar();
       syncLiveOrderUI();
       closeTableSwitcher();
@@ -1992,15 +1760,14 @@
       if (e.key === TABLES_KEY && !tablesDbRef) {
         tablesCache = loadJsonSafe(TABLES_KEY, {});
         evaluateCurrentTableSessionState();
+        renderMenu();
         syncLiveOrderUI();
       }
       if (e.key === GROUPS_KEY && !groupsDbRef) {
         groupsCache = loadJsonSafe(GROUPS_KEY, {});
         evaluateCurrentTableSessionState();
+        renderMenu();
         syncLiveOrderUI();
-      }
-      if (e.key === INVITATIONS_KEY && !invitationsDbRef) {
-        invitationsCache = loadJsonSafe(INVITATIONS_KEY, {});
       }
       if (e.key === MENU_KEY && !menuDbRef) loadMenu();
       if (e.key === CUSTOMERS_KEY && !customersDbRef) {
@@ -2143,8 +1910,10 @@
     syncLiveOrderUI();
 
     const currentRecOnBoot = getTableRecord(currentTable);
-    const occupiedOnBoot = currentRecOnBoot && (currentRecOnBoot.status === 'occupied' || currentRecOnBoot.status === 'group') && currentRecOnBoot.sessionId;
-    if (!activeCustomerPhone || activeCustomerPhone.length < 10 || (occupiedOnBoot && !isAuthorizedForTable(currentTable, activeCustomerPhone))) {
+    const grpOnBoot = getActiveGroupForTable(currentTable);
+    const secondaryOnBoot = Boolean(grpOnBoot && Number(grpOnBoot.mainTable) !== Number(currentTable));
+    const occupiedOnBoot = !secondaryOnBoot && currentRecOnBoot && (currentRecOnBoot.status === 'occupied' || currentRecOnBoot.status === 'group') && currentRecOnBoot.sessionId;
+    if (!secondaryOnBoot && (!activeCustomerPhone || activeCustomerPhone.length < 10 || (occupiedOnBoot && !isAuthorizedForTable(currentTable, activeCustomerPhone)))) {
       openAccountModal(true);
     }
   </script>
