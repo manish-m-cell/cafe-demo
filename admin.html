@@ -458,11 +458,18 @@
     }
 
     function saveOrders(orders) {
-      cloudOrdersCache = orders;
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      if (ordersDbRef) ordersDbRef.set(orders);
-      renderAdminDashboard();
-    }
+  cloudOrdersCache = orders;
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  if (ordersDbRef) {
+    orders.forEach(ord => {
+      if (ord && ord.id) {
+        const cleanOrd = JSON.parse(JSON.stringify(ord, (k, v) => (v === null ? "" : v)));
+        ordersDbRef.child(ord.id).set(cleanOrd).catch(err => console.error("Order sync error:", err));
+      }
+    });
+  }
+  renderAdminDashboard();
+}
 
     function getTableRecord(tableNum) {
       return tablesCache[`table_${tableNum}`] || { table: tableNum, status: 'available' };
