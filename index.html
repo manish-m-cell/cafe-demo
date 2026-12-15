@@ -423,6 +423,12 @@
         <button id="accountSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
           Continue To Menu
         </button>
+
+        <div id="modalLogoutRow" class="hidden pt-1 flex justify-center">
+          <button id="modalLogoutBtn" type="button" onclick="logoutCustomerAccount()" class="px-4 py-1.5 rounded-xl bg-cncCard hover:bg-rose-500/20 border border-cncCream/15 text-xs font-semibold text-cncCreamDim hover:text-rose-300 transition cursor-pointer">
+            Logout
+          </button>
+        </div>
       </form>
 
       <div id="accountDashboardSection" class="hidden space-y-4 pt-4 border-t border-cncCream/10">
@@ -432,9 +438,6 @@
             <div id="accountVisitSummary" class="text-[11px] text-cncCreamDim mt-0.5"></div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="logoutCustomerAccount()" class="px-3 py-2 rounded-xl bg-cncCard hover:bg-rose-500/20 border border-cncCream/15 text-xs font-semibold text-cncCreamDim hover:text-rose-300 transition cursor-pointer">
-              Clear Browser Number
-            </button>
             <button type="button" onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
               Order More Food
             </button>
@@ -815,6 +818,7 @@
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
           localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(cloudOrdersCache));
           releaseExpiredEmptyHolds().then(() => {
+            syncMobileGateLockState();
             evaluateCurrentTableSessionState();
             syncLiveOrderUI();
             renderAccountDashboard();
@@ -826,6 +830,7 @@
           tablesCache = (val && typeof val === 'object') ? val : {};
           localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
           releaseExpiredEmptyHolds().then(() => {
+            syncMobileGateLockState();
             evaluateCurrentTableSessionState();
             syncLiveOrderUI();
           });
@@ -835,6 +840,7 @@
           const val = snapshot.val();
           groupsCache = (val && typeof val === 'object') ? val : {};
           localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsCache));
+          syncMobileGateLockState();
           evaluateCurrentTableSessionState();
           syncLiveOrderUI();
         });
@@ -922,6 +928,14 @@
         sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
         localStorage.removeItem(CUSTOMER_PHONE_PERSIST_KEY);
       }
+      syncModalLogoutVisibility();
+    }
+
+    function syncModalLogoutVisibility() {
+      const row = document.getElementById('modalLogoutRow');
+      if (!row) return;
+      const hasSaved = Boolean(activeCustomerPhone && activeCustomerPhone.length >= 10);
+      row.classList.toggle('hidden', !hasSaved);
     }
 
     function updateAccountHeaderBadge() {
@@ -982,6 +996,7 @@
       if (codeInput) codeInput.value = '';
 
       syncMobileGateLockState();
+      syncModalLogoutVisibility();
       onCustomerPhoneInput();
       renderAccountDashboard();
       document.getElementById('accountModal').classList.remove('hidden');
@@ -999,6 +1014,7 @@
       document.getElementById('accountNameInput').value = '';
       document.getElementById('accountOrderCodeInput').value = '';
       document.getElementById('returningGuestHint').classList.add('hidden');
+      syncMobileGateLockState();
       updateAccountHeaderBadge();
       renderAccountDashboard();
       evaluateCurrentTableSessionState();
@@ -1023,6 +1039,7 @@
           alertEl.classList.remove('hidden');
         }
         syncMobileGateLockState();
+        syncModalLogoutVisibility();
         evaluateCurrentTableSessionState();
         syncLiveOrderUI();
         return;
@@ -1872,6 +1889,7 @@
     loadMenu();
     releaseExpiredEmptyHolds().then(() => {
       syncMobileGateLockState();
+      syncModalLogoutVisibility();
       evaluateCurrentTableSessionState();
       updateCartBar();
       syncLiveOrderUI();
