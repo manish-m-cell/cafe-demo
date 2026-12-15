@@ -2,7 +2,7 @@
 <html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>COOKIES N CREAMS — In-Cafe Table Ordering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,39 +52,45 @@
     .hero-glow {
       background: radial-gradient(circle at 50% 42%, rgba(244, 238, 219, 0.08) 0%, rgba(34, 36, 40, 0) 68%);
     }
-    .cnc-hold-tooltip {
+    #scrollProgressBar {
       position: fixed;
-      z-index: 70;
-      max-width: 250px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: #2B2E34;
-      color: #F4EEDB;
-      border: 1px solid rgba(226, 184, 107, 0.45);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-      font-size: 11.5px;
-      line-height: 1.4;
-      font-weight: 500;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #E2B86B, #F4EEDB);
+      transition: width 0.08s linear;
       pointer-events: none;
+    }
+    .reveal-item {
       opacity: 0;
-      transform: translate(-50%, calc(-100% - 10px)) scale(0.96);
-      transition: opacity 0.14s ease, transform 0.14s ease;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
-    .cnc-hold-tooltip.is-visible {
+    .reveal-item.is-visible {
       opacity: 1;
-      transform: translate(-50%, calc(-100% - 12px)) scale(1);
+      transform: translateY(0);
     }
-    .hold-tooltip-target {
-      touch-action: manipulation;
-      -webkit-touch-callout: none;
-      user-select: none;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      #scrollProgressBar {
+        transition: none !important;
+      }
+      #heroLogoWrapper {
+        transform: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body class="antialiased selection:bg-cncCream selection:text-cncBg pb-28">
+  <div id="scrollProgressBar" aria-hidden="true"></div>
 
   <!-- Sticky Top Bar -->
   <header class="fixed top-0 inset-x-0 z-40 glass-nav">
@@ -109,7 +115,7 @@
     </div>
   </header>
 
-  <!-- Scrollytelling Hero Section -->
+  <!-- Simplified Hero Section (One Clear Action: Explore the menu) -->
   <section id="top" class="relative pt-24 pb-12 px-4 hero-glow overflow-hidden">
     <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cncSurface/90 border border-cncCream/10 text-[11px] uppercase tracking-[0.2em] text-cncCreamDim mb-6">
@@ -133,34 +139,11 @@
         Freshly baked indulgence, artisanal thickshakes, wood-fired style pizzas, and sizzling wok favorites — ordered straight from your table and prepared fresh to order.
       </p>
 
-      <!-- Three Simple Customer Actions -->
-      <div class="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-2xl">
-        <button type="button" onclick="scrollToMenu()" class="bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">View Menu</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Browse food & drinks</div>
-        </button>
-        <button type="button" onclick="trackMyOrderClick()" class="bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">Track My Order</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Live status & timer</div>
-        </button>
-        <button type="button"
-          data-hold-tooltip="Click this if you want to order more food."
-          onclick="placeAnotherOrderClick()"
-          class="hold-tooltip-target bg-cncSurface/85 hover:border-cncAccent border border-cncCream/10 rounded-2xl p-3.5 text-center transition cursor-pointer">
-          <div class="font-display text-2xl sm:text-3xl text-cncAccent tracking-wide">Order More Food</div>
-          <div class="text-[11px] sm:text-xs text-cncCreamDim mt-1">Add more in session</div>
+      <div class="mt-7">
+        <button type="button" onclick="scrollToMenu()" class="px-7 py-3.5 rounded-2xl bg-cncCream hover:bg-cncAccent text-cncBg font-extrabold text-xs sm:text-sm uppercase tracking-wider transition shadow-lg cursor-pointer">
+          Explore the menu
         </button>
       </div>
-    </div>
-  </section>
-
-  <!-- Secondary Connected Table Notice (Menu viewing allowed; independent ordering disabled) -->
-  <section id="secondaryTableNoticeSection" class="hidden max-w-5xl mx-auto px-4 mb-8">
-    <div class="bg-cncSurface border border-cncAccent/40 rounded-3xl p-5 text-center space-y-2 shadow-xl">
-      <div class="font-display text-2xl tracking-wide text-cncAccent">TABLE 0<span id="secondaryTableNum">2</span></div>
-      <p class="text-sm text-cncCream max-w-xl mx-auto leading-relaxed">
-        Your tables are currently connected. Please ask the main person or our staff to place your order.
-      </p>
     </div>
   </section>
 
@@ -173,43 +156,42 @@
       </p>
       <div class="pt-2 flex flex-wrap justify-center gap-2.5">
         <button type="button" onclick="openAccountModal(true)" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Enter Registered Mobile
+          Enter Mobile & Order Code
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Live Active Session & Track My Order / Order More Food -->
-  <section id="liveOrderSection" class="hidden max-w-5xl mx-auto px-4 mb-8">
-    <div class="bg-cncSurface border border-cncAccent/35 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+  <!-- Table Ready / Live Order Tracker Section -->
+  <section id="liveOrderSection" class="max-w-5xl mx-auto px-4 mb-8">
+    <div class="bg-cncSurface border border-cncCream/15 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cncCream/10 pb-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="liveSessionPill" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-              Active Session
+              Table ready
             </span>
-            <span id="liveSessionIdLabel" class="text-xs font-mono text-cncCreamDim"></span>
           </div>
           <h2 id="liveSessionHeadline" class="font-display text-2xl sm:text-3xl tracking-wide text-cncCream mt-2">
-            Track My Order
+            No orders yet
           </h2>
-          <p id="liveSessionSubtext" class="text-xs text-cncCreamDim mt-0.5"></p>
+          <p id="liveSessionSubtext" class="text-xs text-cncCreamDim mt-0.5">
+            Browse the menu and place your first order to begin.
+          </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="placeAnotherOrderBtn" type="button"
-            data-hold-tooltip="Click this if you want to order more food."
-            onclick="placeAnotherOrderClick()"
-            class="hold-tooltip-target px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-            Order More Food
+          <button id="primaryOrderActionBtn" type="button" onclick="scrollToMenu()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+            Explore the menu
           </button>
         </div>
       </div>
 
-      <!-- Individual Orders Tracked Separately -->
-      <div id="individualOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <!-- Individual Orders Tracked Separately (Shown only when orders exist) -->
+      <div id="individualOrdersList" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cncCream/10">
+      <!-- Bill Bar (Hidden when there are no active orders) -->
+      <div id="liveBillFooter" class="hidden flex-wrap items-center justify-between gap-3 pt-3 border-t border-cncCream/10">
         <div>
           <span class="text-xs text-cncCreamDim">Consolidated Bill Total (incl. 5% GST):</span>
           <span id="liveOrderTotal" class="ml-2 font-display text-3xl text-cncAccent tracking-wide">₹0</span>
@@ -240,7 +222,7 @@
           Download PDF Bill Again
         </button>
         <button type="button" onclick="startNewSession()" class="px-4 py-2.5 rounded-xl bg-cncSurface border border-cncCream/20 text-cncCream text-xs font-semibold hover:border-cncCream transition cursor-pointer">
-          Start New Session
+          Start New Order
         </button>
       </div>
     </div>
@@ -279,7 +261,7 @@
   </main>
 
   <!-- Zomato & Swiggy Direct Redirects -->
-  <footer class="max-w-5xl mx-auto px-4 mt-16 pt-10 border-t border-cncCream/10 text-center">
+  <footer class="max-w-5xl mx-auto px-4 mt-16 pt-10 border-t border-cncCream/10 text-center reveal-item">
     <p class="text-xs uppercase tracking-[0.2em] text-cncCreamDim">Craving Cookies N Creams at Home?</p>
     <h3 class="font-display text-3xl tracking-wide text-cncCream mt-1">Order Directly On Delivery Apps</h3>
     <div class="mt-5 flex flex-wrap justify-center gap-3.5">
@@ -329,14 +311,6 @@
       <div id="cartItemsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
 
       <div class="p-5 border-t border-cncCream/10 bg-cncBg/60 space-y-3">
-        <!-- Shown only when this table is the Main Ordering Table of an active group -->
-        <div id="destinationTableSelectWrap" class="hidden">
-          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Serve Order To Table</label>
-          <select id="destinationTableSelect"
-            class="w-full bg-cncSurface border border-cncAccent/40 rounded-xl px-3.5 py-2 text-xs font-semibold text-cncCream focus:outline-none">
-          </select>
-        </div>
-
         <div>
           <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Kitchen Note / Customizations (Optional)</label>
           <input id="kitchenNoteInput" type="text" placeholder="e.g., Less ice in shake, extra spicy..."
@@ -399,7 +373,7 @@
       </div>
 
       <div id="codInfoBox" class="hidden bg-cncBg/70 border border-cncCream/15 rounded-2xl p-4 text-xs text-cncCreamDim leading-relaxed">
-        Select <strong class="text-cncCream">Confirm Payment & Download PDF Bill</strong> below. The session will close and linked table(s) will be released immediately.
+        Select <strong class="text-cncCream">Confirm Payment & Download PDF Bill</strong> below. The session will close and the table will be released immediately.
       </div>
 
       <button type="button" onclick="completeBillPayment()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg font-extrabold text-sm uppercase tracking-wider transition shadow-lg cursor-pointer">
@@ -408,15 +382,15 @@
     </div>
   </div>
 
-  <!-- Mobile-Number Customer Account Modal -->
+  <!-- Mobile-Number Customer Account & Order Code Recovery Modal -->
   <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-5 max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
         <div>
           <h3 class="font-display text-2xl tracking-wide text-cncCream">Cookies N Creams Account</h3>
-          <p id="accountModalSubtitle" class="text-xs text-cncCreamDim">Enter your mobile number to continue to your table menu.</p>
+          <p id="accountModalSubtitle" class="text-xs text-cncCreamDim">Enter your mobile number (no OTP) to browse and order.</p>
         </div>
-        <button id="closeAccountModalBtn" type="button" onclick="closeAccountModal()" class="hidden w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+        <button id="closeAccountModalBtn" type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
       </div>
 
       <div id="accountModalAlert" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs text-rose-200 leading-relaxed"></div>
@@ -436,6 +410,16 @@
             class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
         </div>
 
+        <div id="orderCodeLookupWrap">
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Order Code (Optional — for another device)</label>
+          <input id="accountOrderCodeInput" type="text" placeholder="e.g., CNC-482163"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-cncCream placeholder-cncCreamDim/45 focus:outline-none focus:border-cncAccent" />
+        </div>
+
+        <p class="text-[11px] text-cncCreamDim/80 leading-relaxed">
+          Saved on this browser so refreshing or reopening restores your active order. Clearing browser data or using another device may require entering your mobile number and order code again.
+        </p>
+
         <button id="accountSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
           Continue To Menu
         </button>
@@ -449,7 +433,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="logoutCustomerAccount()" class="px-3 py-2 rounded-xl bg-cncCard hover:bg-rose-500/20 border border-cncCream/15 text-xs font-semibold text-cncCreamDim hover:text-rose-300 transition cursor-pointer">
-              Logout
+              Clear Browser Number
             </button>
             <button type="button" onclick="placeNewOrderFromAccount()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
               Order More Food
@@ -468,7 +452,7 @@
     </div>
   </div>
 
-  <!-- Table Switcher Modal -->
+  <!-- Table Switcher Modal (Only opens when URL has NO ?table=1..6 parameter) -->
   <div id="tableSwitcherModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
       <h3 class="font-display text-2xl tracking-wide text-cncCream">Preview Cafe Table (1–6)</h3>
@@ -497,14 +481,17 @@
     };
 
     const OCCUPIED_MSG = "This table is currently occupied. An active dining session already exists. Please contact staff for assistance or use another table.";
-    const SECONDARY_GROUP_MSG = "Your tables are currently connected. Please ask the main person or our staff to place your order.";
+    const EMPTY_HOLD_MS = 15 * 60 * 1000;
 
     const LOCAL_FALLBACK_KEY = 'cnc_orders_v1';
     const TABLES_KEY = 'cnc_tables_v1';
     const GROUPS_KEY = 'cnc_groups_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
+    const CUSTOMER_PHONE_PERSIST_KEY = 'cnc_saved_customer_phone_v1';
     const CUSTOMER_SESSION_KEY = 'cnc_customer_phone_v1';
     const MENU_KEY = 'cnc_menu_v1';
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let dbRef = null;
     let tablesDbRef = null;
@@ -517,10 +504,11 @@
     let tablesCache = {};
     let groupsCache = {};
     let customersCache = {};
-    let activeCustomerPhone = normalizePhone(sessionStorage.getItem(CUSTOMER_SESSION_KEY) || '');
-    let accountGateLocked = false;
+    let activeCustomerPhone = normalizePhone(
+      sessionStorage.getItem(CUSTOMER_SESSION_KEY) || localStorage.getItem(CUSTOMER_PHONE_PERSIST_KEY) || ''
+    );
     let tableAccessDenied = false;
-    let isSecondaryGroupTable = false;
+    let isCleaningExpiredHolds = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawTableParam = urlParams.get('table');
@@ -559,6 +547,20 @@
 
     function normalizePhone(raw) {
       return (raw || '').replace(/\D/g, '').slice(-10);
+    }
+
+    function normalizeOrderCode(raw) {
+      return String(raw || '').trim().toUpperCase();
+    }
+
+    function generateUniqueOrderCode(existingOrders = []) {
+      const used = new Set(existingOrders.map(o => normalizeOrderCode(o && o.id)));
+      let code = '';
+      for (let i = 0; i < 20; i++) {
+        code = 'CNC-' + String(Math.floor(100000 + Math.random() * 900000));
+        if (!used.has(code)) return code;
+      }
+      return 'CNC-' + String(Date.now()).slice(-6);
     }
 
     function sanitizeFirebasePayload(obj) {
@@ -615,83 +617,161 @@
       }
     }
 
+    function hasUnpaidOrdersForTable(tableNum, sessionId = '', groupId = '') {
+      const orders = getAllOrders();
+      return orders.some(o => {
+        if (!o || o.status === 'Paid') return false;
+        if (groupId && o.groupSessionId === groupId) return true;
+        if (sessionId && o.sessionId === sessionId) return true;
+        return Number(o.table) === Number(tableNum);
+      });
+    }
+
+    // Release empty table holds older than 15 minutes when no unpaid order exists.
+    // Never expires sessions that have unpaid orders; safe across reloads and concurrent updates.
+    async function releaseExpiredEmptyHolds(now = Date.now()) {
+      if (isCleaningExpiredHolds) return;
+      isCleaningExpiredHolds = true;
+      try {
+        const tableNums = [1, 2, 3, 4, 5, 6];
+        for (const tNum of tableNums) {
+          const rec = getTableRecord(tNum);
+          if (!rec || rec.status === 'available' || !rec.sessionId) continue;
+
+          const hasUnpaid = hasUnpaidOrdersForTable(tNum, rec.sessionId, rec.groupId || '');
+          if (hasUnpaid) continue;
+
+          const holdStart = Number(rec.holdStartedAt || rec.createdAt || rec.updatedAt || 0);
+          if (!holdStart || (now - holdStart) < EMPTY_HOLD_MS) continue;
+
+          if (tablesDbRef) {
+            await tablesDbRef.child(`table_${tNum}`).transaction((current) => {
+              if (!current || current.status === 'available' || !current.sessionId) return current;
+              const startTs = Number(current.holdStartedAt || current.createdAt || current.updatedAt || 0);
+              if (!startTs || (Date.now() - startTs) < EMPTY_HOLD_MS) return current;
+              const stillHasUnpaid = hasUnpaidOrdersForTable(tNum, current.sessionId, current.groupId || '');
+              if (stillHasUnpaid) return current;
+              return {
+                table: tNum,
+                status: 'available',
+                sessionId: '',
+                groupId: '',
+                ownerPhone: '',
+                ownerName: '',
+                holdStartedAt: 0,
+                updatedAt: Date.now()
+              };
+            });
+            const snap = await tablesDbRef.child(`table_${tNum}`).get();
+            if (snap.exists()) {
+              tablesCache[`table_${tNum}`] = snap.val();
+              localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
+            }
+          } else {
+            saveTableRecord(tNum, {
+              table: tNum,
+              status: 'available',
+              sessionId: '',
+              groupId: '',
+              ownerPhone: '',
+              ownerName: '',
+              holdStartedAt: 0,
+              updatedAt: now
+            });
+          }
+        }
+      } finally {
+        isCleaningExpiredHolds = false;
+      }
+    }
+
     function getActiveGroupForTable(tableNum = currentTable) {
       const rec = getTableRecord(tableNum);
       if (!rec || !rec.groupId) return null;
       const grp = groupsCache[rec.groupId];
       if (!grp || grp.status !== 'active') return null;
-      const linkedTables = Array.isArray(grp.tables) ? grp.tables.map(Number) : [];
-      if (!linkedTables.includes(Number(tableNum))) return null;
-      return { ...grp, tables: linkedTables, mainTable: Number(grp.mainTable || linkedTables[0] || tableNum) };
+      const linked = Array.isArray(grp.tables) ? grp.tables.map(Number) : [];
+      if (!linked.includes(Number(tableNum))) return null;
+      return { ...grp, tables: linked };
     }
 
-    function isMainOrderingTableInGroup(tableNum = currentTable) {
-      const grp = getActiveGroupForTable(tableNum);
-      if (!grp) return false;
-      return Number(grp.mainTable) === Number(tableNum);
-    }
-
-    function isSecondaryTableInGroup(tableNum = currentTable) {
-      const grp = getActiveGroupForTable(tableNum);
-      if (!grp) return false;
-      return Number(grp.mainTable) !== Number(tableNum);
-    }
-
-    function isAuthorizedForTable(tableNum, phone) {
-      const clean = normalizePhone(phone);
-      if (clean.length < 10) return false;
+    function matchesActiveTableSession(tableNum, phone, orderCode = '') {
+      const cleanPhone = normalizePhone(phone);
+      const cleanCode = normalizeOrderCode(orderCode);
       const rec = getTableRecord(tableNum);
-      if (!rec || rec.status === 'available' || !rec.sessionId) return true;
-      if (rec.ownerPhone === clean) return true;
+      if (!rec || rec.status === 'available' || !rec.sessionId) return false;
 
       const grp = getActiveGroupForTable(tableNum);
-      if (grp) {
-        if (grp.primaryPhone && grp.primaryPhone === clean) return true;
-        const mainRec = getTableRecord(grp.mainTable);
-        if (mainRec && mainRec.ownerPhone === clean) return true;
+      const orders = getAllOrders().filter(o => {
+        if (!o || o.status === 'Paid') return false;
+        if (grp) return o.groupSessionId === grp.groupId || grp.tables.includes(Number(o.table));
+        return o.sessionId === rec.sessionId || Number(o.table) === Number(tableNum);
+      });
+
+      if (cleanCode) {
+        return orders.some(o => normalizeOrderCode(o.id) === cleanCode && (!cleanPhone || normalizePhone(o.customerPhone) === cleanPhone));
       }
-      return false;
+
+      if (!cleanPhone || cleanPhone.length < 10) return false;
+      if (rec.ownerPhone && normalizePhone(rec.ownerPhone) === cleanPhone) return true;
+      return orders.some(o => normalizePhone(o.customerPhone) === cleanPhone);
     }
 
-    async function claimOrVerifyTableSession(tableNum, phone, name = '') {
-      const clean = normalizePhone(phone);
-      if (clean.length < 10) return { ok: false, message: 'Enter a valid 10-digit mobile number.' };
-
-      const grp = getActiveGroupForTable(tableNum);
-      if (grp && Number(grp.mainTable) !== Number(tableNum)) {
-        return { ok: false, secondary: true, message: SECONDARY_GROUP_MSG };
+    // Does NOT occupy or create a table session on QR scan or mobile entry alone.
+    // Only verifies if an active session exists and checks mobile/order-code match.
+    async function verifyExistingTableAccess(tableNum, phone, name = '', orderCode = '') {
+      await releaseExpiredEmptyHolds();
+      const cleanPhone = normalizePhone(phone);
+      const cleanCode = normalizeOrderCode(orderCode);
+      if (cleanPhone.length < 10) {
+        return { ok: false, message: 'Enter a valid 10-digit mobile number.' };
       }
 
-      const existingRec = getTableRecord(tableNum);
-      const isOccupied = existingRec && (existingRec.status === 'occupied' || existingRec.status === 'group') && existingRec.sessionId;
+      saveCustomerProfile(cleanPhone, name);
 
-      if (isOccupied) {
-        if (!isAuthorizedForTable(tableNum, clean)) {
-          logUnauthorizedAttempt(tableNum, clean, 'Occupied table mobile mismatch');
-          return { ok: false, occupied: true, message: OCCUPIED_MSG };
-        }
+      const rec = getTableRecord(tableNum);
+      const isOccupied = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId);
 
-        if (existingRec.ownerPhone === clean) {
-          saveTableRecord(tableNum, { ...existingRec, updatedAt: Date.now() });
-        }
-        if (grp && (!grp.primaryPhone || grp.primaryPhone === clean)) {
-          saveGroupRecord(grp.groupId, { ...grp, primaryPhone: clean, updatedAt: Date.now() });
-        }
-
-        saveCustomerProfile(clean, name);
-        return { ok: true, restored: true, sessionId: existingRec.sessionId, groupId: existingRec.groupId || '' };
+      if (!isOccupied) {
+        return { ok: true, occupied: false, restored: false };
       }
 
-      const newSessionId = `SES-T${tableNum}-${Date.now().toString(36).toUpperCase()}`;
+      if (matchesActiveTableSession(tableNum, cleanPhone, cleanCode)) {
+        return { ok: true, occupied: true, restored: true };
+      }
+
+      logUnauthorizedAttempt(tableNum, cleanPhone, cleanCode ? 'Order code/mobile mismatch on occupied table' : 'Occupied table mobile mismatch');
+      return { ok: false, occupied: true, message: OCCUPIED_MSG };
+    }
+
+    // Creates/claims the table session when the customer submits their first food order.
+    async function ensureTableSessionOnOrder(tableNum, phone, name = '') {
+      await releaseExpiredEmptyHolds();
+      const cleanPhone = normalizePhone(phone);
+      const rec = getTableRecord(tableNum);
+      const existingActive = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId);
+
+      if (existingActive) {
+        if (!matchesActiveTableSession(tableNum, cleanPhone)) {
+          logUnauthorizedAttempt(tableNum, cleanPhone, 'Order attempt on occupied table without matching session');
+          return { ok: false, message: OCCUPIED_MSG };
+        }
+        return { ok: true, sessionId: rec.sessionId, groupId: rec.groupId || '' };
+      }
+
+      const now = Date.now();
+      const internalSessionId = `SES-T${tableNum}-${now.toString(36).toUpperCase()}`;
+      const ownerName = name || (customersCache[cleanPhone] && customersCache[cleanPhone].name) || '';
       const freshRec = {
         table: tableNum,
         status: 'occupied',
-        sessionId: newSessionId,
+        sessionId: internalSessionId,
         groupId: '',
-        ownerPhone: clean,
-        ownerName: name || (customersCache[clean] && customersCache[clean].name) || '',
-        createdAt: Date.now(),
-        updatedAt: Date.now()
+        ownerPhone: cleanPhone,
+        ownerName,
+        holdStartedAt: now,
+        createdAt: now,
+        updatedAt: now
       };
 
       if (tablesDbRef) {
@@ -701,24 +781,22 @@
           }
           return freshRec;
         });
-        const afterSnap = await tablesDbRef.child(`table_${tableNum}`).get();
-        const committed = afterSnap.val();
-        if (!committed) {
-          logUnauthorizedAttempt(tableNum, clean, 'Concurrent transaction lost');
-          return { ok: false, occupied: true, message: OCCUPIED_MSG };
+        const snap = await tablesDbRef.child(`table_${tableNum}`).get();
+        const committed = snap.val();
+        if (!committed || !committed.sessionId) {
+          return { ok: false, message: OCCUPIED_MSG };
         }
-        if (committed.ownerPhone !== clean) {
-          logUnauthorizedAttempt(tableNum, clean, 'Concurrent session owned by another number');
-          return { ok: false, occupied: true, message: OCCUPIED_MSG };
+        if (committed.ownerPhone && normalizePhone(committed.ownerPhone) !== cleanPhone) {
+          logUnauthorizedAttempt(tableNum, cleanPhone, 'Concurrent session claimed by another mobile');
+          return { ok: false, message: OCCUPIED_MSG };
         }
         tablesCache[`table_${tableNum}`] = committed;
         localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
-      } else {
-        saveTableRecord(tableNum, freshRec);
+        return { ok: true, sessionId: committed.sessionId, groupId: committed.groupId || '' };
       }
 
-      saveCustomerProfile(clean, name);
-      return { ok: true, restored: false, sessionId: newSessionId, groupId: '' };
+      saveTableRecord(tableNum, freshRec);
+      return { ok: true, sessionId: internalSessionId, groupId: '' };
     }
 
     try {
@@ -736,16 +814,21 @@
           const val = snapshot.val();
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
           localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(cloudOrdersCache));
-          syncLiveOrderUI();
-          renderAccountDashboard();
+          releaseExpiredEmptyHolds().then(() => {
+            evaluateCurrentTableSessionState();
+            syncLiveOrderUI();
+            renderAccountDashboard();
+          });
         });
 
         tablesDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
           tablesCache = (val && typeof val === 'object') ? val : {};
           localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
-          evaluateCurrentTableSessionState();
-          syncLiveOrderUI();
+          releaseExpiredEmptyHolds().then(() => {
+            evaluateCurrentTableSessionState();
+            syncLiveOrderUI();
+          });
         });
 
         groupsDbRef.on("value", (snapshot) => {
@@ -785,43 +868,31 @@
     function evaluateCurrentTableSessionState() {
       const rec = getTableRecord(currentTable);
       const grp = getActiveGroupForTable(currentTable);
+      const sessionOrders = getActiveSessionOrders();
       const occupied = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId) || Boolean(grp);
       const dot = document.getElementById('tableStatusDot');
-      const secNotice = document.getElementById('secondaryTableNoticeSection');
       const occSection = document.getElementById('occupiedBlockSection');
 
       if (dot) {
         dot.className = `w-2 h-2 rounded-full ${occupied ? 'bg-amber-400' : 'bg-emerald-400'}`;
       }
 
-      if (grp && Number(grp.mainTable) !== Number(currentTable)) {
-        isSecondaryGroupTable = true;
-        tableAccessDenied = false;
-        accountGateLocked = false;
-        document.getElementById('secondaryTableNum').textContent = String(currentTable);
-        secNotice.classList.remove('hidden');
-        occSection.classList.add('hidden');
-        closeCartDrawer();
-        updateCartBar();
-        return;
-      }
-
-      isSecondaryGroupTable = false;
-      secNotice.classList.add('hidden');
-
-      if (!occupied) {
+      if (!occupied && !sessionOrders.length) {
         tableAccessDenied = false;
         occSection.classList.add('hidden');
         return;
       }
 
-      if (activeCustomerPhone && isAuthorizedForTable(currentTable, activeCustomerPhone)) {
+      if (activeCustomerPhone && matchesActiveTableSession(currentTable, activeCustomerPhone)) {
         tableAccessDenied = false;
         occSection.classList.add('hidden');
-      } else {
+      } else if (occupied) {
         tableAccessDenied = true;
         document.getElementById('occupiedBlockMessage').textContent = OCCUPIED_MSG;
         occSection.classList.remove('hidden');
+      } else {
+        tableAccessDenied = false;
+        occSection.classList.add('hidden');
       }
       updateCartBar();
     }
@@ -841,6 +912,18 @@
       if (customersDbRef) customersDbRef.child(clean).set(customersCache[clean]).catch(() => {});
     }
 
+    function persistCustomerPhone(phone) {
+      const clean = normalizePhone(phone);
+      activeCustomerPhone = clean;
+      if (clean.length >= 10) {
+        sessionStorage.setItem(CUSTOMER_SESSION_KEY, clean);
+        localStorage.setItem(CUSTOMER_PHONE_PERSIST_KEY, clean);
+      } else {
+        sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
+        localStorage.removeItem(CUSTOMER_PHONE_PERSIST_KEY);
+      }
+    }
+
     function updateAccountHeaderBadge() {
       const btnText = document.getElementById('accountBtnText');
       if (!btnText) return;
@@ -849,26 +932,6 @@
         btnText.textContent = (prof && prof.name) ? prof.name : `••••${activeCustomerPhone.slice(-4)}`;
       } else {
         btnText.textContent = 'Account';
-      }
-    }
-
-    function syncGateCloseButton() {
-      const closeBtn = document.getElementById('closeAccountModalBtn');
-      const subEl = document.getElementById('accountModalSubtitle');
-      const rec = getTableRecord(currentTable);
-      const isOccupied = rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId;
-      const validSession = activeCustomerPhone && activeCustomerPhone.length >= 10 && (!isOccupied || isAuthorizedForTable(currentTable, activeCustomerPhone));
-
-      if (!validSession && !isSecondaryGroupTable) {
-        accountGateLocked = true;
-        if (closeBtn) closeBtn.classList.add('hidden');
-        if (subEl) subEl.textContent = isOccupied
-          ? `Enter the registered mobile number for Table 0${currentTable}.`
-          : 'Enter your mobile number to start your table session.';
-      } else {
-        accountGateLocked = false;
-        if (closeBtn) closeBtn.classList.remove('hidden');
-        if (subEl) subEl.textContent = 'Manage your account, order more food, or view past bills.';
       }
     }
 
@@ -891,10 +954,11 @@
     function openAccountModal(isInitialGate = false) {
       const phoneInput = document.getElementById('accountPhoneInput');
       const nameInput = document.getElementById('accountNameInput');
+      const codeInput = document.getElementById('accountOrderCodeInput');
       const alertEl = document.getElementById('accountModalAlert');
       if (alertEl && isInitialGate) alertEl.classList.add('hidden');
 
-      if (activeCustomerPhone && activeCustomerPhone.length >= 10 && !isInitialGate && !tableAccessDenied) {
+      if (activeCustomerPhone && activeCustomerPhone.length >= 10 && !tableAccessDenied) {
         phoneInput.value = activeCustomerPhone;
         const prof = customersCache[activeCustomerPhone];
         nameInput.value = (prof && prof.name) ? prof.name : '';
@@ -902,53 +966,43 @@
         phoneInput.value = '';
         nameInput.value = '';
       }
+      if (codeInput) codeInput.value = '';
 
-      syncGateCloseButton();
       onCustomerPhoneInput();
       renderAccountDashboard();
       document.getElementById('accountModal').classList.remove('hidden');
     }
 
     function closeAccountModal() {
-      if (accountGateLocked || tableAccessDenied) return;
       document.getElementById('accountModal').classList.add('hidden');
     }
 
     function logoutCustomerAccount() {
-      activeCustomerPhone = '';
-      sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
+      persistCustomerPhone('');
       document.getElementById('accountPhoneInput').value = '';
       document.getElementById('accountNameInput').value = '';
+      document.getElementById('accountOrderCodeInput').value = '';
       document.getElementById('returningGuestHint').classList.add('hidden');
       updateAccountHeaderBadge();
       renderAccountDashboard();
       evaluateCurrentTableSessionState();
       syncLiveOrderUI();
-      if (!isSecondaryGroupTable) openAccountModal(true);
     }
 
     async function handleCustomerAccountSubmit(e) {
       e.preventDefault();
       const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
       const nameVal = document.getElementById('accountNameInput').value.trim();
+      const orderCodeVal = normalizeOrderCode(document.getElementById('accountOrderCodeInput')?.value || '');
       const alertEl = document.getElementById('accountModalAlert');
 
       if (clean.length < 10) return;
 
-      const gateResult = await claimOrVerifyTableSession(currentTable, clean, nameVal);
-      if (!gateResult.ok) {
-        if (gateResult.secondary) {
-          isSecondaryGroupTable = true;
-          accountGateLocked = false;
-          document.getElementById('accountModal').classList.add('hidden');
-          evaluateCurrentTableSessionState();
-          syncLiveOrderUI();
-          return;
-        }
+      const checkResult = await verifyExistingTableAccess(currentTable, clean, nameVal, orderCodeVal);
+      if (!checkResult.ok) {
         tableAccessDenied = true;
-        accountGateLocked = true;
         if (alertEl) {
-          alertEl.textContent = gateResult.message || OCCUPIED_MSG;
+          alertEl.textContent = checkResult.message || OCCUPIED_MSG;
           alertEl.classList.remove('hidden');
         }
         evaluateCurrentTableSessionState();
@@ -958,21 +1012,7 @@
 
       if (alertEl) alertEl.classList.add('hidden');
       tableAccessDenied = false;
-      accountGateLocked = false;
-      activeCustomerPhone = clean;
-      sessionStorage.setItem(CUSTOMER_SESSION_KEY, clean);
-
-      const finalName = nameVal || (customersCache[clean] && customersCache[clean].name) || '';
-      const orders = [...getAllOrders()];
-      let changedOrder = false;
-      orders.forEach(o => {
-        if (o.table === currentTable && o.status !== 'Paid' && !o.customerPhone) {
-          o.customerPhone = clean;
-          if (finalName) o.customerName = finalName;
-          changedOrder = true;
-        }
-      });
-      if (changedOrder) saveAllOrders(orders);
+      persistCustomerPhone(clean);
 
       updateAccountHeaderBadge();
       renderAccountDashboard();
@@ -982,40 +1022,15 @@
     }
 
     function placeNewOrderFromAccount() {
-      if (isSecondaryGroupTable) return;
-      if (accountGateLocked || tableAccessDenied) return;
       document.getElementById('accountModal').classList.add('hidden');
       document.getElementById('completedOrderBanner').classList.add('hidden');
-      scrollToMenu();
-    }
-
-    function trackMyOrderClick() {
-      if (isSecondaryGroupTable) return;
-      if (!activeCustomerPhone || tableAccessDenied) {
-        openAccountModal(true);
-        return;
-      }
-      const sec = document.getElementById('liveOrderSection');
-      if (sec && !sec.classList.contains('hidden')) {
-        sec.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        openAccountModal(false);
-      }
-    }
-
-    function placeAnotherOrderClick() {
-      if (isSecondaryGroupTable) return;
-      if (tableAccessDenied || !activeCustomerPhone) {
-        openAccountModal(true);
-        return;
-      }
       scrollToMenu();
     }
 
     function renderAccountDashboard() {
       const sec = document.getElementById('accountDashboardSection');
       if (!sec) return;
-      if (!activeCustomerPhone || activeCustomerPhone.length < 10 || tableAccessDenied) {
+      if (!activeCustomerPhone || activeCustomerPhone.length < 10) {
         sec.classList.add('hidden');
         return;
       }
@@ -1099,6 +1114,30 @@
     let lastPaidOrder = null;
 
     const DEFAULT_CATEGORY_PRICES = { 'Pasta': 269, 'Shakes': 189 };
+
+    let revealObserver = null;
+    function observeReveals() {
+      const els = document.querySelectorAll('.reveal-item');
+      if (prefersReducedMotion) {
+        els.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+      if (!revealObserver) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+      }
+      els.forEach(el => {
+        if (!el.classList.contains('is-visible')) {
+          revealObserver.observe(el);
+        }
+      });
+    }
 
     async function loadMenu() {
       try {
@@ -1196,7 +1235,7 @@
       });
 
       container.innerHTML = Object.entries(grouped).map(([category, items]) => `
-        <section>
+        <section class="reveal-item">
           <div class="flex items-center justify-between mb-4">
             <h2 class="font-display text-3xl tracking-wider text-cncCream">${category}</h2>
             <span class="text-xs text-cncCreamDim">${items.length} items</span>
@@ -1205,7 +1244,7 @@
             ${items.map(item => {
               const qty = cart[item.id] || 0;
               return `
-                <div class="bg-cncSurface/90 border border-cncCream/10 hover:border-cncCream/25 rounded-2xl p-4 flex gap-4 justify-between transition">
+                <div class="reveal-item bg-cncSurface/90 border border-cncCream/10 hover:border-cncCream/25 rounded-2xl p-4 flex gap-4 justify-between transition">
                   <div class="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div class="flex items-center gap-2">
@@ -1216,7 +1255,7 @@
                     </div>
                     <div class="mt-3 flex items-center justify-between">
                       <span class="font-display text-2xl text-cncAccent tracking-wide">₹${item.price}</span>
-                      ${isSecondaryGroupTable ? '' : (qty === 0 ? `
+                      ${qty === 0 ? `
                         <button type="button" onclick="updateCart('${item.id}', 1)" class="px-4 py-1.5 rounded-xl bg-cncCard hover:bg-cncCream hover:text-cncBg border border-cncCream/20 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
                           + Add
                         </button>
@@ -1226,7 +1265,7 @@
                           <span class="px-2.5">${qty}</span>
                           <button type="button" onclick="updateCart('${item.id}', 1)" class="px-3 py-1 hover:bg-cncAccent transition">+</button>
                         </div>
-                      `)}
+                      `}
                     </div>
                   </div>
                   ${item.image ? `
@@ -1239,10 +1278,10 @@
           </div>
         </section>
       `).join('');
+      observeReveals();
     }
 
     function updateCart(id, delta) {
-      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1274,7 +1313,7 @@
     function updateCartBar() {
       const { count, subtotal } = getCartSummary();
       const bar = document.getElementById('floatingCartBar');
-      if (count === 0 || tableAccessDenied || isSecondaryGroupTable) {
+      if (count === 0 || tableAccessDenied) {
         bar.classList.add('hidden');
       } else {
         bar.classList.remove('hidden');
@@ -1285,7 +1324,6 @@
     }
 
     function openCartDrawer() {
-      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1299,22 +1337,7 @@
 
     function renderCartDrawer() {
       const { items, subtotal, gst, total } = getCartSummary();
-      const destWrap = document.getElementById('destinationTableSelectWrap');
-      const destSelect = document.getElementById('destinationTableSelect');
-
-      if (isMainOrderingTableInGroup(currentTable)) {
-        const grp = getActiveGroupForTable(currentTable);
-        destWrap.classList.remove('hidden');
-        const prevVal = destSelect.value;
-        destSelect.innerHTML = grp.tables.map(tNum => `<option value="${tNum}">Table 0${tNum}</option>`).join('');
-        if (prevVal && grp.tables.includes(Number(prevVal))) destSelect.value = prevVal;
-        else destSelect.value = String(currentTable);
-        document.getElementById('modalTableSubtitle').textContent = `Main Table 0${currentTable} • Choose destination table for this order`;
-      } else {
-        destWrap.classList.add('hidden');
-        document.getElementById('modalTableSubtitle').textContent = `Table 0${currentTable} • Sent as a separate kitchen order`;
-      }
-
+      document.getElementById('modalTableSubtitle').textContent = `Table 0${currentTable} • Sent directly to Counter Kitchen`;
       document.getElementById('cartItemsList').innerHTML = items.map(item => `
         <div class="flex items-center justify-between gap-3 bg-cncBg/60 p-3 rounded-xl border border-cncCream/10">
           <div class="min-w-0">
@@ -1380,7 +1403,6 @@
     }
 
     async function placeTableOrder() {
-      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1394,35 +1416,29 @@
         return;
       }
 
-      const gate = await claimOrVerifyTableSession(currentTable, cleanPhone);
-      if (!gate.ok) {
+      const custProfile = customersCache[cleanPhone] || {};
+      const sessionResult = await ensureTableSessionOnOrder(currentTable, cleanPhone, custProfile.name || '');
+      if (!sessionResult.ok) {
+        tableAccessDenied = true;
         evaluateCurrentTableSessionState();
         openAccountModal(true);
         return;
       }
 
-      const rec = getTableRecord(currentTable);
-      const grp = getActiveGroupForTable(currentTable);
-      let targetTable = currentTable;
-      if (grp && Number(grp.mainTable) === Number(currentTable)) {
-        const chosen = parseInt(document.getElementById('destinationTableSelect')?.value || currentTable, 10);
-        if (grp.tables.includes(chosen)) targetTable = chosen;
-      }
-
+      const orders = [...getAllOrders()];
+      const orderCode = generateUniqueOrderCode(orders);
       const note = document.getElementById('kitchenNoteInput').value.trim();
-      const custProfile = customersCache[cleanPhone] || {};
-      const orderNum = 'CNC-' + Math.floor(100 + Math.random() * 900);
       const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
       const gst = Math.round(subtotal * 0.05);
 
       const newOrder = {
-        id: orderNum,
-        table: targetTable,
-        orderedFromTable: currentTable,
-        sessionId: grp ? grp.sessionId : rec.sessionId,
-        groupSessionId: grp ? grp.groupId : '',
+        id: orderCode,
+        orderCode,
+        table: currentTable,
+        sessionId: sessionResult.sessionId,
+        groupSessionId: sessionResult.groupId || '',
         customerPhone: cleanPhone,
-        customerName: custProfile.name || rec.ownerName || '',
+        customerName: custProfile.name || '',
         items,
         note,
         status: 'Preparing',
@@ -1435,7 +1451,7 @@
         paymentMethod: ''
       };
 
-      const orders = [...getAllOrders()];
+      persistCustomerPhone(cleanPhone);
       orders.unshift(newOrder);
       saveAllOrders(orders);
 
@@ -1450,62 +1466,72 @@
     function syncLiveOrderUI() {
       evaluateCurrentTableSessionState();
       const liveSec = document.getElementById('liveOrderSection');
-      if (tableAccessDenied || isSecondaryGroupTable) {
+      const ordersContainer = document.getElementById('individualOrdersList');
+      const billFooter = document.getElementById('liveBillFooter');
+      const pillEl = document.getElementById('liveSessionPill');
+      const headlineEl = document.getElementById('liveSessionHeadline');
+      const subtextEl = document.getElementById('liveSessionSubtext');
+      const actionBtn = document.getElementById('primaryOrderActionBtn');
+
+      if (tableAccessDenied) {
         liveSec.classList.add('hidden');
         return;
       }
 
-      const rec = getTableRecord(currentTable);
-      const grp = getActiveGroupForTable(currentTable);
+      liveSec.classList.remove('hidden');
       const sessionOrders = getActiveSessionOrders();
-      const hasActiveSession = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId);
 
-      if (!hasActiveSession && !sessionOrders.length) {
-        liveSec.classList.add('hidden');
+      if (!sessionOrders.length) {
+        pillEl.textContent = 'Table ready';
+        pillEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        headlineEl.textContent = 'No orders yet';
+        subtextEl.textContent = `Table 0${currentTable} is ready. Browse the menu and place your first order.`;
+        actionBtn.textContent = 'Explore the menu';
+        ordersContainer.classList.add('hidden');
+        ordersContainer.innerHTML = '';
+        billFooter.classList.add('hidden');
+        billFooter.classList.remove('flex');
         return;
       }
 
       document.getElementById('completedOrderBanner').classList.add('hidden');
-      liveSec.classList.remove('hidden');
+      pillEl.textContent = 'Active Order';
+      pillEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/30';
+      headlineEl.textContent = `Table 0${currentTable} • ${sessionOrders.length} Active Order(s)`;
+      subtextEl.textContent = 'Save your order code to recover on another device if needed.';
+      actionBtn.textContent = 'Order More Food';
 
-      document.getElementById('liveSessionPill').textContent = 'Active Session';
-      document.getElementById('liveSessionIdLabel').textContent = `Session: ${grp ? grp.sessionId : rec.sessionId}`;
+      ordersContainer.classList.remove('hidden');
+      ordersContainer.innerHTML = sessionOrders.map(ord => {
+        const code = normalizeOrderCode(ord.orderCode || ord.id);
+        const isDone = ord.status === 'Ready' || ord.status === 'Served';
+        const targetMs = (ord.updatedAt || ord.createdAt) + (ord.prepMinutes || 15) * 60 * 1000;
+        const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+        const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
+        const secs = String(remSec % 60).padStart(2, '0');
+        const timerText = isDone ? ord.status.toUpperCase() : (remSec > 0 ? `${mins}:${secs}` : 'FINISHING');
 
-      document.getElementById('liveSessionHeadline').textContent = `Table 0${currentTable} • ${sessionOrders.length} Active Order(s)`;
-      document.getElementById('liveSessionSubtext').textContent = 'Each order tracks separately with live preparation status';
-
-      const ordersContainer = document.getElementById('individualOrdersList');
-      if (!sessionOrders.length) {
-        ordersContainer.innerHTML = `<div class="col-span-full bg-cncBg/60 border border-cncCream/10 rounded-2xl p-4 text-xs text-cncCreamDim">Session active. Tap <strong>Order More Food</strong> to place your order.</div>`;
-      } else {
-        ordersContainer.innerHTML = sessionOrders.map(ord => {
-          const isDone = ord.status === 'Ready' || ord.status === 'Served';
-          const targetMs = (ord.updatedAt || ord.createdAt) + (ord.prepMinutes || 15) * 60 * 1000;
-          const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
-          const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
-          const secs = String(remSec % 60).padStart(2, '0');
-          const timerText = isDone ? ord.status.toUpperCase() : (remSec > 0 ? `${mins}:${secs}` : 'FINISHING');
-
-          return `
-            <div class="bg-cncBg/75 border border-cncCream/15 rounded-2xl p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <span class="font-mono text-xs font-bold text-cncAccent">#${ord.id}</span>
-                  <span class="text-xs text-cncCreamDim ml-1">• Table 0${ord.table}</span>
-                  <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-200">${ord.status}</span>
-                </div>
-                <div class="font-display text-xl text-cncCream" data-order-timer="${ord.id}" data-updated="${ord.updatedAt || ord.createdAt}" data-prep="${ord.prepMinutes || 15}" data-status="${ord.status}">${timerText}</div>
+        return `
+          <div class="bg-cncBg/75 border border-cncCream/15 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-xs font-bold text-cncAccent">${code}</span>
+                <span class="text-xs text-cncCreamDim ml-1">• Table 0${ord.table}</span>
+                <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-200">${ord.status}</span>
               </div>
-              <div class="text-xs text-cncCream space-y-1">
-                ${(ord.items || []).map(i => `<div class="flex justify-between"><span>${i.qty} × ${i.name}</span><span class="text-cncCreamDim">₹${i.price * i.qty}</span></div>`).join('')}
-              </div>
+              <div class="font-display text-xl text-cncCream" data-order-timer="${ord.id}" data-updated="${ord.updatedAt || ord.createdAt}" data-prep="${ord.prepMinutes || 15}" data-status="${ord.status}">${timerText}</div>
             </div>
-          `;
-        }).join('');
-      }
+            <div class="text-xs text-cncCream space-y-1">
+              ${(ord.items || []).map(i => `<div class="flex justify-between"><span>${i.qty} × ${i.name}</span><span class="text-cncCreamDim">₹${i.price * i.qty}</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
 
       const billData = getConsolidatedBillData();
       document.getElementById('liveOrderTotal').textContent = `₹${billData.total}`;
+      billFooter.classList.remove('hidden');
+      billFooter.classList.add('flex');
     }
 
     function tickAllOrderTimers() {
@@ -1526,9 +1552,14 @@
     }
 
     setInterval(tickAllOrderTimers, 1000);
+    setInterval(() => {
+      releaseExpiredEmptyHolds().then(() => {
+        evaluateCurrentTableSessionState();
+        syncLiveOrderUI();
+      });
+    }, 30000);
 
     function openCheckoutModal() {
-      if (isSecondaryGroupTable) return;
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1591,7 +1622,7 @@
         }
       });
 
-      const consolidatedId = bill.groupId || bill.orders[0].id;
+      const consolidatedId = bill.orders[0].id;
       lastPaidOrder = {
         id: consolidatedId,
         table: currentTable,
@@ -1612,13 +1643,18 @@
         const grp = { ...groupsCache[bill.groupId], status: 'closed', paidAt, paymentMethod: selectedPayment };
         saveGroupRecord(bill.groupId, grp);
         bill.tables.forEach(tNum => {
-          saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: '', groupId: '', updatedAt: paidAt });
+          saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', ownerName: '', holdStartedAt: 0, updatedAt: paidAt });
         });
       } else {
-        saveTableRecord(currentTable, { table: currentTable, status: 'available', sessionId: '', groupId: '', updatedAt: paidAt });
+        saveTableRecord(currentTable, { table: currentTable, status: 'available', sessionId: '', groupId: '', ownerPhone: '', ownerName: '', holdStartedAt: 0, updatedAt: paidAt });
       }
 
+      cart = {};
+      persistCartState();
+      updateCartBar();
       closeCheckoutModal();
+      evaluateCurrentTableSessionState();
+      syncLiveOrderUI();
       document.getElementById('completedOrderBanner').classList.remove('hidden');
       document.getElementById('paidReceiptSub').textContent = `Paid ₹${lastPaidOrder.total} via ${selectedPayment} • Consolidated PDF bill downloaded.`;
       generatePdfReceipt(lastPaidOrder);
@@ -1630,7 +1666,9 @@
 
     function startNewSession() {
       document.getElementById('completedOrderBanner').classList.add('hidden');
-      openAccountModal(true);
+      evaluateCurrentTableSessionState();
+      syncLiveOrderUI();
+      scrollToMenu();
     }
 
     function generatePdfReceipt(order) {
@@ -1752,7 +1790,7 @@
     }
 
     function scrollToMenu() {
-      document.getElementById('menuSection').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('menuSection').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
 
     window.addEventListener('storage', (e) => {
@@ -1760,13 +1798,11 @@
       if (e.key === TABLES_KEY && !tablesDbRef) {
         tablesCache = loadJsonSafe(TABLES_KEY, {});
         evaluateCurrentTableSessionState();
-        renderMenu();
         syncLiveOrderUI();
       }
       if (e.key === GROUPS_KEY && !groupsDbRef) {
         groupsCache = loadJsonSafe(GROUPS_KEY, {});
         evaluateCurrentTableSessionState();
-        renderMenu();
         syncLiveOrderUI();
       }
       if (e.key === MENU_KEY && !menuDbRef) loadMenu();
@@ -1778,144 +1814,29 @@
     });
 
     window.addEventListener('scroll', () => {
-      const y = Math.min(window.scrollY, 260);
-      const scale = 1 - (y / 260) * 0.14;
-      document.getElementById('heroLogoWrapper').style.transform = `scale(${scale})`;
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      const prog = document.getElementById('scrollProgressBar');
+      if (prog) prog.style.width = `${pct}%`;
+
+      if (!prefersReducedMotion) {
+        const y = Math.min(window.scrollY, 260);
+        const scale = 1 - (y / 260) * 0.14;
+        document.getElementById('heroLogoWrapper').style.transform = `scale(${scale})`;
+      }
     }, { passive: true });
-
-    (function initButtonHoldTooltips() {
-      const HOLD_DELAY_MS = 420;
-      const MOVE_CANCEL_PX = 10;
-
-      const tooltipEl = document.createElement('div');
-      tooltipEl.id = 'cncHoldTooltip';
-      tooltipEl.className = 'cnc-hold-tooltip';
-      tooltipEl.setAttribute('role', 'tooltip');
-      document.body.appendChild(tooltipEl);
-
-      let holdTimer = null;
-      let activeTarget = null;
-      let activePointerId = null;
-      let startX = 0;
-      let startY = 0;
-      let tooltipShown = false;
-      let suppressNextClickFor = null;
-
-      function positionTooltip(el) {
-        const rect = el.getBoundingClientRect();
-        const pad = 12;
-        const halfWidth = Math.min(125, window.innerWidth / 2 - pad);
-        let centerX = rect.left + rect.width / 2;
-        centerX = Math.max(pad + halfWidth, Math.min(window.innerWidth - pad - halfWidth, centerX));
-
-        tooltipEl.style.left = `${centerX}px`;
-        tooltipEl.style.top = `${Math.max(44, rect.top)}px`;
-      }
-
-      function showTooltip(el) {
-        const text = el.getAttribute('data-hold-tooltip');
-        if (!text) return;
-        tooltipEl.textContent = text;
-        positionTooltip(el);
-        tooltipEl.classList.add('is-visible');
-        tooltipShown = true;
-        suppressNextClickFor = el;
-      }
-
-      function hideTooltip() {
-        if (holdTimer) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-        }
-        tooltipEl.classList.remove('is-visible');
-        tooltipShown = false;
-        activePointerId = null;
-        activeTarget = null;
-      }
-
-      document.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        const btn = e.target.closest('.hold-tooltip-target[data-hold-tooltip]');
-        if (!btn) return;
-
-        hideTooltip();
-        activeTarget = btn;
-        activePointerId = e.pointerId;
-        startX = e.clientX;
-        startY = e.clientY;
-        tooltipShown = false;
-        suppressNextClickFor = null;
-
-        holdTimer = setTimeout(() => {
-          if (activeTarget === btn && activePointerId === e.pointerId) {
-            showTooltip(btn);
-          }
-        }, HOLD_DELAY_MS);
-      }, { passive: true });
-
-      document.addEventListener('pointermove', (e) => {
-        if (!activeTarget || e.pointerId !== activePointerId) return;
-        const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
-        if (!tooltipShown && moved > MOVE_CANCEL_PX) {
-          hideTooltip();
-        } else if (tooltipShown) {
-          positionTooltip(activeTarget);
-        }
-      }, { passive: true });
-
-      ['pointerup', 'pointercancel'].forEach((evName) => {
-        document.addEventListener(evName, (e) => {
-          if (e.pointerId !== activePointerId) return;
-          const wasShown = tooltipShown;
-          const heldBtn = activeTarget;
-          hideTooltip();
-          if (wasShown && heldBtn) {
-            suppressNextClickFor = heldBtn;
-            setTimeout(() => {
-              if (suppressNextClickFor === heldBtn) suppressNextClickFor = null;
-            }, 80);
-          }
-        });
-      });
-
-      document.addEventListener('pointerleave', (e) => {
-        if (activeTarget && e.target === activeTarget && tooltipShown) {
-          hideTooltip();
-        }
-      }, true);
-
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.hold-tooltip-target[data-hold-tooltip]');
-        if (btn && suppressNextClickFor === btn) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          suppressNextClickFor = null;
-        }
-      }, true);
-
-      window.addEventListener('scroll', () => {
-        if (tooltipShown && activeTarget) positionTooltip(activeTarget);
-        else hideTooltip();
-      }, { passive: true });
-
-      window.addEventListener('blur', hideTooltip);
-    })();
 
     blendCircularLogo('./logo-circle.png');
     applyTableLabels();
     updateAccountHeaderBadge();
     loadMenu();
-    evaluateCurrentTableSessionState();
-    updateCartBar();
-    syncLiveOrderUI();
-
-    const currentRecOnBoot = getTableRecord(currentTable);
-    const grpOnBoot = getActiveGroupForTable(currentTable);
-    const secondaryOnBoot = Boolean(grpOnBoot && Number(grpOnBoot.mainTable) !== Number(currentTable));
-    const occupiedOnBoot = !secondaryOnBoot && currentRecOnBoot && (currentRecOnBoot.status === 'occupied' || currentRecOnBoot.status === 'group') && currentRecOnBoot.sessionId;
-    if (!secondaryOnBoot && (!activeCustomerPhone || activeCustomerPhone.length < 10 || (occupiedOnBoot && !isAuthorizedForTable(currentTable, activeCustomerPhone)))) {
-      openAccountModal(true);
-    }
+    releaseExpiredEmptyHolds().then(() => {
+      evaluateCurrentTableSessionState();
+      updateCartBar();
+      syncLiveOrderUI();
+      observeReveals();
+    });
   </script>
 </body>
 </html>
