@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
@@ -57,7 +58,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
         <div class="flex items-center gap-1 bg-cncSurface border border-cncCream/15 rounded-xl px-2 py-1">
           <a href="./index.html?table=1" class="px-2 py-0.5 rounded-lg bg-cncCream text-cncBg hover:bg-cncAccent text-xs font-extrabold uppercase tracking-wider transition">
             Table View
@@ -81,11 +82,21 @@
         <a href="./menu-manager.html" class="px-3 py-1.5 rounded-xl bg-cncSurface hover:bg-cncCard border border-cncAccent/35 text-xs font-semibold text-cncAccent transition">
           Menu Manager
         </a>
+
+        <button id="staffAuthBtn" type="button" onclick="openStaffAuthModal()" class="px-3 py-1.5 rounded-xl bg-cncCard hover:bg-cncSurface border border-cncCream/20 text-xs font-semibold text-cncCream transition cursor-pointer">
+          Staff Sign In
+        </button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-10">
+
+    <!-- Save / Sync Error Banner -->
+    <div id="saveErrorBanner" class="hidden bg-rose-950/60 border border-rose-400/50 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-200">
+      <span id="saveErrorText"></span>
+      <button type="button" onclick="clearSaveError()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-100 font-bold shrink-0 cursor-pointer">Dismiss</button>
+    </div>
 
     <!-- Top Live KPI Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
@@ -112,7 +123,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cncCream/10 pb-4">
         <div>
           <h2 class="font-display text-3xl tracking-wider text-cncCream">Live Table & Group Management</h2>
-          <p id="syncModeBadge" class="text-xs text-cncCreamDim">Syncing live across devices</p>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span id="firebaseConnBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200">Connecting to Firebase...</span>
+            <span id="staffAccountBadge" class="text-xs text-cncCreamDim">Staff: Not signed in</span>
+          </div>
         </div>
         <button type="button" onclick="openGroupModal()" class="px-4 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
           Merge Tables / Group Session
@@ -126,8 +140,8 @@
           <div id="ovTotalTables" class="font-display text-2xl text-cncCream mt-0.5">6</div>
         </div>
         <div class="bg-cncBg/75 border border-cncCream/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Available</div>
-          <div id="ovAvailableTables" class="font-display text-2xl text-emerald-400 mt-0.5">6</div>
+          <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Ready</div>
+          <div id="ovReadyTables" class="font-display text-2xl text-emerald-400 mt-0.5">6</div>
         </div>
         <div class="bg-cncBg/75 border border-cncCream/10 rounded-2xl p-3">
           <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Occupied</div>
@@ -148,7 +162,7 @@
       </div>
 
       <!-- Active Group Session Cards -->
-      <div id="groupSessionsSection" class="space-y-3">
+      <div id="groupSessionsSection" class="hidden space-y-3">
         <h3 class="font-display text-2xl tracking-wide text-cncAccent">Merged Group Sessions</h3>
         <div id="groupSessionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
@@ -264,6 +278,63 @@
 
   </main>
 
+  <!-- Staff Authentication Modal -->
+  <div id="staffAuthModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-3xl tracking-wide text-cncCream">Staff Account</h3>
+          <p class="text-xs text-cncCreamDim">Sign in with your Firebase staff email & password to attribute updates.</p>
+        </div>
+        <button type="button" onclick="closeStaffAuthModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div id="staffAuthStatusBox" class="bg-cncBg/70 border border-cncCream/10 rounded-2xl p-3 text-xs text-cncCreamDim"></div>
+
+      <form onsubmit="handleStaffEmailLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Staff Email</label>
+          <input id="staffEmailInput" type="email" required autocomplete="username" placeholder="staff@example.com"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Password</label>
+          <input id="staffPasswordInput" type="password" required autocomplete="current-password" placeholder="Enter password"
+            class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
+        </div>
+        <div id="staffAuthErrorMsg" class="hidden text-xs text-rose-300"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="staffSignOutBtn" type="button" onclick="handleStaffSignOut()" class="hidden px-4 py-2.5 rounded-xl bg-cncCard hover:bg-rose-500/20 text-xs font-semibold text-rose-300 cursor-pointer">
+            Sign Out
+          </button>
+          <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settlement Confirmation Modal -->
+  <div id="settlementConfirmModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cncSurface border border-cncAccent/40 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
+        <div>
+          <h3 class="font-display text-3xl tracking-wide text-cncCream">Confirm Settlement</h3>
+          <p class="text-xs text-cncCreamDim">Marks all relevant orders paid and releases the table/group together.</p>
+        </div>
+        <button type="button" onclick="closeSettlementConfirmModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="settlementConfirmSummary" class="bg-cncBg/75 border border-cncCream/15 rounded-2xl p-4 text-xs text-cncCream space-y-1.5"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSettlementConfirmModal()" class="px-4 py-2.5 rounded-xl bg-cncCard text-xs font-semibold text-cncCreamDim cursor-pointer">Cancel</button>
+        <button type="button" onclick="executeConfirmedSettlement()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-cncBg text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+          Confirm & Release
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Create / Edit Group Session Modal -->
   <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl">
@@ -285,7 +356,7 @@
 
       <div>
         <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Main Table Customer Mobile (Optional)</label>
-        <input id="groupPrimaryPhoneInput" type="tel" inputmode="numeric" placeholder="e.g., 9876543210"
+        <input id="groupPrimaryPhoneInput" type="tel" inputmode="numeric" placeholder="10-digit mobile number"
           class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
       </div>
 
@@ -363,17 +434,21 @@
       appId: "1:109499175313:web:w0H5283a247c20993ef73"
     };
 
+    const EMPTY_HOLD_MS = 15 * 60 * 1000;
     const ORDERS_KEY = 'cnc_orders_v1';
     const TABLES_KEY = 'cnc_tables_v1';
     const GROUPS_KEY = 'cnc_groups_v1';
     const CUSTOMERS_KEY = 'cnc_customers_v1';
     const MENU_KEY = 'cnc_menu_v1';
 
+    let authService = null;
+    let currentStaffUser = null;
     let ordersDbRef = null;
     let tablesDbRef = null;
     let groupsDbRef = null;
     let customersDbRef = null;
     let securityLogsDbRef = null;
+    let connectedRef = null;
 
     let cloudOrdersCache = [];
     let tablesCache = {};
@@ -386,6 +461,8 @@
     let draftPrepValues = {};
     let editingOrderId = null;
     let targetGroupIdForAdd = null;
+    let isCleaningExpiredHolds = false;
+    let pendingSettlement = null;
 
     function loadJsonSafe(key, fallback) {
       try {
@@ -401,36 +478,171 @@
     groupsCache = loadJsonSafe(GROUPS_KEY, {});
     menuCache = loadJsonSafe(MENU_KEY, []);
 
+    function normalizePhone(raw) {
+      return (raw || '').replace(/\D/g, '').slice(-10);
+    }
+
+    function maskPhone(raw) {
+      const clean = normalizePhone(raw);
+      if (!clean) return '—';
+      return `••••••${clean.slice(-4)}`;
+    }
+
+    function generateUniqueOrderId(existingOrders = []) {
+      const used = new Set(existingOrders.map(o => String(o && (o.orderCode || o.id) || '').toUpperCase()));
+      for (let i = 0; i < 20; i++) {
+        const code = 'CNC-' + String(Math.floor(100000 + Math.random() * 900000));
+        if (!used.has(code)) return code;
+      }
+      return 'CNC-' + String(Date.now()).slice(-6);
+    }
+
     function sanitizeFirebasePayload(obj) {
       return JSON.parse(JSON.stringify(obj, (k, v) => (v === null || v === undefined ? "" : v)));
+    }
+
+    function getStaffAttribution(prefix = 'updated') {
+      if (!currentStaffUser) return {};
+      return {
+        [`${prefix}ByUid`]: currentStaffUser.uid || '',
+        [`${prefix}ByEmail`]: currentStaffUser.email || ''
+      };
+    }
+
+    function reportSaveError(msg) {
+      const banner = document.getElementById('saveErrorBanner');
+      const textEl = document.getElementById('saveErrorText');
+      if (textEl) textEl.textContent = msg;
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function clearSaveError() {
+      const banner = document.getElementById('saveErrorBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function setConnectionStatus(state, label) {
+      const badge = document.getElementById('firebaseConnBadge');
+      if (!badge) return;
+      badge.textContent = label;
+      if (state === 'connected') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300';
+      } else if (state === 'error') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-200';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200';
+      }
+    }
+
+    function updateStaffBadge() {
+      const btn = document.getElementById('staffAuthBtn');
+      const badge = document.getElementById('staffAccountBadge');
+      const signOutBtn = document.getElementById('staffSignOutBtn');
+      if (currentStaffUser && currentStaffUser.email) {
+        if (btn) btn.textContent = 'Staff Signed In';
+        if (badge) badge.textContent = `Staff: ${currentStaffUser.email}`;
+        if (signOutBtn) signOutBtn.classList.remove('hidden');
+      } else {
+        if (btn) btn.textContent = 'Staff Sign In';
+        if (badge) badge.textContent = 'Staff: Not signed in';
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+      }
+    }
+
+    function openStaffAuthModal() {
+      document.getElementById('staffAuthErrorMsg').classList.add('hidden');
+      document.getElementById('staffAuthStatusBox').textContent = currentStaffUser && currentStaffUser.email
+        ? `Signed in as ${currentStaffUser.email} (UID: ${currentStaffUser.uid})`
+        : 'Not signed in. Sign in with Firebase Auth email/password so staff actions record your account.';
+      document.getElementById('staffAuthModal').classList.remove('hidden');
+    }
+
+    function closeStaffAuthModal() {
+      document.getElementById('staffAuthModal').classList.add('hidden');
+    }
+
+    async function handleStaffEmailLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('staffAuthErrorMsg');
+      errEl.classList.add('hidden');
+      const email = (document.getElementById('staffEmailInput').value || '').trim();
+      const pass = document.getElementById('staffPasswordInput').value || '';
+      if (!authService) {
+        errEl.textContent = 'Firebase Authentication is not initialized.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await authService.signInWithEmailAndPassword(email, pass);
+        document.getElementById('staffPasswordInput').value = '';
+        closeStaffAuthModal();
+      } catch (err) {
+        errEl.textContent = err && err.message ? err.message : 'Unable to sign in.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleStaffSignOut() {
+      if (!authService) return;
+      try {
+        await authService.signOut();
+        closeStaffAuthModal();
+      } catch (err) {
+        reportSaveError(err && err.message ? err.message : 'Sign-out failed.');
+      }
     }
 
     try {
       if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
         firebase.initializeApp(firebaseConfig);
+        authService = firebase.auth();
         const db = firebase.database();
         ordersDbRef = db.ref("cnc_orders_live");
         tablesDbRef = db.ref("cnc_tables_live");
         groupsDbRef = db.ref("cnc_groups_live");
         customersDbRef = db.ref("cnc_customers_live");
         securityLogsDbRef = db.ref("cnc_security_logs");
-        document.getElementById('syncModeBadge').textContent = 'Connected to Firebase Live Cloud • Live Table & Group Control';
+        connectedRef = db.ref(".info/connected");
+
+        connectedRef.on("value", (snap) => {
+          if (snap.val() === true) {
+            setConnectionStatus('connected', 'Firebase: Connected');
+          } else {
+            setConnectionStatus('connecting', 'Firebase: Reconnecting / Local Cache');
+          }
+        }, (err) => {
+          setConnectionStatus('error', 'Firebase: Connection Error');
+          reportSaveError(err && err.message ? err.message : 'Firebase connection error.');
+        });
+
+        authService.onAuthStateChanged((user) => {
+          currentStaffUser = user || null;
+          updateStaffBadge();
+          renderAdminDashboard();
+        });
 
         ordersDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
           cloudOrdersCache = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
           localStorage.setItem(ORDERS_KEY, JSON.stringify(cloudOrdersCache));
-          renderAdminDashboard();
-          if (!document.getElementById('customerDetailsModal').classList.contains('hidden')) {
-            renderCustomerLookupResult();
-          }
+          releaseExpiredEmptyHolds().then(() => {
+            renderAdminDashboard();
+            if (!document.getElementById('customerDetailsModal').classList.contains('hidden')) {
+              renderCustomerLookupResult();
+            }
+          });
+        }, (err) => {
+          setConnectionStatus('error', 'Firebase: Read Error');
+          reportSaveError(err && err.message ? err.message : 'Failed reading orders from Firebase.');
         });
 
         tablesDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
           tablesCache = (val && typeof val === 'object') ? val : {};
           localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
-          renderAdminDashboard();
+          releaseExpiredEmptyHolds().then(() => renderAdminDashboard());
+        }, (err) => {
+          reportSaveError(err && err.message ? err.message : 'Failed reading tables from Firebase.');
         });
 
         groupsDbRef.on("value", (snapshot) => {
@@ -455,14 +667,11 @@
           const val = snapshot.val();
           blockedLogsCache = val ? Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
           renderBlockedAttempts();
-        });
+        }, () => {});
       }
     } catch (e) {
-      console.warn("Firebase init fallback:", e);
-    }
-
-    function normalizePhone(raw) {
-      return (raw || '').replace(/\D/g, '').slice(-10);
+      setConnectionStatus('error', 'Firebase: Init Failed');
+      reportSaveError(e && e.message ? e.message : 'Firebase initialization failed.');
     }
 
     function getOrders() {
@@ -476,7 +685,9 @@
       if (ordersDbRef) {
         orders.forEach(ord => {
           if (ord && ord.id) {
-            ordersDbRef.child(ord.id).set(sanitizeFirebasePayload(ord)).catch(err => console.error("Order sync error:", err));
+            ordersDbRef.child(ord.id).set(sanitizeFirebasePayload(ord)).catch(err => {
+              reportSaveError(err && err.message ? `Order save failed: ${err.message}` : 'Failed saving order to Firebase.');
+            });
           }
         });
       }
@@ -492,14 +703,85 @@
       const cleanRec = sanitizeFirebasePayload(rec);
       tablesCache[key] = cleanRec;
       localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
-      if (tablesDbRef) tablesDbRef.child(key).set(cleanRec).catch(err => console.error("Table sync error:", err));
+      if (tablesDbRef) {
+        tablesDbRef.child(key).set(cleanRec).catch(err => {
+          reportSaveError(err && err.message ? `Table save failed: ${err.message}` : 'Failed saving table state to Firebase.');
+        });
+      }
     }
 
     function saveGroupRecord(groupId, rec) {
       const cleanRec = sanitizeFirebasePayload(rec);
       groupsCache[groupId] = cleanRec;
       localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsCache));
-      if (groupsDbRef) groupsDbRef.child(groupId).set(cleanRec).catch(err => console.error("Group sync error:", err));
+      if (groupsDbRef) {
+        groupsDbRef.child(groupId).set(cleanRec).catch(err => {
+          reportSaveError(err && err.message ? `Group save failed: ${err.message}` : 'Failed saving group session to Firebase.');
+        });
+      }
+    }
+
+    function hasUnpaidOrdersForTable(tableNum, sessionId = '', groupId = '') {
+      const orders = getOrders();
+      return orders.some(o => {
+        if (!o || o.status === 'Paid') return false;
+        if (groupId && o.groupSessionId === groupId) return true;
+        if (sessionId && o.sessionId === sessionId) return true;
+        return Number(o.table) === Number(tableNum);
+      });
+    }
+
+    // Release abandoned empty sessions after 15 minutes; never expire sessions with unpaid orders.
+    async function releaseExpiredEmptyHolds(now = Date.now()) {
+      if (isCleaningExpiredHolds) return;
+      isCleaningExpiredHolds = true;
+      try {
+        for (const tNum of [1, 2, 3, 4, 5, 6]) {
+          const rec = getTableRecord(tNum);
+          if (!rec || rec.status === 'available' || !rec.sessionId) continue;
+          if (hasUnpaidOrdersForTable(tNum, rec.sessionId, rec.groupId || '')) continue;
+
+          const holdStart = Number(rec.holdStartedAt || rec.createdAt || rec.updatedAt || 0);
+          if (!holdStart || (now - holdStart) < EMPTY_HOLD_MS) continue;
+
+          if (tablesDbRef) {
+            await tablesDbRef.child(`table_${tNum}`).transaction((current) => {
+              if (!current || current.status === 'available' || !current.sessionId) return current;
+              const startTs = Number(current.holdStartedAt || current.createdAt || current.updatedAt || 0);
+              if (!startTs || (Date.now() - startTs) < EMPTY_HOLD_MS) return current;
+              if (hasUnpaidOrdersForTable(tNum, current.sessionId, current.groupId || '')) return current;
+              return {
+                table: tNum,
+                status: 'available',
+                sessionId: '',
+                groupId: '',
+                ownerPhone: '',
+                ownerName: '',
+                holdStartedAt: 0,
+                updatedAt: Date.now()
+              };
+            }).catch(() => {});
+            const snap = await tablesDbRef.child(`table_${tNum}`).get().catch(() => null);
+            if (snap && snap.exists()) {
+              tablesCache[`table_${tNum}`] = snap.val();
+              localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
+            }
+          } else {
+            saveTableRecord(tNum, {
+              table: tNum,
+              status: 'available',
+              sessionId: '',
+              groupId: '',
+              ownerPhone: '',
+              ownerName: '',
+              holdStartedAt: 0,
+              updatedAt: now
+            });
+          }
+        }
+      } finally {
+        isCleaningExpiredHolds = false;
+      }
     }
 
     function blendCircularLogo(imgSrc) {
@@ -557,15 +839,15 @@
     }
 
     function updateOrderStatus(orderId, nextStatus) {
+      if (!['Preparing', 'Ready', 'Served'].includes(nextStatus)) return;
       const orders = [...getOrders()];
       const target = orders.find(o => o.id === orderId);
       if (!target) return;
+      const now = Date.now();
       target.status = nextStatus;
-      target.updatedAt = Date.now();
-      if (nextStatus === 'Paid' && !target.paymentMethod) {
-        target.paymentMethod = 'COD';
-        target.paidAt = Date.now();
-      }
+      target.statusUpdatedAt = now;
+      target.updatedAt = now;
+      Object.assign(target, getStaffAttribution('updated'));
       saveOrders(orders);
     }
 
@@ -588,8 +870,10 @@
       const orders = [...getOrders()];
       const target = orders.find(o => o.id === orderId);
       if (!target) return;
+      const now = Date.now();
       target.prepMinutes = parsed;
-      target.updatedAt = Date.now();
+      target.updatedAt = now;
+      Object.assign(target, getStaffAttribution('updated'));
       saveOrders(orders);
     }
 
@@ -672,7 +956,8 @@
         ...grp,
         mainTable: targetTable,
         primaryPhone: nextPhone,
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        ...getStaffAttribution('updated')
       });
     }
 
@@ -681,6 +966,7 @@
       const mainTableChoice = parseInt(document.getElementById('groupMainTableSelect').value, 10);
       const primaryPhone = normalizePhone(document.getElementById('groupPrimaryPhoneInput').value);
       const now = Date.now();
+      const attr = getStaffAttribution('updated');
 
       if (targetGroupIdForAdd && groupsCache[targetGroupIdForAdd]) {
         const grp = { ...groupsCache[targetGroupIdForAdd] };
@@ -694,7 +980,8 @@
           tables: mergedTables,
           mainTable: chosenMain,
           primaryPhone: finalPhone,
-          updatedAt: now
+          updatedAt: now,
+          ...attr
         });
 
         mergedTables.forEach(tNum => {
@@ -705,8 +992,10 @@
             sessionId: grp.sessionId,
             groupId: grp.groupId,
             ownerPhone: (prev && prev.ownerPhone) || (tNum === chosenMain ? finalPhone : ''),
+            holdStartedAt: (prev && prev.holdStartedAt) || now,
             createdAt: (prev && prev.createdAt) || now,
-            updatedAt: now
+            updatedAt: now,
+            ...attr
           });
         });
       } else {
@@ -724,7 +1013,8 @@
           primaryPhone: primaryPhone.length >= 10 ? primaryPhone : '',
           status: 'active',
           createdAt: now,
-          updatedAt: now
+          updatedAt: now,
+          ...attr
         });
 
         sortedTables.forEach(tNum => {
@@ -734,8 +1024,10 @@
             sessionId,
             groupId,
             ownerPhone: tNum === chosenMain && primaryPhone.length >= 10 ? primaryPhone : '',
+            holdStartedAt: now,
             createdAt: now,
-            updatedAt: now
+            updatedAt: now,
+            ...attr
           });
         });
       }
@@ -744,50 +1036,117 @@
       renderAdminDashboard();
     }
 
-    function settleGroupOrTableBill(groupId = null, tableNum = null, paymentMethod = 'UPI') {
-      const orders = [...getOrders()];
-      const paidAt = Date.now();
+    function requestBillSettlement(groupId = null, tableNum = null, paymentMethod = 'UPI') {
+      const orders = getOrders();
+      let targetOrders = [];
+      let labelText = '';
+      let linkedTables = [];
+      let activeGroupId = '';
 
       if (groupId && groupsCache[groupId]) {
-        const grp = { ...groupsCache[groupId] };
-        const linked = (grp.tables || []).map(Number);
-        const targetOrders = orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linked.includes(Number(o.table))));
-        const ids = new Set(targetOrders.map(o => o.id));
-        orders.forEach(o => {
-          if (ids.has(o.id)) {
-            o.status = 'Paid';
-            o.paymentMethod = paymentMethod;
-            o.paidAt = paidAt;
-          }
-        });
-        saveOrders(orders);
-
-        grp.status = 'closed';
-        grp.paidAt = paidAt;
-        grp.paymentMethod = paymentMethod;
-        saveGroupRecord(groupId, grp);
-
-        linked.forEach(tNum => {
-          saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', updatedAt: paidAt });
-        });
+        const grp = groupsCache[groupId];
+        linkedTables = (grp.tables || []).map(Number);
+        activeGroupId = grp.groupId;
+        targetOrders = orders.filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linkedTables.includes(Number(o.table))));
+        labelText = `Group ${grp.groupId} (Tables ${linkedTables.map(t => `0${t}`).join(', ')})`;
       } else if (tableNum) {
         const rec = getTableRecord(tableNum);
         if (rec && rec.groupId && groupsCache[rec.groupId] && groupsCache[rec.groupId].status === 'active') {
-          return settleGroupOrTableBill(rec.groupId, null, paymentMethod);
+          return requestBillSettlement(rec.groupId, null, paymentMethod);
         }
-        const targetOrders = orders.filter(o => o.status !== 'Paid' && (Number(o.table) === Number(tableNum) || (rec && rec.sessionId && o.sessionId === rec.sessionId)));
-        const ids = new Set(targetOrders.map(o => o.id));
-        orders.forEach(o => {
-          if (ids.has(o.id)) {
-            o.status = 'Paid';
-            o.paymentMethod = paymentMethod;
-            o.paidAt = paidAt;
-          }
-        });
-        saveOrders(orders);
-        saveTableRecord(tableNum, { table: tableNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', updatedAt: paidAt });
+        linkedTables = [Number(tableNum)];
+        targetOrders = orders.filter(o => o.status !== 'Paid' && (Number(o.table) === Number(tableNum) || (rec && rec.sessionId && o.sessionId === rec.sessionId)));
+        labelText = `Table 0${tableNum}`;
       }
+
+      const sub = targetOrders.reduce((s, o) => s + (o.items || []).reduce((a, b) => a + b.price * b.qty, 0), 0);
+      const gst = Math.round(sub * 0.05);
+      const total = sub + gst;
+
+      pendingSettlement = {
+        groupId: activeGroupId,
+        tableNum: tableNum ? Number(tableNum) : null,
+        linkedTables,
+        orderIds: targetOrders.map(o => o.id),
+        paymentMethod,
+        total
+      };
+
+      document.getElementById('settlementConfirmSummary').innerHTML = `
+        <div>Scope: <strong>${labelText}</strong></div>
+        <div>Orders to mark Paid: <strong>${targetOrders.length}</strong></div>
+        <div>Payment Method: <strong class="text-cncAccent">${paymentMethod}</strong></div>
+        <div>Total Amount: <strong class="text-cncAccent">₹${total}</strong></div>
+        <div class="text-cncCreamDim pt-1">This will settle the bill and release ${linkedTables.length > 1 ? 'all linked tables together' : 'the table'}.</div>
+      `;
+      document.getElementById('settlementConfirmModal').classList.remove('hidden');
+    }
+
+    function closeSettlementConfirmModal() {
+      pendingSettlement = null;
+      document.getElementById('settlementConfirmModal').classList.add('hidden');
+    }
+
+    function executeConfirmedSettlement() {
+      if (!pendingSettlement) return;
+      const { groupId, tableNum, linkedTables, orderIds, paymentMethod } = pendingSettlement;
+      const orders = [...getOrders()];
+      const settledAt = Date.now();
+      const attr = getStaffAttribution('settled');
+      const idSet = new Set(orderIds);
+
+      orders.forEach(o => {
+        if (idSet.has(o.id)) {
+          o.status = 'Paid';
+          o.paymentMethod = paymentMethod;
+          o.paidAt = settledAt;
+          o.settledAt = settledAt;
+          o.updatedAt = settledAt;
+          Object.assign(o, attr);
+        }
+      });
+      saveOrders(orders);
+
+      if (groupId && groupsCache[groupId]) {
+        const grp = {
+          ...groupsCache[groupId],
+          status: 'closed',
+          paidAt: settledAt,
+          settledAt,
+          paymentMethod,
+          ...attr
+        };
+        saveGroupRecord(groupId, grp);
+        (linkedTables || []).forEach(tNum => {
+          saveTableRecord(tNum, {
+            table: tNum,
+            status: 'available',
+            sessionId: '',
+            groupId: '',
+            ownerPhone: '',
+            ownerName: '',
+            holdStartedAt: 0,
+            updatedAt: settledAt,
+            ...attr
+          });
+        });
+      } else if (tableNum) {
+        saveTableRecord(tableNum, {
+          table: tableNum,
+          status: 'available',
+          sessionId: '',
+          groupId: '',
+          ownerPhone: '',
+          ownerName: '',
+          holdStartedAt: 0,
+          updatedAt: settledAt,
+          ...attr
+        });
+      }
+
+      closeSettlementConfirmModal();
       closeSessionDetailModal();
+      renderAdminDashboard();
     }
 
     function placeAdminOrderForTable(targetTable) {
@@ -805,6 +1164,7 @@
       const subtotal = price * qty;
       const gst = Math.round(subtotal * 0.05);
       const now = Date.now();
+      const attr = getStaffAttribution('created');
 
       const rec = getTableRecord(targetTable);
       const activeGroup = Object.values(groupsCache || {}).find(g => g && g.status === 'active' && (g.tables || []).map(Number).includes(Number(targetTable)));
@@ -817,13 +1177,19 @@
           sessionId,
           groupId: activeGroup ? activeGroup.groupId : '',
           ownerPhone: (activeGroup && activeGroup.primaryPhone) || '',
+          holdStartedAt: now,
           createdAt: now,
-          updatedAt: now
+          updatedAt: now,
+          ...attr
         });
       }
 
+      const orders = [...getOrders()];
+      const orderCode = generateUniqueOrderId(orders);
+
       const newOrder = {
-        id: 'CNC-' + Math.floor(100 + Math.random() * 900),
+        id: orderCode,
+        orderCode,
         table: Number(targetTable),
         orderedFromTable: Number(targetTable),
         sessionId,
@@ -838,18 +1204,21 @@
         gst,
         total: subtotal + gst,
         createdAt: now,
+        statusUpdatedAt: now,
         updatedAt: now,
-        paymentMethod: ''
+        paymentMethod: '',
+        ...attr
       };
 
-      const orders = [...getOrders()];
       orders.unshift(newOrder);
       saveOrders(orders);
       viewTableOrdersModal(targetTable);
     }
 
     function viewTableOrdersModal(tableNum) {
+      const rec = getTableRecord(tableNum);
       const orders = getOrders().filter(o => Number(o.table) === Number(tableNum) && o.status !== 'Paid');
+      const fullTablePhone = normalizePhone(rec.ownerPhone);
       const dishOptions = (menuCache.length ? menuCache : [
         { id: 'ctl_600225160', name: 'Tomato Basil Soup', price: 169 },
         { id: 'ctl_682044255', name: 'Oreo Shake', price: 189 }
@@ -858,22 +1227,28 @@
       document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Orders`;
       document.getElementById('sessionDetailBody').innerHTML = `
         <div class="bg-cncBg/70 border border-cncCream/15 rounded-2xl p-3.5 space-y-2">
+          <div class="text-[11px] text-cncCreamDim">Table Contact: <strong class="text-cncCream">${fullTablePhone ? '+91 ' + fullTablePhone : '—'}</strong></div>
           <div class="text-[11px] uppercase tracking-wider text-cncAccent font-bold">Add Order For Table 0${tableNum}</div>
           <div class="flex gap-2">
             <select id="adminQuickDishSelect" class="flex-1 bg-cncSurface border border-cncCream/15 rounded-xl px-3 py-2 text-xs text-cncCream">${dishOptions}</select>
             <input id="adminQuickQtyInput" type="number" min="1" value="1" class="w-16 bg-cncSurface border border-cncCream/15 rounded-xl px-2 py-2 text-xs text-center text-cncCream" />
-            <button type="button" onclick="placeAdminOrderForTable(${tableNum})" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg font-bold uppercase">+ Add</button>
+            <button type="button" onclick="placeAdminOrderForTable(${tableNum})" class="px-3.5 py-2 rounded-xl bg-cncCream text-cncBg font-bold uppercase cursor-pointer">+ Add</button>
           </div>
         </div>
-        ${orders.length ? orders.map(o => `
-          <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1.5">
-            <div class="flex justify-between font-bold text-cncCream">
-              <span>Order #${o.id} • ${o.status}</span>
-              <span class="text-cncAccent">₹${o.total}</span>
+        ${orders.length ? orders.map(o => {
+          const code = String(o.orderCode || o.id).toUpperCase();
+          const phone = normalizePhone(o.customerPhone);
+          return `
+            <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1.5">
+              <div class="flex justify-between font-bold text-cncCream">
+                <span>${code} • ${o.status}</span>
+                <span class="text-cncAccent">₹${o.total}</span>
+              </div>
+              <div class="text-[11px] text-cncCreamDim">Mobile: <strong class="text-cncCream">${phone ? '+91 ' + phone : '—'}</strong></div>
+              ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name} (₹${i.price * i.qty})</div>`).join('')}
             </div>
-            ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name} (₹${i.price * i.qty})</div>`).join('')}
-          </div>
-        `).join('') : `<div class="text-cncCreamDim">No active orders on Table 0${tableNum}.</div>`}
+          `;
+        }).join('') : `<div class="text-cncCreamDim">No active orders on Table 0${tableNum}.</div>`}
       `;
       document.getElementById('sessionDetailModal').classList.remove('hidden');
     }
@@ -888,7 +1263,7 @@
       const gst = Math.round(sub * 0.05);
       const tot = sub + gst;
 
-      document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Consolidated Bill`;
+      document.getElementById('sessionDetailTitle').textContent = `Table 0${tableNum} — Settle Bill`;
       document.getElementById('sessionDetailBody').innerHTML = `
         <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-4 space-y-2">
           <div>Orders Included: <strong>${orders.length}</strong></div>
@@ -897,8 +1272,8 @@
           <div class="font-display text-2xl text-cncAccent pt-1">Final Bill: ₹${tot}</div>
         </div>
         <div class="flex gap-2 justify-end">
-          <button type="button" onclick="settleGroupOrTableBill(null, ${tableNum}, 'UPI')" class="px-4 py-2 rounded-xl bg-emerald-500 text-cncBg font-extrabold uppercase">Mark Paid (UPI)</button>
-          <button type="button" onclick="settleGroupOrTableBill(null, ${tableNum}, 'COD')" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg font-extrabold uppercase">Mark Paid (Cash)</button>
+          <button type="button" onclick="requestBillSettlement(null, ${tableNum}, 'UPI')" class="px-4 py-2 rounded-xl bg-emerald-500 text-cncBg font-extrabold uppercase cursor-pointer">Settle via UPI & Release</button>
+          <button type="button" onclick="requestBillSettlement(null, ${tableNum}, 'COD')" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg font-extrabold uppercase cursor-pointer">Settle via Cash & Release</button>
         </div>
       `;
       document.getElementById('sessionDetailModal').classList.remove('hidden');
@@ -911,15 +1286,20 @@
       const orders = getOrders().filter(o => o.status !== 'Paid' && (o.groupSessionId === groupId || linked.includes(Number(o.table))));
       document.getElementById('sessionDetailTitle').textContent = `${grp.groupId} — Group Orders`;
       document.getElementById('sessionDetailBody').innerHTML = orders.length
-        ? orders.map(o => `
-            <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1">
-              <div class="flex justify-between font-bold text-cncCream">
-                <span>Table 0${o.table} • Order #${o.id} (${o.status})</span>
-                <span class="text-cncAccent">₹${o.total}</span>
+        ? orders.map(o => {
+            const code = String(o.orderCode || o.id).toUpperCase();
+            const fullPhone = normalizePhone(o.customerPhone);
+            return `
+              <div class="bg-cncBg/80 border border-cncCream/15 rounded-2xl p-3.5 space-y-1">
+                <div class="flex justify-between font-bold text-cncCream">
+                  <span>Table 0${o.table} • ${code} (${o.status})</span>
+                  <span class="text-cncAccent">₹${o.total}</span>
+                </div>
+                <div class="text-[11px] text-cncCreamDim">Mobile: <strong class="text-cncCream">${fullPhone ? '+91 ' + fullPhone : '—'}</strong></div>
+                ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name}</div>`).join('')}
               </div>
-              ${(o.items || []).map(i => `<div class="text-cncCreamDim">${i.qty}× ${i.name}</div>`).join('')}
-            </div>
-          `).join('')
+            `;
+          }).join('')
         : `<div class="text-cncCreamDim">No orders placed yet in this group session.</div>`;
       document.getElementById('sessionDetailModal').classList.remove('hidden');
     }
@@ -948,8 +1328,8 @@
           <div class="flex justify-between font-display text-2xl text-cncAccent pt-2 border-t border-cncCream/10"><span>Combined Total</span><span>₹${tot}</span></div>
         </div>
         <div class="flex gap-2 justify-end">
-          <button type="button" onclick="settleGroupOrTableBill('${groupId}', null, 'UPI')" class="px-4 py-2 rounded-xl bg-emerald-500 text-cncBg font-extrabold uppercase">Pay Combined (UPI)</button>
-          <button type="button" onclick="settleGroupOrTableBill('${groupId}', null, 'COD')" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg font-extrabold uppercase">Pay Combined (Cash)</button>
+          <button type="button" onclick="requestBillSettlement('${groupId}', null, 'UPI')" class="px-4 py-2 rounded-xl bg-emerald-500 text-cncBg font-extrabold uppercase cursor-pointer">Pay Combined (UPI) & Release</button>
+          <button type="button" onclick="requestBillSettlement('${groupId}', null, 'COD')" class="px-4 py-2 rounded-xl bg-cncCream text-cncBg font-extrabold uppercase cursor-pointer">Pay Combined (Cash) & Release</button>
         </div>
       `;
       document.getElementById('sessionDetailModal').classList.remove('hidden');
@@ -969,7 +1349,7 @@
         return;
       }
       list.innerHTML = blockedLogsCache.slice(0, 6).map(log =>
-        `<div>• Table 0${log.table} • Mobile: <span class="text-rose-300 font-mono">${log.attemptedPhone}</span> — ${new Date(log.timestamp || Date.now()).toLocaleTimeString('en-IN')}</div>`
+        `<div>• Table 0${log.table} • Mobile: <span class="text-rose-300 font-mono">${maskPhone(log.attemptedPhone)}</span> — ${new Date(log.timestamp || Date.now()).toLocaleTimeString('en-IN')}</div>`
       ).join('');
     }
 
@@ -1025,7 +1405,7 @@
       const paidOrders = allOrders.filter(o => o.status === 'Paid');
 
       const todayStr = toIsoDateLocal(Date.now());
-      const todaysPaid = paidOrders.filter(o => toIsoDateLocal(o.paidAt || o.updatedAt || o.createdAt || Date.now()) === todayStr);
+      const todaysPaid = paidOrders.filter(o => toIsoDateLocal(o.paidAt || o.settledAt || o.updatedAt || o.createdAt || Date.now()) === todayStr);
       document.getElementById('statPaidCount').textContent = todaysPaid.length;
       document.getElementById('statRevenue').textContent = `₹${todaysPaid.reduce((s, o) => s + (o.total || 0), 0)}`;
 
@@ -1033,11 +1413,11 @@
       const toDate = document.getElementById('filterToDate').value;
 
       const filtered = paidOrders.filter(o => {
-        const iso = toIsoDateLocal(o.paidAt || o.updatedAt || o.createdAt || Date.now());
+        const iso = toIsoDateLocal(o.paidAt || o.settledAt || o.updatedAt || o.createdAt || Date.now());
         if (fromDate && iso < fromDate) return false;
         if (toDate && iso > toDate) return false;
         return true;
-      }).sort((a, b) => (b.paidAt || b.updatedAt || 0) - (a.paidAt || a.updatedAt || 0));
+      }).sort((a, b) => (b.paidAt || b.settledAt || b.updatedAt || 0) - (a.paidAt || a.settledAt || a.updatedAt || 0));
 
       lastFilteredHistoryRows = filtered;
 
@@ -1080,16 +1460,17 @@
       }
 
       tbody.innerHTML = filtered.map(o => {
-        const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now());
+        const dt = new Date(o.paidAt || o.settledAt || o.updatedAt || o.createdAt || Date.now());
         const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
         const phoneClean = normalizePhone(o.customerPhone);
         const prof = phoneClean ? customersCache[phoneClean] : null;
         const custLabel = phoneClean
-          ? `${(o.customerName || (prof && prof.name)) ? (o.customerName || prof.name) + ' • ' : ''}${phoneClean}`
+          ? `${(o.customerName || (prof && prof.name)) ? (o.customerName || prof.name) + ' • ' : ''}${maskPhone(phoneClean)}`
           : 'Walk-in';
+        const code = String(o.orderCode || o.id).toUpperCase();
         return `
           <tr class="hover:bg-cncBg/40">
-            <td class="py-3 px-4 font-semibold text-cncCream whitespace-nowrap">Table 0${o.table} <span class="font-mono text-xs text-cncCreamDim">#${o.id}</span></td>
+            <td class="py-3 px-4 font-semibold text-cncCream whitespace-nowrap">Table 0${o.table} <span class="font-mono text-xs text-cncCreamDim">${code}</span></td>
             <td class="py-3 px-4 text-cncCreamDim whitespace-nowrap">${custLabel}</td>
             <td class="py-3 px-4 text-cncCreamDim whitespace-nowrap">${dt.toLocaleDateString('en-IN')} ${dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td>
             <td class="py-3 px-4 text-cncCream/90 max-w-md">${itemsText}</td>
@@ -1101,11 +1482,20 @@
     }
 
     function exportHistoryCsv() {
-      const rows = [['Order ID', 'Table', 'Customer Phone', 'Date', 'Payment Mode', 'Items', 'Total (INR)']];
+      const rows = [['Order Code', 'Table', 'Customer Phone', 'Date', 'Payment Mode', 'Settled By', 'Items', 'Total (INR)']];
       lastFilteredHistoryRows.forEach(o => {
-        const dt = new Date(o.paidAt || o.updatedAt || o.createdAt || Date.now()).toLocaleString('en-IN');
+        const dt = new Date(o.paidAt || o.settledAt || o.updatedAt || o.createdAt || Date.now()).toLocaleString('en-IN');
         const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
-        rows.push([o.id, `Table 0${o.table}`, o.customerPhone || '', dt, o.paymentMethod || 'Paid', itemsStr, o.total || 0]);
+        rows.push([
+          String(o.orderCode || o.id).toUpperCase(),
+          `Table 0${o.table}`,
+          o.customerPhone || '',
+          dt,
+          o.paymentMethod || 'Paid',
+          o.settledByEmail || '',
+          itemsStr,
+          o.total || 0
+        ]);
       });
       const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1133,9 +1523,9 @@
       const awaitingSum = activeOrders.reduce((s, o) => s + (o.total || 0), 0);
 
       document.getElementById('statActiveTables').textContent = `${occupiedCount} / 6`;
-      document.getElementById('statPreparing').textContent = activeOrders.filter(o => o.status === 'Preparing' || o.status === 'Received').length;
+      document.getElementById('statPreparing').textContent = activeOrders.filter(o => o.status === 'Preparing').length;
       document.getElementById('ovTotalTables').textContent = '6';
-      document.getElementById('ovAvailableTables').textContent = String(6 - occupiedCount);
+      document.getElementById('ovReadyTables').textContent = String(6 - occupiedCount);
       document.getElementById('ovOccupiedTables').textContent = String(occupiedCount);
       document.getElementById('ovGroupSessions').textContent = String(activeGroups.length);
       document.getElementById('ovPendingOrders').textContent = String(activeOrders.length);
@@ -1186,53 +1576,57 @@
 
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <button type="button" onclick="viewGroupOrdersModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-cncBg text-[11px] font-semibold">Orders</button>
-                <button type="button" onclick="viewGroupBillModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-cncBg text-[11px] font-extrabold uppercase">Combined Bill & Settle</button>
-                <button type="button" onclick="settleGroupOrTableBill('${grp.groupId}', null, 'COD')" class="px-2.5 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Close & Release All</button>
+                <button type="button" onclick="viewGroupBillModal('${grp.groupId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-cncBg text-[11px] font-extrabold uppercase cursor-pointer">Settle Group Bill</button>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      // Individual Table Cards
+      // Individual Table Cards (No orders -> "Ready"; phone masked in overview)
       document.getElementById('tableCardsGrid').innerHTML = [1, 2, 3, 4, 5, 6].map(t => {
         const rec = getTableRecord(t);
         const tOrders = activeOrders.filter(o => Number(o.table) === t);
         const activeGrp = activeGroups.find(g => (g.tables || []).map(Number).includes(t));
-        const isOccupied = (rec && rec.status !== 'available' && rec.sessionId) || tOrders.length > 0 || Boolean(activeGrp);
+        const hasSession = Boolean(rec && rec.status !== 'available' && rec.sessionId) || tOrders.length > 0 || Boolean(activeGrp);
         const sub = tOrders.reduce((s, o) => s + (o.items || []).reduce((a, b) => a + b.price * b.qty, 0), 0);
         const accBill = sub + Math.round(sub * 0.05);
         const prepStatus = tOrders.length ? tOrders[tOrders.length - 1].status : '—';
 
-        let roleBadge = isOccupied ? 'Occupied' : 'Available';
+        let statusLabel = 'Ready';
+        let badgeStyle = 'bg-emerald-500/20 text-emerald-300';
         if (activeGrp) {
-          roleBadge = Number(activeGrp.mainTable) === t ? `Main (${activeGrp.groupId})` : `Secondary (${activeGrp.groupId})`;
+          statusLabel = Number(activeGrp.mainTable) === t ? `Main (${activeGrp.groupId})` : `Secondary (${activeGrp.groupId})`;
+          badgeStyle = 'bg-amber-500/20 text-amber-200';
+        } else if (tOrders.length > 0 || hasSession) {
+          statusLabel = tOrders.length > 0 ? 'Occupied' : 'Ready';
+          badgeStyle = tOrders.length > 0 ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-300';
         }
 
         return `
-          <div class="rounded-2xl p-4 border ${isOccupied ? 'bg-cncCard border-cncAccent/45' : 'bg-cncBg/60 border-cncCream/10'} space-y-3">
+          <div class="rounded-2xl p-4 border ${tOrders.length > 0 || activeGrp ? 'bg-cncCard border-cncAccent/45' : 'bg-cncBg/60 border-cncCream/10'} space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="font-display text-2xl tracking-wide text-cncCream">TABLE 0${t}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${isOccupied ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-300'}">
-                ${roleBadge}
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeStyle}">
+                ${statusLabel}
               </span>
             </div>
 
             <div class="text-xs text-cncCreamDim space-y-1">
-              <div>Mobile: <strong class="text-cncCream">${rec.ownerPhone ? '+91 ' + rec.ownerPhone : '—'}</strong></div>
+              <div>Mobile: <strong class="text-cncCream">${maskPhone(rec.ownerPhone)}</strong></div>
               <div>Orders: <strong class="text-cncCream">${tOrders.length}</strong> • Prep: <strong class="text-cncCream">${prepStatus}</strong></div>
-              <div>Bill: <strong class="text-cncAccent">₹${accBill}</strong> • Status: <strong class="text-cncCream">${isOccupied ? 'Pending Bill' : 'Open'}</strong></div>
+              <div>Bill: <strong class="text-cncAccent">₹${accBill}</strong> • Status: <strong class="text-cncCream">${tOrders.length > 0 ? 'Pending Bill' : 'Ready'}</strong></div>
             </div>
 
             <div class="flex flex-wrap gap-1.5 pt-1">
               <button type="button" onclick="viewTableOrdersModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncSurface hover:bg-cncBg text-[11px] font-semibold">Orders</button>
-              <button type="button" onclick="viewTableBillModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase">Bill</button>
+              <button type="button" onclick="viewTableBillModal(${t})" class="px-2.5 py-1 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase cursor-pointer">Bill & Settle</button>
             </div>
           </div>
         `;
       }).join('');
 
-      // Kitchen Live Orders Queue
+      // Kitchen Live Orders Queue (Preparing -> Ready -> Served; no per-ticket Mark Paid)
       const ticketsGrid = document.getElementById('activeTicketsGrid');
       if (!activeOrders.length) {
         ticketsGrid.innerHTML = `
@@ -1247,14 +1641,12 @@
         const selEnd = activeFocusedEl && typeof activeFocusedEl.selectionEnd === 'number' ? activeFocusedEl.selectionEnd : null;
 
         ticketsGrid.innerHTML = activeOrders.map(order => {
+          const code = String(order.orderCode || order.id).toUpperCase();
           const prepMins = order.prepMinutes || 15;
           const targetMs = (order.updatedAt || order.createdAt) + prepMins * 60 * 1000;
           const remSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
           const timerStr = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
           const inputVal = draftPrepValues[order.id] !== undefined ? draftPrepValues[order.id] : String(prepMins);
-          const phoneClean = normalizePhone(order.customerPhone);
-          const prof = phoneClean ? customersCache[phoneClean] : null;
-          const custName = order.customerName || (prof && prof.name) || '';
 
           return `
             <div class="bg-cncSurface border border-cncCream/15 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
@@ -1262,9 +1654,8 @@
                 <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
                   <div>
                     <span class="font-display text-3xl text-cncCream tracking-wide">TABLE 0${order.table}</span>
-                    <span class="ml-2 text-xs font-mono text-cncAccent font-bold">#${order.id}</span>
-                    ${order.groupSessionId ? `<span class="ml-1 px-2 py-0.5 rounded bg-cncAccent/20 text-[10px] font-bold text-cncAccent">${order.groupSessionId}</span>` : ''}
-                    ${phoneClean ? `<div class="text-[11px] text-cncAccent mt-0.5">${custName ? custName + ' • ' : ''}+91 ${phoneClean}</div>` : ''}
+                    <span class="ml-2 text-xs font-mono text-cncAccent font-bold">${code}</span>
+                    <div class="text-[11px] text-cncCreamDim mt-0.5">Status: <strong class="text-cncCream">${order.status}</strong></div>
                   </div>
                   <div class="text-right">
                     <div class="text-[10px] uppercase tracking-wider text-cncCreamDim">Prep Timer (${prepMins}m)</div>
@@ -1310,8 +1701,8 @@
 
                 <div class="flex items-center justify-between pt-2">
                   <span class="font-display text-2xl text-cncCream">Order: ₹${order.total}</span>
-                  <button type="button" onclick="updateOrderStatus('${order.id}', 'Paid')" class="px-3.5 py-2 rounded-xl bg-cncCream hover:bg-emerald-400 text-cncBg text-xs font-bold uppercase tracking-wider transition">
-                    Mark Paid
+                  <button type="button" onclick="viewTableBillModal(${order.table})" class="px-3.5 py-2 rounded-xl bg-cncCream hover:bg-cncAccent text-cncBg text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+                    Settle Table Bill
                   </button>
                 </div>
               </div>
@@ -1383,7 +1774,7 @@
             <div class="space-y-1.5 border-t border-cncCream/10 pt-2">
               ${sortedOrders.length ? sortedOrders.map(o => `
                 <div class="flex items-center justify-between text-xs text-cncCreamDim">
-                  <span>#${o.id} • Table 0${o.table} • ${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')}</span>
+                  <span>${String(o.orderCode || o.id).toUpperCase()} • Table 0${o.table} • ${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')}</span>
                   <span class="font-semibold text-cncCream shrink-0 ml-2">${o.status} • ₹${o.total}</span>
                 </div>
               `).join('') : `<div class="text-cncCreamDim/60">Profile registered; no orders placed yet.</div>`}
@@ -1435,7 +1826,10 @@
       }
     });
 
-    setInterval(renderAdminDashboard, 1000);
+    setInterval(() => {
+      releaseExpiredEmptyHolds().then(() => renderAdminDashboard());
+    }, 1000);
+    updateStaffBadge();
     blendCircularLogo('./logo-circle.png');
     renderBlockedAttempts();
     renderAdminDashboard();
