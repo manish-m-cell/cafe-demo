@@ -382,15 +382,15 @@
     </div>
   </div>
 
-  <!-- Mobile-Number Customer Account & Order Code Recovery Modal -->
+  <!-- Mobile-Number Customer Entry Gate & Order Recovery Modal -->
   <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cncSurface border border-cncCream/15 w-full max-w-md rounded-3xl p-6 space-y-5 max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-cncCream/10 pb-3">
         <div>
-          <h3 class="font-display text-2xl tracking-wide text-cncCream">Cookies N Creams Account</h3>
-          <p id="accountModalSubtitle" class="text-xs text-cncCreamDim">Enter your mobile number (no OTP) to browse and order.</p>
+          <h3 class="font-display text-2xl tracking-wide text-cncCream">Enter Mobile Number</h3>
+          <p id="accountModalSubtitle" class="text-xs text-cncCreamDim">Enter your mobile number (no OTP) to access the menu and page.</p>
         </div>
-        <button id="closeAccountModalBtn" type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
+        <button id="closeAccountModalBtn" type="button" onclick="closeAccountModal()" class="hidden w-8 h-8 rounded-full bg-cncCard text-cncCream flex items-center justify-center">✕</button>
       </div>
 
       <div id="accountModalAlert" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs text-rose-200 leading-relaxed"></div>
@@ -411,7 +411,7 @@
         </div>
 
         <div id="orderCodeLookupWrap">
-          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Order Code (Optional — for another device)</label>
+          <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Order Code (If finding an active order on another device)</label>
           <input id="accountOrderCodeInput" type="text" placeholder="e.g., CNC-482163"
             class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-cncCream placeholder-cncCreamDim/45 focus:outline-none focus:border-cncAccent" />
         </div>
@@ -507,6 +507,7 @@
     let activeCustomerPhone = normalizePhone(
       sessionStorage.getItem(CUSTOMER_SESSION_KEY) || localStorage.getItem(CUSTOMER_PHONE_PERSIST_KEY) || ''
     );
+    let mobileGateRequired = true;
     let tableAccessDenied = false;
     let isCleaningExpiredHolds = false;
 
@@ -718,7 +719,6 @@
     }
 
     // Does NOT occupy or create a table session on QR scan or mobile entry alone.
-    // Only verifies if an active session exists and checks mobile/order-code match.
     async function verifyExistingTableAccess(tableNum, phone, name = '', orderCode = '') {
       await releaseExpiredEmptyHolds();
       const cleanPhone = normalizePhone(phone);
@@ -935,6 +935,19 @@
       }
     }
 
+    function syncMobileGateLockState() {
+      const closeBtn = document.getElementById('closeAccountModalBtn');
+      const hasValidPhone = Boolean(activeCustomerPhone && activeCustomerPhone.length >= 10);
+      const rec = getTableRecord(currentTable);
+      const isOccupied = Boolean(rec && (rec.status === 'occupied' || rec.status === 'group') && rec.sessionId);
+      const allowedOnTable = hasValidPhone && (!isOccupied || matchesActiveTableSession(currentTable, activeCustomerPhone));
+
+      mobileGateRequired = !allowedOnTable;
+      if (closeBtn) {
+        closeBtn.classList.toggle('hidden', mobileGateRequired);
+      }
+    }
+
     function onCustomerPhoneInput() {
       const clean = normalizePhone(document.getElementById('accountPhoneInput').value);
       const nameInput = document.getElementById('accountNameInput');
@@ -968,12 +981,15 @@
       }
       if (codeInput) codeInput.value = '';
 
+      syncMobileGateLockState();
       onCustomerPhoneInput();
       renderAccountDashboard();
       document.getElementById('accountModal').classList.remove('hidden');
     }
 
     function closeAccountModal() {
+      syncMobileGateLockState();
+      if (mobileGateRequired) return;
       document.getElementById('accountModal').classList.add('hidden');
     }
 
@@ -987,6 +1003,7 @@
       renderAccountDashboard();
       evaluateCurrentTableSessionState();
       syncLiveOrderUI();
+      openAccountModal(true);
     }
 
     async function handleCustomerAccountSubmit(e) {
@@ -1005,6 +1022,7 @@
           alertEl.textContent = checkResult.message || OCCUPIED_MSG;
           alertEl.classList.remove('hidden');
         }
+        syncMobileGateLockState();
         evaluateCurrentTableSessionState();
         syncLiveOrderUI();
         return;
@@ -1013,6 +1031,7 @@
       if (alertEl) alertEl.classList.add('hidden');
       tableAccessDenied = false;
       persistCustomerPhone(clean);
+      syncMobileGateLockState();
 
       updateAccountHeaderBadge();
       renderAccountDashboard();
@@ -1022,6 +1041,7 @@
     }
 
     function placeNewOrderFromAccount() {
+      if (mobileGateRequired) return;
       document.getElementById('accountModal').classList.add('hidden');
       document.getElementById('completedOrderBanner').classList.add('hidden');
       scrollToMenu();
@@ -1282,6 +1302,10 @@
     }
 
     function updateCart(id, delta) {
+      if (mobileGateRequired) {
+        openAccountModal(true);
+        return;
+      }
       if (tableAccessDenied) {
         openAccountModal(true);
         return;
@@ -1313,7 +1337,7 @@
     function updateCartBar() {
       const { count, subtotal } = getCartSummary();
       const bar = document.getElementById('floatingCartBar');
-      if (count === 0 || tableAccessDenied) {
+      if (count === 0 || tableAccessDenied || mobileGateRequired) {
         bar.classList.add('hidden');
       } else {
         bar.classList.remove('hidden');
@@ -1324,7 +1348,7 @@
     }
 
     function openCartDrawer() {
-      if (tableAccessDenied) {
+      if (mobileGateRequired || tableAccessDenied) {
         openAccountModal(true);
         return;
       }
@@ -1403,7 +1427,7 @@
     }
 
     async function placeTableOrder() {
-      if (tableAccessDenied) {
+      if (mobileGateRequired || tableAccessDenied) {
         openAccountModal(true);
         return;
       }
@@ -1420,6 +1444,7 @@
       const sessionResult = await ensureTableSessionOnOrder(currentTable, cleanPhone, custProfile.name || '');
       if (!sessionResult.ok) {
         tableAccessDenied = true;
+        syncMobileGateLockState();
         evaluateCurrentTableSessionState();
         openAccountModal(true);
         return;
@@ -1487,6 +1512,7 @@
         headlineEl.textContent = 'No orders yet';
         subtextEl.textContent = `Table 0${currentTable} is ready. Browse the menu and place your first order.`;
         actionBtn.textContent = 'Explore the menu';
+        actionBtn.onclick = () => scrollToMenu();
         ordersContainer.classList.add('hidden');
         ordersContainer.innerHTML = '';
         billFooter.classList.add('hidden');
@@ -1500,6 +1526,7 @@
       headlineEl.textContent = `Table 0${currentTable} • ${sessionOrders.length} Active Order(s)`;
       subtextEl.textContent = 'Save your order code to recover on another device if needed.';
       actionBtn.textContent = 'Order More Food';
+      actionBtn.onclick = () => scrollToMenu();
 
       ordersContainer.classList.remove('hidden');
       ordersContainer.innerHTML = sessionOrders.map(ord => {
@@ -1554,13 +1581,14 @@
     setInterval(tickAllOrderTimers, 1000);
     setInterval(() => {
       releaseExpiredEmptyHolds().then(() => {
+        syncMobileGateLockState();
         evaluateCurrentTableSessionState();
         syncLiveOrderUI();
       });
     }, 30000);
 
     function openCheckoutModal() {
-      if (tableAccessDenied) {
+      if (mobileGateRequired || tableAccessDenied) {
         openAccountModal(true);
         return;
       }
@@ -1601,7 +1629,7 @@
     function renderUpiQr(bill) {
       const qrBox = document.getElementById('upiQrCanvas');
       qrBox.innerHTML = '';
-      const refCode = bill.groupId || `T0${currentTable}`;
+      const refCode = bill.orders[0]?.id || `T0${currentTable}`;
       const upiUri = `upi://pay?pa=cookiesncreams@upi&pn=Cookies%20N%20Creams&am=${bill.total}&cu=INR&tn=${refCode}`;
       new QRCode(qrBox, { text: upiUri, width: 156, height: 156, colorDark: '#222428', colorLight: '#ffffff' });
     }
@@ -1653,6 +1681,7 @@
       persistCartState();
       updateCartBar();
       closeCheckoutModal();
+      syncMobileGateLockState();
       evaluateCurrentTableSessionState();
       syncLiveOrderUI();
       document.getElementById('completedOrderBanner').classList.remove('hidden');
@@ -1666,6 +1695,7 @@
 
     function startNewSession() {
       document.getElementById('completedOrderBanner').classList.add('hidden');
+      syncMobileGateLockState();
       evaluateCurrentTableSessionState();
       syncLiveOrderUI();
       scrollToMenu();
@@ -1782,26 +1812,35 @@
       url.searchParams.set('table', num);
       window.history.replaceState({}, '', url);
       applyTableLabels();
+      syncMobileGateLockState();
       evaluateCurrentTableSessionState();
-      renderMenu();
       updateCartBar();
       syncLiveOrderUI();
       closeTableSwitcher();
     }
 
     function scrollToMenu() {
+      if (mobileGateRequired) {
+        openAccountModal(true);
+        return;
+      }
       document.getElementById('menuSection').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === LOCAL_FALLBACK_KEY && !dbRef) syncLiveOrderUI();
+      if (e.key === LOCAL_FALLBACK_KEY && !dbRef) {
+        syncMobileGateLockState();
+        syncLiveOrderUI();
+      }
       if (e.key === TABLES_KEY && !tablesDbRef) {
         tablesCache = loadJsonSafe(TABLES_KEY, {});
+        syncMobileGateLockState();
         evaluateCurrentTableSessionState();
         syncLiveOrderUI();
       }
       if (e.key === GROUPS_KEY && !groupsDbRef) {
         groupsCache = loadJsonSafe(GROUPS_KEY, {});
+        syncMobileGateLockState();
         evaluateCurrentTableSessionState();
         syncLiveOrderUI();
       }
@@ -1832,10 +1871,14 @@
     updateAccountHeaderBadge();
     loadMenu();
     releaseExpiredEmptyHolds().then(() => {
+      syncMobileGateLockState();
       evaluateCurrentTableSessionState();
       updateCartBar();
       syncLiveOrderUI();
       observeReveals();
+      if (mobileGateRequired || tableAccessDenied) {
+        openAccountModal(true);
+      }
     });
   </script>
 </body>
