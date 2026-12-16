@@ -398,7 +398,7 @@
       <form onsubmit="handleCustomerAccountSubmit(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] uppercase tracking-wider text-cncCreamDim mb-1">Mobile Number *</label>
-          <input id="accountPhoneInput" type="tel" inputmode="numeric" required placeholder="e.g., 9876543210"
+          <input id="accountPhoneInput" type="tel" inputmode="numeric" required placeholder="10-digit mobile number"
             oninput="onCustomerPhoneInput()"
             class="w-full bg-cncBg border border-cncCream/15 rounded-xl px-3.5 py-2.5 text-sm text-cncCream focus:outline-none focus:border-cncAccent" />
           <div id="returningGuestHint" class="hidden text-[11px] text-emerald-300 mt-1">Welcome back! Saved name auto-filled below.</div>
@@ -444,12 +444,22 @@
           </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] uppercase tracking-wider text-cncCreamDim">Past Orders & Bills</span>
-            <span class="text-[10px] text-cncCreamDim/70">Permanent record</span>
+        <div class="flex items-center justify-between gap-2">
+          <button id="viewPastOrdersBtn" type="button" onclick="togglePastOrdersPanel()"
+            class="w-full py-2.5 px-4 rounded-xl bg-cncCard hover:bg-cncBg border border-cncCream/15 text-xs font-bold text-cncCream flex items-center justify-between transition cursor-pointer">
+            <span id="viewPastOrdersBtnLabel">View past orders (0)</span>
+            <span id="viewPastOrdersChevron" class="text-cncAccent">▼</span>
+          </button>
+        </div>
+
+        <div id="pastOrdersExpandablePanel" class="hidden bg-cncBg/75 border border-cncCream/15 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-cncCream/10 pb-2">
+            <span class="text-[11px] uppercase tracking-wider text-cncAccent font-bold">Past Orders & Bills</span>
+            <button type="button" onclick="closePastOrdersPanel()" class="px-2.5 py-1 rounded-lg bg-cncCard hover:bg-cncSurface text-[11px] font-semibold text-cncCream cursor-pointer">
+              Close
+            </button>
           </div>
-          <div id="accountPastOrdersList" class="space-y-2 text-xs"></div>
+          <div id="accountPastOrdersList" class="space-y-2 text-xs max-h-60 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </div>
@@ -513,6 +523,7 @@
     let mobileGateRequired = true;
     let tableAccessDenied = false;
     let isCleaningExpiredHolds = false;
+    let pastOrdersExpanded = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawTableParam = urlParams.get('table');
@@ -558,10 +569,9 @@
     }
 
     function generateUniqueOrderCode(existingOrders = []) {
-      const used = new Set(existingOrders.map(o => normalizeOrderCode(o && o.id)));
-      let code = '';
+      const used = new Set(existingOrders.map(o => normalizeOrderCode(o && (o.orderCode || o.id))));
       for (let i = 0; i < 20; i++) {
-        code = 'CNC-' + String(Math.floor(100000 + Math.random() * 900000));
+        const code = 'CNC-' + String(Math.floor(100000 + Math.random() * 900000));
         if (!used.has(code)) return code;
       }
       return 'CNC-' + String(Date.now()).slice(-6);
@@ -631,19 +641,14 @@
       });
     }
 
-    // Release empty table holds older than 15 minutes when no unpaid order exists.
-    // Never expires sessions that have unpaid orders; safe across reloads and concurrent updates.
     async function releaseExpiredEmptyHolds(now = Date.now()) {
       if (isCleaningExpiredHolds) return;
       isCleaningExpiredHolds = true;
       try {
-        const tableNums = [1, 2, 3, 4, 5, 6];
-        for (const tNum of tableNums) {
+        for (const tNum of [1, 2, 3, 4, 5, 6]) {
           const rec = getTableRecord(tNum);
           if (!rec || rec.status === 'available' || !rec.sessionId) continue;
-
-          const hasUnpaid = hasUnpaidOrdersForTable(tNum, rec.sessionId, rec.groupId || '');
-          if (hasUnpaid) continue;
+          if (hasUnpaidOrdersForTable(tNum, rec.sessionId, rec.groupId || '')) continue;
 
           const holdStart = Number(rec.holdStartedAt || rec.createdAt || rec.updatedAt || 0);
           if (!holdStart || (now - holdStart) < EMPTY_HOLD_MS) continue;
@@ -653,8 +658,7 @@
               if (!current || current.status === 'available' || !current.sessionId) return current;
               const startTs = Number(current.holdStartedAt || current.createdAt || current.updatedAt || 0);
               if (!startTs || (Date.now() - startTs) < EMPTY_HOLD_MS) return current;
-              const stillHasUnpaid = hasUnpaidOrdersForTable(tNum, current.sessionId, current.groupId || '');
-              if (stillHasUnpaid) return current;
+              if (hasUnpaidOrdersForTable(tNum, current.sessionId, current.groupId || '')) return current;
               return {
                 table: tNum,
                 status: 'available',
@@ -665,9 +669,9 @@
                 holdStartedAt: 0,
                 updatedAt: Date.now()
               };
-            });
-            const snap = await tablesDbRef.child(`table_${tNum}`).get();
-            if (snap.exists()) {
+            }).catch(() => {});
+            const snap = await tablesDbRef.child(`table_${tNum}`).get().catch(() => null);
+            if (snap && snap.exists()) {
               tablesCache[`table_${tNum}`] = snap.val();
               localStorage.setItem(TABLES_KEY, JSON.stringify(tablesCache));
             }
@@ -713,7 +717,7 @@
       });
 
       if (cleanCode) {
-        return orders.some(o => normalizeOrderCode(o.id) === cleanCode && (!cleanPhone || normalizePhone(o.customerPhone) === cleanPhone));
+        return orders.some(o => normalizeOrderCode(o.orderCode || o.id) === cleanCode && (!cleanPhone || normalizePhone(o.customerPhone) === cleanPhone));
       }
 
       if (!cleanPhone || cleanPhone.length < 10) return false;
@@ -721,7 +725,6 @@
       return orders.some(o => normalizePhone(o.customerPhone) === cleanPhone);
     }
 
-    // Does NOT occupy or create a table session on QR scan or mobile entry alone.
     async function verifyExistingTableAccess(tableNum, phone, name = '', orderCode = '') {
       await releaseExpiredEmptyHolds();
       const cleanPhone = normalizePhone(phone);
@@ -747,7 +750,6 @@
       return { ok: false, occupied: true, message: OCCUPIED_MSG };
     }
 
-    // Creates/claims the table session when the customer submits their first food order.
     async function ensureTableSessionOnOrder(tableNum, phone, name = '') {
       await releaseExpiredEmptyHolds();
       const cleanPhone = normalizePhone(phone);
@@ -783,11 +785,12 @@
             return;
           }
           return freshRec;
-        });
-        const snap = await tablesDbRef.child(`table_${tableNum}`).get();
-        const committed = snap.val();
+        }).catch(() => {});
+        const snap = await tablesDbRef.child(`table_${tableNum}`).get().catch(() => null);
+        const committed = snap && snap.val();
         if (!committed || !committed.sessionId) {
-          return { ok: false, message: OCCUPIED_MSG };
+          saveTableRecord(tableNum, freshRec);
+          return { ok: true, sessionId: internalSessionId, groupId: '' };
         }
         if (committed.ownerPhone && normalizePhone(committed.ownerPhone) !== cleanPhone) {
           logUnauthorizedAttempt(tableNum, cleanPhone, 'Concurrent session claimed by another mobile');
@@ -854,7 +857,7 @@
             renderAccountDashboard();
             onCustomerPhoneInput();
           }
-        });
+        }, () => {});
 
         menuDbRef.on("value", (snapshot) => {
           const val = snapshot.val();
@@ -985,6 +988,8 @@
       const alertEl = document.getElementById('accountModalAlert');
       if (alertEl && isInitialGate) alertEl.classList.add('hidden');
 
+      pastOrdersExpanded = false;
+
       if (activeCustomerPhone && activeCustomerPhone.length >= 10 && !tableAccessDenied) {
         phoneInput.value = activeCustomerPhone;
         const prof = customersCache[activeCustomerPhone];
@@ -1005,11 +1010,13 @@
     function closeAccountModal() {
       syncMobileGateLockState();
       if (mobileGateRequired) return;
+      pastOrdersExpanded = false;
       document.getElementById('accountModal').classList.add('hidden');
     }
 
     function logoutCustomerAccount() {
       persistCustomerPhone('');
+      pastOrdersExpanded = false;
       document.getElementById('accountPhoneInput').value = '';
       document.getElementById('accountNameInput').value = '';
       document.getElementById('accountOrderCodeInput').value = '';
@@ -1059,9 +1066,20 @@
 
     function placeNewOrderFromAccount() {
       if (mobileGateRequired) return;
+      pastOrdersExpanded = false;
       document.getElementById('accountModal').classList.add('hidden');
       document.getElementById('completedOrderBanner').classList.add('hidden');
       scrollToMenu();
+    }
+
+    function togglePastOrdersPanel() {
+      pastOrdersExpanded = !pastOrdersExpanded;
+      renderAccountDashboard();
+    }
+
+    function closePastOrdersPanel() {
+      pastOrdersExpanded = false;
+      renderAccountDashboard();
     }
 
     function renderAccountDashboard() {
@@ -1074,28 +1092,37 @@
       sec.classList.remove('hidden');
       const prof = customersCache[activeCustomerPhone] || {};
       const myOrders = getAllOrders().filter(o => normalizePhone(o.customerPhone) === activeCustomerPhone);
-      const paidOrders = myOrders.filter(o => o.status === 'Paid').sort((a, b) => (b.paidAt || b.updatedAt || 0) - (a.paidAt || a.updatedAt || 0));
+      const paidOrders = myOrders
+        .filter(o => o.status === 'Paid')
+        .sort((a, b) => (b.paidAt || b.settledAt || b.updatedAt || b.createdAt || 0) - (a.paidAt || a.settledAt || a.updatedAt || a.createdAt || 0));
       const totalSpent = paidOrders.reduce((s, o) => s + (o.total || 0), 0);
 
       document.getElementById('accountIdentityText').textContent = `${prof.name ? prof.name + ' • ' : ''}+91 ${activeCustomerPhone}`;
       document.getElementById('accountVisitSummary').textContent = `${myOrders.length} order(s) • ₹${totalSpent} total spent`;
 
+      const btnLabel = document.getElementById('viewPastOrdersBtnLabel');
+      const chevron = document.getElementById('viewPastOrdersChevron');
+      const panel = document.getElementById('pastOrdersExpandablePanel');
+      if (btnLabel) btnLabel.textContent = `View past orders (${paidOrders.length})`;
+      if (chevron) chevron.textContent = pastOrdersExpanded ? '▲' : '▼';
+      if (panel) panel.classList.toggle('hidden', !pastOrdersExpanded);
+
       const listEl = document.getElementById('accountPastOrdersList');
       if (!paidOrders.length) {
-        listEl.innerHTML = `<div class="text-cncCreamDim/75">No completed past orders under this mobile number yet.</div>`;
+        listEl.innerHTML = `<div class="text-cncCreamDim/80 py-3 text-center">No past orders yet. Completed bills will appear here after payment.</div>`;
         return;
       }
 
       listEl.innerHTML = paidOrders.map(ord => {
         const itemSummary = (ord.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
         return `
-          <div class="bg-cncBg/70 border border-cncCream/10 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="bg-cncSurface border border-cncCream/10 rounded-xl p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-semibold text-cncCream">#${ord.id} • Table 0${ord.table} • ₹${ord.total}</div>
+              <div class="font-semibold text-cncCream">${String(ord.orderCode || ord.id).toUpperCase()} • Table 0${ord.table} • ₹${ord.total}</div>
               <div class="text-[11px] text-cncCreamDim truncate">${itemSummary}</div>
-              <div class="text-[10px] text-cncCreamDim/70">${new Date(ord.paidAt || ord.updatedAt || Date.now()).toLocaleString('en-IN')}</div>
+              <div class="text-[10px] text-cncCreamDim/70">${new Date(ord.paidAt || ord.settledAt || ord.updatedAt || Date.now()).toLocaleString('en-IN')}</div>
             </div>
-            <button type="button" onclick='generatePdfReceipt(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase shrink-0">
+            <button type="button" onclick='generatePdfReceipt(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-cncCream text-cncBg text-[11px] font-bold uppercase shrink-0 cursor-pointer">
               PDF Bill
             </button>
           </div>
@@ -1319,11 +1346,7 @@
     }
 
     function updateCart(id, delta) {
-      if (mobileGateRequired) {
-        openAccountModal(true);
-        return;
-      }
-      if (tableAccessDenied) {
+      if (mobileGateRequired || tableAccessDenied) {
         openAccountModal(true);
         return;
       }
@@ -1489,6 +1512,7 @@
         gst,
         total: subtotal + gst,
         createdAt: Date.now(),
+        statusUpdatedAt: Date.now(),
         updatedAt: Date.now(),
         paymentMethod: ''
       };
@@ -1663,6 +1687,7 @@
           o.status = 'Paid';
           o.paymentMethod = selectedPayment;
           o.paidAt = paidAt;
+          o.settledAt = paidAt;
           if (!o.customerPhone && activeCustomerPhone) o.customerPhone = activeCustomerPhone;
         }
       });
@@ -1685,7 +1710,7 @@
       saveAllOrders(orders);
 
       if (bill.isGroup && bill.groupId) {
-        const grp = { ...groupsCache[bill.groupId], status: 'closed', paidAt, paymentMethod: selectedPayment };
+        const grp = { ...groupsCache[bill.groupId], status: 'closed', paidAt, settledAt: paidAt, paymentMethod: selectedPayment };
         saveGroupRecord(bill.groupId, grp);
         bill.tables.forEach(tNum => {
           saveTableRecord(tNum, { table: tNum, status: 'available', sessionId: '', groupId: '', ownerPhone: '', ownerName: '', holdStartedAt: 0, updatedAt: paidAt });
